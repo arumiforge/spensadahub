@@ -26,9 +26,12 @@ async function loadPublicBrand(c: {
   try {
     const row = await db.select().from(settings).where(eq(settings.key, "school_brand")).limit(1);
     if (row[0]) {
+      const parsed = JSON.parse(row[0].valueJson) as Partial<SchoolPublicBrand>;
       return {
         ...DEFAULT_SCHOOL_BRAND,
-        ...(JSON.parse(row[0].valueJson) as Partial<SchoolPublicBrand>),
+        ...parsed,
+        instagramUrl: parsed.instagramUrl ?? DEFAULT_SCHOOL_BRAND.instagramUrl,
+        instagramHandle: parsed.instagramHandle ?? DEFAULT_SCHOOL_BRAND.instagramHandle,
       };
     }
   } catch {

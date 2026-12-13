@@ -56,7 +56,7 @@ export function TaskSideDrawer({
   taskId: string | null;
   onClose: () => void;
 }) {
-  const { user } = useAppSession();
+  const { user, brand } = useAppSession();
   const { navigate } = useRouter();
   const { toast } = useToast();
 
@@ -368,13 +368,23 @@ export function TaskSideDrawer({
           {(task.status === "done" || task.publishedUrl || task.printStatusNotes) &&
           canEditProgress ? (
             <div className="ds-panel space-y-3 bg-[#FAFAFA] p-4">
-              <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0A0A0A]">
-                <Globe className="h-4 w-4" /> Portofolio Hasil Tayang / Status Cetak
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0A0A0A]">
+                  <Globe className="h-4 w-4" /> Portofolio Hasil Tayang / Status Cetak
+                </h3>
+                <a
+                  href={brand?.instagramUrl || "https://www.instagram.com/smp1dawe/"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ds-btn-secondary min-h-[28px] px-2.5 font-mono text-[11px]"
+                >
+                  {brand?.instagramHandle || "@smp1dawe"} ↗
+                </a>
+              </div>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <input
                   type="url"
-                  placeholder="Link Postingan IG / Web Sekolah (opsional)"
+                  placeholder="Link postingan IG (@smp1dawe) / web sekolah"
                   value={publishedUrl}
                   onChange={(e) => setPublishedUrl(e.target.value)}
                   className="ds-input"

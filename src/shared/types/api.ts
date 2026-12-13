@@ -43,6 +43,8 @@ export interface SchoolPublicBrand {
   motto: string;
   address: string;
   websiteUrl: string;
+  instagramUrl: string;
+  instagramHandle: string;
   officialHashtags: string;
   headingFont: string;
   bodyFont: string;

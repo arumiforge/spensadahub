@@ -59,6 +59,98 @@ export function BrandKitPage() {
         description="Gunakan logo resmi, spesifikasi kode warna, tipografi, dan elemen grafis di bawah ini agar seluruh publikasi sekolah tetap konsisten dan berstandar resmi."
       />
 
+      {/* Official Publication Channels */}
+      <section className="space-y-3">
+        <SectionHeader
+          title="Kanal Publikasi & Media Sosial Resmi"
+          description="Salin handle atau tagar resmi berikut setiap kali memublikasikan desain sekolah."
+        />
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="ds-panel flex flex-col justify-between p-4">
+            <div>
+              <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
+                Instagram Resmi
+              </p>
+              <p className="mt-1 font-mono text-[16px] font-semibold text-[#0A0A0A]">
+                {brand.instagramHandle || "@smp1dawe"}
+              </p>
+              <p className="mt-0.5 truncate font-mono text-[11.5px] text-[#525252]">
+                {brand.instagramUrl || "https://www.instagram.com/smp1dawe/"}
+              </p>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => copyHex(brand.instagramHandle || "@smp1dawe")}
+                className="ds-btn-secondary min-h-[32px] flex-1 px-2.5 text-[12px]"
+              >
+                {copiedHex === (brand.instagramHandle || "@smp1dawe") ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                Salin Handle
+              </button>
+              <a
+                href={brand.instagramUrl || "https://www.instagram.com/smp1dawe/"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ds-btn-primary min-h-[32px] flex-1 px-2.5 text-[12px]"
+              >
+                Buka Instagram ↗
+              </a>
+            </div>
+          </div>
+
+          <div className="ds-panel flex flex-col justify-between p-4">
+            <div>
+              <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
+                Website Resmi Sekolah
+              </p>
+              <p className="mt-1 truncate font-mono text-[14px] font-semibold text-[#0A0A0A]">
+                {brand.websiteUrl || "https://smp1dawekudus.sch.id"}
+              </p>
+              <p className="mt-0.5 text-[12px] text-[#525252]">{brand.schoolName}</p>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <a
+                href={brand.websiteUrl || "https://smp1dawekudus.sch.id"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ds-btn-secondary min-h-[32px] w-full px-2.5 text-[12px]"
+              >
+                Buka Website ↗
+              </a>
+            </div>
+          </div>
+
+          <div className="ds-panel flex flex-col justify-between p-4">
+            <div>
+              <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
+                Hashtag Wajib Publikasi
+              </p>
+              <p className="mt-1 font-mono text-[12.5px] leading-relaxed font-semibold text-[#0A0A0A]">
+                {brand.officialHashtags}
+              </p>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => copyHex(brand.officialHashtags)}
+                className="ds-btn-secondary min-h-[32px] w-full px-2.5 text-[12px]"
+              >
+                {copiedHex === brand.officialHashtags ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                Salin Semua Hashtag
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Logo & Downloadable Graphic Assets */}
       <section className="space-y-3">
         <SectionHeader

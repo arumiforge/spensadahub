@@ -25,6 +25,7 @@ import { Callout, SectionHeader } from "../components/ui/ConsolePrimitives";
 import { TemplateStatusBadge } from "../components/ui/StatusBadge";
 import { useToast } from "../components/ui/ToastProvider";
 import { apiRequest, queryClient } from "../lib/api";
+import { useAppSession } from "../lib/auth-context";
 import { useRouter } from "../lib/router";
 
 interface TemplateDetailPayload {
@@ -63,6 +64,7 @@ interface TemplateDetailPayload {
 }
 
 export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
+  const { brand } = useAppSession();
   const { navigate } = useRouter();
   const { toast } = useToast();
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
@@ -290,25 +292,35 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
 
                 {template.captionTemplate ? (
                   <div className="rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-3.5">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-mono text-[11px] font-semibold text-[#0A0A0A] uppercase">
                         Template Caption &amp; Hashtag Resmi
                       </p>
-                      <button
-                        type="button"
-                        onClick={handleCopyCaption}
-                        className="ds-btn-secondary min-h-[28px] px-2.5 text-[11.5px]"
-                      >
-                        {copiedCaption ? (
-                          <>
-                            <Check className="h-3 w-3" /> Disalin
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3 w-3" /> Salin Caption
-                          </>
-                        )}
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={brand?.instagramUrl || "https://www.instagram.com/smp1dawe/"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ds-btn-secondary min-h-[28px] px-2.5 font-mono text-[11px]"
+                        >
+                          {brand?.instagramHandle || "@smp1dawe"} ↗
+                        </a>
+                        <button
+                          type="button"
+                          onClick={handleCopyCaption}
+                          className="ds-btn-secondary min-h-[28px] px-2.5 text-[11.5px]"
+                        >
+                          {copiedCaption ? (
+                            <>
+                              <Check className="h-3 w-3" /> Disalin
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" /> Salin Caption
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
                     <p className="mt-2 text-[13px] whitespace-pre-wrap text-[#404040]">
                       {template.captionTemplate}

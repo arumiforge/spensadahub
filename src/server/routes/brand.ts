@@ -20,12 +20,15 @@ export const brandRoutes = new Hono<AppEnv>()
       db.select().from(themes).where(eq(themes.isActive, true)).orderBy(asc(themes.sortOrder)),
     ]);
 
-    const brand: SchoolPublicBrand = settingRow[0]
-      ? {
-          ...DEFAULT_SCHOOL_BRAND,
-          ...(JSON.parse(settingRow[0].valueJson) as Partial<SchoolPublicBrand>),
-        }
-      : DEFAULT_SCHOOL_BRAND;
+    const parsedBrand = settingRow[0]
+      ? (JSON.parse(settingRow[0].valueJson) as Partial<SchoolPublicBrand>)
+      : {};
+    const brand: SchoolPublicBrand = {
+      ...DEFAULT_SCHOOL_BRAND,
+      ...parsedBrand,
+      instagramUrl: parsedBrand.instagramUrl ?? DEFAULT_SCHOOL_BRAND.instagramUrl,
+      instagramHandle: parsedBrand.instagramHandle ?? DEFAULT_SCHOOL_BRAND.instagramHandle,
+    };
 
     const assets = assetsRows.map((a) => ({
       ...a,

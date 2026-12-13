@@ -497,6 +497,24 @@ export function HomePage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-4 text-[12.5px] font-medium">
+            <a
+              href={brand?.instagramUrl || "https://www.instagram.com/smp1dawe/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[#0A0A0A] hover:underline"
+            >
+              Instagram ({brand?.instagramHandle || "@smp1dawe"}) ↗
+            </a>
+            {brand?.websiteUrl ? (
+              <a
+                href={brand.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#404040] hover:text-[#0A0A0A] hover:underline"
+              >
+                Website Sekolah ↗
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={() => navigate("/brand-kit")}

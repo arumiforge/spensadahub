@@ -221,6 +221,36 @@ export function AdminSettingsPage() {
                 className="ds-input"
               />
             </div>
+            <div>
+              <label className="ds-label">Website Resmi</label>
+              <input
+                type="url"
+                placeholder="https://smp1dawekudus.sch.id"
+                value={form.websiteUrl}
+                onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })}
+                className="ds-input font-mono"
+              />
+            </div>
+            <div>
+              <label className="ds-label">Handle Instagram Resmi</label>
+              <input
+                type="text"
+                placeholder="@smp1dawe"
+                value={form.instagramHandle}
+                onChange={(e) => setForm({ ...form, instagramHandle: e.target.value })}
+                className="ds-input font-mono"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="ds-label">URL Instagram Resmi</label>
+              <input
+                type="url"
+                placeholder="https://www.instagram.com/smp1dawe/"
+                value={form.instagramUrl}
+                onChange={(e) => setForm({ ...form, instagramUrl: e.target.value })}
+                className="ds-input font-mono"
+              />
+            </div>
             <div className="sm:col-span-2">
               <label className="ds-label">Hashtag Resmi</label>
               <input

@@ -74,9 +74,9 @@ const SAMPLE_TEMPLATES: SeedTemplateInput[] = [
       "Konten IG Feed 4:5 untuk menyapa murid baru dan menginformasikan jadwal hari pertama MPLS.",
     tags: ["MPLS", "Instagram", "Sosial Media", "2026"],
     printSpecs:
-      "Digital PNG 1080×1350 px (rasio 4:5). Jangan menggeser posisi logo sekolah di kanan atas.",
+      "Digital PNG 1080×1350 px (rasio 4:5) untuk Instagram @smp1dawe. Jangan menggeser posisi logo sekolah di kanan atas.",
     captionTemplate:
-      "Halo Generasi Muda SPENSADA! Simak jadwal & perlengkapan MPLS hari ke-1 di slide berikutnya ya. #MPLSSpensada #SMP1DaweKudus",
+      "Halo Generasi Muda SPENSADA! Simak jadwal & perlengkapan MPLS hari ke-1 di slide berikutnya ya. Tag @smp1dawe #MPLSSpensada #SMP1DaweKudus",
     status: "recommended",
     isFeatured: true,
     isRecommended: true,
@@ -264,9 +264,9 @@ const SAMPLE_TEMPLATES: SeedTemplateInput[] = [
     description:
       "Template cepat ucapan selamat atas medali/kejuaraan siswa (POPDA, Karate, Atletik, OSN, FLS2N).",
     tags: ["Prestasi", "POPDA", "Juara", "Selamat"],
-    printSpecs: "PNG 1080×1350 px untuk feed IG resmi & website smp1dawekudus.sch.id.",
+    printSpecs: "PNG 1080×1350 px untuk feed IG resmi @smp1dawe & website smp1dawekudus.sch.id.",
     captionTemplate:
-      "Bangga! Selamat atas prestasi gemilang siswa SMP Negeri 1 Dawe Kudus. Terus menginspirasi! #PrestasiSpensada #SpensadaPrima",
+      "Bangga! Selamat atas prestasi gemilang siswa SMP Negeri 1 Dawe Kudus (@smp1dawe). Terus menginspirasi! #PrestasiSpensada #SpensadaPrima",
     status: "official",
     isFeatured: true,
     isRecommended: true,
@@ -1072,7 +1072,12 @@ export async function seedInitialSchoolData(
             t.status === "done" ? "Desain rapi, logo dan ukuran sesuai standar sekolah." : null,
           reviewedBy: t.status === "done" ? (adminUserId ?? null) : null,
           completedAt: t.status === "done" ? now : null,
-          publishedUrl: t.status === "done" ? "https://smp1dawekudus.sch.id/" : null,
+          publishedUrl:
+            t.status === "done"
+              ? t.formatSlug === "instagram-feed" || t.formatSlug === "story"
+                ? "https://www.instagram.com/smp1dawe/"
+                : "https://smp1dawekudus.sch.id/"
+              : null,
           printStatusNotes: t.status === "done" ? "Terpublikasi & terdokumentasi" : null,
           sortOrder: tIdx + 1,
           createdAt: now,

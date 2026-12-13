@@ -330,6 +330,8 @@ export const schoolSettingsSchema = z.object({
   motto: z.string().trim().min(2).max(200),
   address: z.string().trim().max(300),
   websiteUrl: optionalHttpsUrlSchema.transform((v) => v ?? ""),
+  instagramUrl: optionalHttpsUrlSchema.transform((v) => v ?? "https://www.instagram.com/smp1dawe/"),
+  instagramHandle: z.string().trim().max(80).optional().default("@smp1dawe"),
   officialHashtags: z.string().trim().max(300),
   headingFont: z.string().trim().max(120),
   bodyFont: z.string().trim().max(120),

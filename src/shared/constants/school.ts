@@ -614,6 +614,8 @@ export const DEFAULT_SCHOOL_BRAND = {
   motto: "PRIMA — Pintar, Religius, Inovatif, Maju, dan Asri",
   address: "Jl. Raya Kudus - Colo, Piji Wetan, Lau, Kec. Dawe, Kab. Kudus, Jawa Tengah",
   websiteUrl: "https://smp1dawekudus.sch.id",
+  instagramUrl: "https://www.instagram.com/smp1dawe/",
+  instagramHandle: "@smp1dawe",
   officialHashtags: "#SpensadaPrima #SMP1DaweKudus #SpensadaHub",
   headingFont: "Plus Jakarta Sans (Bold / ExtraBold)",
   bodyFont: "Plus Jakarta Sans / Inter (Regular / Medium)",
@@ -628,6 +630,6 @@ export const DEFAULT_SCHOOL_BRAND = {
     "Jangan mengubah proporsi, memutar, atau mengganti warna emblem resmi logo sekolah.",
     "Buat salinan (Make a copy) di Canva sebelum mengedit agar template master tidak tertimpa.",
     "Pertahankan kontras teks agar nyaman dibaca di layar HP maupun hasil cetak luar ruang.",
-    "Sertakan tagar resmi #SpensadaPrima dan #SMP1DaweKudus untuk publikasi media sosial.",
+    "Tandai akun Instagram resmi @smp1dawe serta sertakan tagar #SpensadaPrima dan #SMP1DaweKudus untuk publikasi media sosial.",
   ],
 };

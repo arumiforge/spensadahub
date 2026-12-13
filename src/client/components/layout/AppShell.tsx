@@ -439,6 +439,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <a
+              href={brand?.instagramUrl || "https://www.instagram.com/smp1dawe/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ds-btn-secondary hidden min-h-[36px] px-2.5 font-mono text-[11.5px] lg:inline-flex"
+              title="Instagram Resmi SMP Negeri 1 Dawe Kudus"
+            >
+              {brand?.instagramHandle || "@smp1dawe"} ↗
+            </a>
+
             <span className="hidden h-9 items-center gap-1.5 rounded-md border border-[#E0E0E0] bg-[#FAFAFA] px-2.5 font-mono text-[11px] font-medium text-[#404040] xl:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]" />
               WIB · WORKERD
