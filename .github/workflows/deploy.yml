@@ -1,0 +1,79 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify before deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run cf-typegen
+      - run: pnpm run typecheck
+      - run: pnpm run lint
+      - run: pnpm run test
+      - run: pnpm run build
+
+  deploy:
+    name: D1 Migrate & Deploy Worker
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      HAS_CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Check Cloudflare Secrets configuration
+        if: env.HAS_CF_TOKEN != 'true' || env.HAS_CF_ACCOUNT != 'true'
+        run: |
+          {
+            echo "### Cloudflare Deployment Dilewati (Secrets Belum Diisi)"
+            echo "Semua pengujian CI lulus, tetapi `CLOUDFLARE_API_TOKEN` atau `CLOUDFLARE_ACCOUNT_ID` belum ditambahkan di **Settings -> Secrets and variables -> Actions**."
+            echo ""
+            echo "Jalankan `pnpm run cf:provision` secara lokal lalu tambahkan kedua secrets di atas untuk mengaktifkan auto-deploy."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install dependencies
+        if: env.HAS_CF_TOKEN == 'true' && env.HAS_CF_ACCOUNT == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production Worker & Static Assets
+        if: env.HAS_CF_TOKEN == 'true' && env.HAS_CF_ACCOUNT == 'true'
+        run: pnpm run build
+
+      - name: Apply Cloudflare D1 Remote Migrations
+        if: env.HAS_CF_TOKEN == 'true' && env.HAS_CF_ACCOUNT == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler d1 migrations apply spensadahub-db --remote
+
+      - name: Deploy to Cloudflare Workers
+        if: env.HAS_CF_TOKEN == 'true' && env.HAS_CF_ACCOUNT == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          packageManager: pnpm

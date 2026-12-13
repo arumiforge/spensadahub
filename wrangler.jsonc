@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spensadahub",
+  "main": "./src/server/index.ts",
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": {
+    "crons": ["0 0 * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "spensadahub-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "spensadahub-assets"
+    }
+  ],
+  "vars": {
+    "APP_NAME": "SPENSADA HUB",
+    "SCHOOL_NAME": "SMP Negeri 1 Dawe Kudus",
+    "TIMEZONE": "Asia/Jakarta",
+    "ALLOWED_ORIGINS": ""
+  }
+}

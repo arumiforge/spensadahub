@@ -1,0 +1,26 @@
+# Salin file ini menjadi `.dev.vars` untuk pengembangan lokal (jangan di-commit ke Git)
+# Semua secret ini OPSIONAL saat pengembangan lokal — aplikasi langsung berjalan di workerd lokal.
+
+# Otomatis mengangkat email ini sebagai Super Admin saat setup/login pertama
+INITIAL_ADMIN_EMAIL=admin@smp1dawekudus.sch.id
+INITIAL_ADMIN_PASSWORD=
+
+# Kunci HMAC tambahan untuk keamanan sesi & state OAuth (acak min 32 karakter di produksi)
+SESSION_SECRET=spensada-hub-dev-session-secret-change-in-production-2026
+
+# Opsional: Login Google (@belajar.id / Gmail terdaftar)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Opsional: Proteksi bot Cloudflare Turnstile di halaman Login
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# Opsional: S3 Presigned PUT URL langsung ke Cloudflare R2 di produksi (fallback ke binding BUCKET saat kosong)
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET_NAME=spensadahub-assets
+
+# Opsional: Webhook eksternal untuk notifikasi harian Cron (Telegram/WA Gateway/Discord)
+NOTIFICATION_WEBHOOK_URL=

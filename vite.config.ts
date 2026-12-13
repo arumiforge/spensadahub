@@ -1,0 +1,19 @@
+import { cloudflare } from "@cloudflare/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), cloudflare()],
+  resolve: {
+    alias: {
+      "@shared": "/src/shared",
+      "@client": "/src/client",
+      "@server": "/src/server",
+    },
+  },
+  build: {
+    outDir: "dist",
+    sourcemap: false,
+  },
+});
