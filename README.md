@@ -61,17 +61,29 @@ pnpm run build       # Build Static Assets + Worker bundle ke dist/
 
 ---
 
-## Deployment ke Cloudflare Workers & CI/CD GitHub
+## Deployment Otomatis ke Cloudflare Workers (100% Tanpa Terminal Lokal)
 
-1. Jalankan skrip provisioning (membutuhkan login `wrangler login` sekali):
+Anda tidak perlu menjalankan perintah apa pun secara lokal — cukup lakukan lewat browser:
 
-   ```bash
-   pnpm run cf:provision
-   ```
-
-   Skrip akan membuat D1 database `spensadahub-db`, R2 bucket `spensadahub-assets`, memperbarui `database_id` di `wrangler.jsonc`, dan menerapkan migrasi SQL remote.
-2. Tambahkan **GitHub Repository Secrets** pada _Settings → Secrets and variables → Actions_:
-   - `CLOUDFLARE_API_TOKEN` (izin _Edit Cloudflare Workers_, _D1 Edit_, _Workers R2 Storage Edit_)
+1. **Aktifkan Layanan Dasar di Cloudflare Dashboard** (sekali saja):
+   - Buka menu **Workers & Pages** dan pastikan subdomain gratis `*.workers.dev` sudah aktif.
+   - Buka menu **R2 Object Storage** dan klik **Activate / Get Started (Free Plan)** agar bucket R2 otomatis dapat dibuat via API.
+2. **Buat API Token & Ambil Account ID di Browser**:
+   - **Account ID**: salin dari **Workers & Pages → Overview** (panel kanan _Account ID_).
+   - **API Token**: buka **My Profile → API Tokens → Create Token → Use template "Edit Cloudflare Workers"**, lalu pada bagian **Permissions** tambahkan:
+     - `Account` | `Workers Scripts` | `Edit`
+     - `Account` | `Account Settings` | `Read`
+     - `Account` | **`D1`** | **`Edit`**
+     - `Account` | **`Workers R2 Storage`** | **`Edit`**
+3. **Tambahkan 2 GitHub Repository Secrets** (`Settings → Secrets and variables → Actions → New repository secret`):
+   - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
-3. Untuk mengaktifkan **S3 Presigned URL R2**, **Google OAuth**, **Cloudflare Turnstile**, atau **Custom Subdomain** (`hub.smp1dawekudus.sch.id`), set secrets di Cloudflare Workers via `pnpm exec wrangler secret put <NAMA_SECRET>` (lihat daftar di `.dev.vars.example`) dan atur CORS bucket R2 agar mengizinkan origin domain sekolah untuk metode `PUT`.
-4. Setiap Pull Request otomatis diverifikasi oleh `.github/workflows/ci.yml`, dan setiap push ke `main` otomatis menerapkan migrasi D1 remote serta men-deploy ke Cloudflare Workers via `.github/workflows/deploy.yml`.
+4. **Deploy Otomatis**:
+   - Setiap push ke `main` (atau klik manual **Actions → Deploy to Cloudflare Workers → Run workflow**) akan otomatis:
+     1. Menjalankan typecheck, lint, test di `workerd`, dan build,
+     2. Membuat D1 (`spensadahub-db`) & R2 (`spensadahub-assets`) jika belum ada (`scripts/provision-cf.mjs --skip-migrate`),
+     3. Menerapkan migrasi D1 remote,
+     4. Men-deploy Worker + React SPA dengan `--keep-vars`.
+5. **Pengaturan Opsional di Dashboard Cloudflare**:
+   - Untuk mengaktifkan **Google OAuth**, **Cloudflare Turnstile**, atau **S3 Presigned R2**, tambahkan secret/variable langsung dari **Cloudflare Dashboard → Workers & Pages → spensadahub → Settings → Variables and Secrets** (daftar lengkap variabel tersedia di `.dev.vars.example`). Karena deploy memakai `--keep-vars`, pengaturan di dashboard tidak akan tertimpa.
+   - _(Opsi CLI lokal)_ Jika sewaktu-waktu ingin provisioning langsung dari terminal lokal, jalankan `pnpm exec wrangler login && pnpm run cf:provision`.
