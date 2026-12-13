@@ -4,8 +4,8 @@
   "description": "Official Design & Publication Center SMP Negeri 1 Dawe Kudus. Design. Organize. Publish.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#0F2942",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0A0A0A",
   "lang": "id",
   "icons": [
     {

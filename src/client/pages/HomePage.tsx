@@ -2,7 +2,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Award,
-  CalendarDays,
   CheckSquare,
   FileImage,
   Flag,
@@ -15,11 +14,11 @@ import {
   RectangleHorizontal,
   Search,
   Smartphone,
-  Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 import { formatWibRange } from "../../shared/lib/wib";
 import { TemplateCard, type TemplateCardItem } from "../components/catalog/TemplateCard";
+import { MetricStrip, PageHeader, SectionHeader } from "../components/ui/ConsolePrimitives";
 import { useToast } from "../components/ui/ToastProvider";
 import { apiRequest, queryClient } from "../lib/api";
 import { useAppSession } from "../lib/auth-context";
@@ -112,82 +111,86 @@ export function HomePage() {
   };
 
   return (
-    <div className="space-y-10">
-      {/* 1 & 2. Branding Hero + Large Search ("Apa yang ingin kamu buat?") */}
-      <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-[#0F2942] via-[#163A5F] to-[#1D4ED8] px-6 py-8 text-white shadow-sm sm:px-10 sm:py-11">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-amber-400/15 blur-2xl" />
-        <div className="relative max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wide text-amber-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            {brand?.appSubtitle ?? "Official Design & Publication Center"} —{" "}
-            {brand?.shortName ?? "SPENSADA"}
-          </div>
-
-          <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-            Semua Kebutuhan Desain SMP 1 Dawe, Dalam Satu Tempat.
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-200 sm:text-base">
-            Temukan template resmi sekolah, lihat spesifikasi ukuran &amp; warna, lalu lanjutkan
-            pengeditan langsung di Canva tanpa harus menunggu.
-          </p>
-
-          <form onSubmit={handleSearch} className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Cari template, kegiatan, atau kebutuhan desain (mis. MPLS, Hari Guru, banner)..."
-                className="min-h-[50px] w-full rounded-2xl border border-white/20 bg-white pr-4 pl-12 text-sm font-medium text-slate-900 shadow-lg placeholder:text-slate-400 focus:ring-2 focus:ring-amber-300 focus:outline-none sm:text-base"
-              />
-            </div>
+    <div className="space-y-8">
+      {/* 1. Console PageHeader */}
+      <PageHeader
+        eyebrow="WORKSPACE / OVERVIEW"
+        title="Pusat Desain & Publikasi Sekolah"
+        description={`Katalog resmi template Canva, spesifikasi identitas visual, dan kontrol agenda publikasi ${brand?.schoolName ?? "SMP Negeri 1 Dawe Kudus"}.`}
+        actions={
+          <>
             <button
-              type="submit"
-              className="min-h-[50px] shrink-0 rounded-2xl bg-amber-400 px-6 text-sm font-extrabold text-[#0F2942] shadow-md transition hover:bg-amber-300"
+              type="button"
+              onClick={() => navigate("/brand-kit")}
+              className="ds-btn-secondary"
             >
-              Cari Template
+              <Palette className="h-3.5 w-3.5" /> Brand Kit
             </button>
-          </form>
+            <button type="button" onClick={() => navigate("/templates")} className="ds-btn-primary">
+              Jelajahi Katalog <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </>
+        }
+      />
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-200">
-            <span className="font-semibold text-slate-300">Populer:</span>
-            {[
-              "MPLS",
-              "Hari Guru",
-              "Class Meeting",
-              "Banner",
-              "Instagram",
-              "Sertifikat",
-              "Kelulusan",
-            ].map((term) => (
-              <button
-                key={term}
-                type="button"
-                onClick={() => navigate(`/templates?q=${encodeURIComponent(term)}`)}
-                className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-semibold hover:bg-white/20"
-              >
-                {term}
-              </button>
-            ))}
+      {/* 2. Command Search & PIC Shortcut */}
+      <section className="ds-panel p-4">
+        <form onSubmit={handleSearch} className="flex flex-col gap-2.5 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#737373]" />
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Cari template, kegiatan, kode TPL-DAWE, atau kebutuhan desain..."
+              className="ds-input min-h-[40px] pl-9"
+            />
           </div>
+          <button type="submit" className="ds-btn-primary min-h-[40px] shrink-0 px-5">
+            Cari Resource
+          </button>
+        </form>
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px]">
+          <span className="font-mono text-[11px] font-medium text-[#737373] uppercase">
+            Populer:
+          </span>
+          {[
+            "MPLS",
+            "Hari Guru",
+            "Class Meeting",
+            "Banner",
+            "Instagram",
+            "Sertifikat",
+            "Kelulusan",
+          ].map((term) => (
+            <button
+              key={term}
+              type="button"
+              onClick={() => navigate(`/templates?q=${encodeURIComponent(term)}`)}
+              className="rounded border border-[#E0E0E0] bg-[#FAFAFA] px-2.5 py-0.5 text-[12px] font-medium text-[#262626] transition-colors hover:border-[#0A0A0A] hover:bg-white"
+            >
+              {term}
+            </button>
+          ))}
         </div>
 
-        {/* Active PIC Task Shortcut Banner */}
         {data && data.myActiveTaskCount > 0 ? (
-          <div className="relative mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-xs">
-            <div className="flex items-center gap-2.5 text-sm">
-              <CheckSquare className="h-5 w-5 text-amber-300" />
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E0E0E0] border-l-[3px] border-l-[#0A0A0A] bg-[#FAFAFA] px-3.5 py-2.5">
+            <div className="flex items-center gap-2 text-[13px] text-[#262626]">
+              <CheckSquare className="h-4 w-4 shrink-0 text-[#0A0A0A]" />
               <span>
-                Halo <strong>{user?.name}</strong>, Anda memiliki{" "}
-                <strong className="text-amber-300">{data.myActiveTaskCount} tugas desain</strong>{" "}
+                Halo <strong className="text-[#0A0A0A]">{user?.name}</strong>, Anda memiliki{" "}
+                <strong className="font-mono text-[#0A0A0A]">
+                  {data.myActiveTaskCount} tugas desain
+                </strong>{" "}
                 aktif sebagai PIC.
               </span>
             </div>
             <button
               type="button"
               onClick={() => navigate("/my-tasks")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-[#0F2942] hover:bg-slate-100"
+              className="ds-btn-secondary min-h-[30px] px-3 text-[12px]"
             >
               Buka Tugas Saya <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -195,25 +198,55 @@ export function HomePage() {
         ) : null}
       </section>
 
-      {/* 3. Quick Actions — "Apa yang ingin kamu buat?" */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900">Apa yang ingin kamu buat?</h2>
-            <p className="text-sm text-slate-600">
-              Pilih format langsung tanpa perlu pusing memikirkan ukuran desain.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/templates")}
-            className="inline-flex items-center gap-1 text-sm font-bold text-[#1D4ED8] hover:underline"
-          >
-            Semua Format <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+      {/* 3. Connected Metric Strip */}
+      <MetricStrip
+        columns={4}
+        items={[
+          {
+            label: "Kategori Standar",
+            value: data?.categories.length ?? 15,
+            sublabel: "Taksonomi publikasi resmi",
+            onClick: () => navigate("/templates"),
+          },
+          {
+            label: "Preset Format",
+            value: data?.quickFormats.length ?? 10,
+            sublabel: "Ukuran siap cetak & digital",
+            onClick: () => navigate("/templates"),
+          },
+          {
+            label: "Agenda Terdekat",
+            value: data?.upcomingEvents.length ?? 0,
+            sublabel: "Kalender aktif TA 2026/2027",
+            onClick: () => navigate("/calendar"),
+          },
+          {
+            label: "Tugas PIC Aktif",
+            value: data?.myActiveTaskCount ?? 0,
+            sublabel: "Daftar penugasan akun Anda",
+            badge: (data?.myActiveTaskCount ?? 0) > 0 ? "AKTIF" : undefined,
+            onClick: () => navigate("/my-tasks"),
+          },
+        ]}
+      />
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5 lg:grid-cols-10">
+      {/* 4. Quick Format Matrix */}
+      <section className="space-y-3">
+        <SectionHeader
+          title="Apa yang ingin Anda buat?"
+          description="Pilih preset format resmi agar ukuran dan proporsi kanvas Canva langsung tepat."
+          action={
+            <button
+              type="button"
+              onClick={() => navigate("/templates")}
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
+            >
+              Semua Format <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          }
+        />
+
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 lg:grid-cols-10">
           {(data?.quickFormats ?? []).map((fmt) => {
             const Icon = FORMAT_ICONS[fmt.icon] ?? LayoutTemplate;
             return (
@@ -221,110 +254,119 @@ export function HomePage() {
                 key={fmt.id}
                 type="button"
                 onClick={() => navigate(`/templates?format=${encodeURIComponent(fmt.slug)}`)}
-                className="group flex min-h-[96px] flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-center transition hover:-translate-y-0.5 hover:border-[#0F2942]/30 hover:shadow-sm"
+                className="ds-card-hover group flex flex-col items-start justify-between gap-2 p-3 text-left"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-[#0F2942] transition group-hover:bg-[#0F2942] group-hover:text-white">
-                  <Icon className="h-5 w-5" />
+                <div className="flex h-8 w-8 items-center justify-center rounded border border-[#E5E5E5] bg-[#FAFAFA] text-[#0A0A0A] transition-colors group-hover:border-[#0A0A0A] group-hover:bg-[#0A0A0A] group-hover:text-white">
+                  <Icon className="h-4 w-4" />
                 </div>
-                <span className="text-xs font-bold text-slate-800">{fmt.name}</span>
+                <div className="min-w-0 w-full">
+                  <p className="truncate text-[12.5px] font-semibold text-[#0A0A0A]">{fmt.name}</p>
+                  <p className="truncate font-mono text-[10.5px] text-[#737373]">
+                    {fmt.defaultWidth}×{fmt.defaultHeight} {fmt.defaultUnit}
+                  </p>
+                </div>
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* 4. Upcoming Events */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900">Kegiatan Sekolah Terdekat</h2>
-            <p className="text-sm text-slate-600">
-              Agenda terdekat Tahun Ajaran 2026/2027 beserta status kesiapan desainnya.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/calendar")}
-            className="inline-flex items-center gap-1 text-sm font-bold text-[#1D4ED8] hover:underline"
-          >
-            Lihat Kalender Penuh <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+      {/* 5. Upcoming School Events Data Table */}
+      <section className="space-y-3">
+        <SectionHeader
+          title="Kegiatan Sekolah Terdekat"
+          description="Agenda terdekat Tahun Ajaran 2026/2027 beserta status kesiapan desain."
+          action={
+            <button
+              type="button"
+              onClick={() => navigate("/calendar")}
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
+            >
+              Kalender Penuh <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          }
+        />
 
         {isLoading ? (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-36 animate-pulse rounded-2xl bg-slate-200/70" />
-            ))}
-          </div>
+          <div className="h-44 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#F2F2F2]" />
         ) : !data?.upcomingEvents.length ? (
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+          <div className="ds-panel p-6 text-[13px] text-[#525252]">
             Belum ada kegiatan terdekat dalam kalender aktif.
           </div>
         ) : (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.upcomingEvents.map((ev) => (
-              <button
-                key={ev.id}
-                type="button"
-                onClick={() => navigate(`/events/${ev.slug}`)}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left transition hover:border-slate-300 hover:shadow-sm"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-800">
-                      {ev.categoryName}
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-slate-500">
-                      {ev.code}
-                    </span>
-                  </div>
-                  <h3 className="mt-2.5 text-base font-bold text-slate-900">{ev.title}</h3>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                    <CalendarDays className="h-3.5 w-3.5 text-[#0F2942]" />
-                    {formatWibRange(ev.startDate, ev.endDate)}
-                  </p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-100">
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
-                    <span>
-                      {ev.doneTasks} / {ev.totalTasks} desain selesai
-                    </span>
-                    <span>{ev.progressPct}%</span>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-[#0F2942] transition-all"
-                      style={{ width: `${ev.progressPct}%` }}
-                    />
-                  </div>
-                </div>
-              </button>
-            ))}
+          <div className="ds-panel overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="ds-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama Kegiatan</th>
+                    <th>Kategori</th>
+                    <th>Jadwal Pelaksanaan</th>
+                    <th className="w-48">Kesiapan Desain</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.upcomingEvents.map((ev) => (
+                    <tr
+                      key={ev.id}
+                      onClick={() => navigate(`/events/${ev.slug}`)}
+                      className="cursor-pointer"
+                    >
+                      <td>
+                        <span className="ds-code">{ev.code}</span>
+                      </td>
+                      <td className="font-semibold text-[#0A0A0A]">{ev.title}</td>
+                      <td>
+                        <span className="rounded border border-[#E0E0E0] bg-[#FAFAFA] px-2 py-0.5 text-[11.5px] font-medium text-[#404040]">
+                          {ev.categoryName}
+                        </span>
+                      </td>
+                      <td className="font-mono text-[12px] text-[#525252] whitespace-nowrap">
+                        {formatWibRange(ev.startDate, ev.endDate)}
+                      </td>
+                      <td>
+                        <div className="flex items-center justify-between text-[11.5px] font-medium text-[#525252]">
+                          <span className="font-mono">
+                            {ev.doneTasks}/{ev.totalTasks} selesai
+                          </span>
+                          <span className="font-mono font-semibold text-[#0A0A0A]">
+                            {ev.progressPct}%
+                          </span>
+                        </div>
+                        <div className="ds-progress-track mt-1">
+                          <div
+                            className="ds-progress-fill"
+                            style={{ width: `${ev.progressPct}%` }}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>
 
-      {/* 5. Featured Templates ("Template Pilihan") */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900">Template Pilihan</h2>
-            <p className="text-sm text-slate-600">
-              Desain resmi paling direkomendasikan oleh Tim Publikasi SMP Negeri 1 Dawe.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/templates?sort=featured")}
-            className="inline-flex items-center gap-1 text-sm font-bold text-[#1D4ED8] hover:underline"
-          >
-            Lihat Semua Template <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+      {/* 6. Featured Templates */}
+      <section className="space-y-3">
+        <SectionHeader
+          title="Template Pilihan"
+          description="Desain resmi paling direkomendasikan oleh Tim Publikasi SMP Negeri 1 Dawe."
+          action={
+            <button
+              type="button"
+              onClick={() => navigate("/templates?sort=featured")}
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
+            >
+              Semua Template <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          }
+        />
 
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(data?.featuredTemplates ?? []).map((item) => (
             <TemplateCard
               key={item.id}
@@ -335,25 +377,23 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. Popular Templates */}
+      {/* 7. Popular Templates */}
       {data?.popularTemplates.length ? (
-        <section>
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 className="text-xl font-extrabold text-slate-900">Sering Digunakan Guru</h2>
-              <p className="text-sm text-slate-600">
-                Template terpopuler berdasarkan jumlah pembukaan langsung di Canva.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate("/templates?sort=popular")}
-              className="inline-flex items-center gap-1 text-sm font-bold text-[#1D4ED8] hover:underline"
-            >
-              Urutkan Terpopuler <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="space-y-3">
+          <SectionHeader
+            title="Sering Digunakan Guru"
+            description="Template terpopuler berdasarkan jumlah pembukaan langsung di Canva."
+            action={
+              <button
+                type="button"
+                onClick={() => navigate("/templates?sort=popular")}
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
+              >
+                Urutkan Terpopuler <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            }
+          />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {data.popularTemplates.slice(0, 4).map((item) => (
               <TemplateCard
                 key={item.id}
@@ -365,26 +405,27 @@ export function HomePage() {
         </section>
       ) : null}
 
-      {/* 7. 15 Categories */}
-      <section>
-        <h2 className="text-xl font-extrabold text-slate-900">Jelajahi 15 Kategori Sekolah</h2>
-        <p className="text-sm text-slate-600">
-          Pengelompokan rapi mulai dari Akademik, Kegiatan Sekolah, OSIS, Hari Nasional, hingga
-          Adiwiyata.
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      {/* 8. 15 Categories Directory Index */}
+      <section className="space-y-3">
+        <SectionHeader
+          title="Direktori 15 Kategori Sekolah"
+          description="Pengelompokan terstruktur mulai dari Akademik, Kegiatan Sekolah, OSIS, Hari Nasional, hingga Adiwiyata."
+        />
+        <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {(data?.categories ?? []).map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => navigate(`/templates?category=${encodeURIComponent(cat.slug)}`)}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#0F2942]/40 hover:shadow-xs"
+              className="ds-card-hover flex flex-col justify-between p-3.5 text-left"
             >
               <div>
-                <span className="font-mono text-xs font-bold text-slate-400">{cat.codeNum}</span>
-                <h3 className="mt-0.5 text-sm font-bold text-slate-900">{cat.name}</h3>
+                <span className="font-mono text-[11px] font-medium text-[#737373]">
+                  CAT-{cat.codeNum}
+                </span>
+                <h3 className="mt-0.5 text-[13px] font-semibold text-[#0A0A0A]">{cat.name}</h3>
               </div>
-              <p className="mt-2 text-xs font-semibold text-[#1D4ED8]">
+              <p className="mt-2 font-mono text-[11.5px] font-medium text-[#525252]">
                 {cat.templateCount} template
               </p>
             </button>
@@ -392,59 +433,47 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 8. Flexible Color Themes */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900">Tema Warna Fleksibel</h2>
-            <p className="text-sm text-slate-600">
-              Identitas SMP 1 Dawe tetap konsisten dengan pilihan nuansa warna sesuai acara.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/brand-kit")}
-            className="inline-flex items-center gap-1 text-sm font-bold text-[#1D4ED8] hover:underline"
-          >
-            <Palette className="h-4 w-4" /> Buka Brand Kit
-          </button>
-        </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {/* 9. Color Token Spec Registry (Monochrome Chips) */}
+      <section className="space-y-3">
+        <SectionHeader
+          title="Registri Tema Identitas"
+          description="Standar token tema per kegiatan. Buka Brand Kit untuk detail kode warna cetak & digital."
+          action={
+            <button
+              type="button"
+              onClick={() => navigate("/brand-kit")}
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
+            >
+              <Palette className="h-3.5 w-3.5" /> Buka Brand Kit
+            </button>
+          }
+        />
+        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
           {(data?.themes ?? []).map((th) => (
             <button
               key={th.id}
               type="button"
               onClick={() => navigate(`/templates?theme=${encodeURIComponent(th.slug)}`)}
-              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition hover:border-slate-300 hover:shadow-xs"
+              className="ds-card-hover flex flex-col justify-between p-3.5 text-left"
             >
-              <div className="flex shrink-0 -space-x-1.5">
-                <span
-                  className="h-7 w-7 rounded-full border-2 border-white shadow-xs"
-                  style={{ backgroundColor: th.primaryHex }}
-                />
-                <span
-                  className="h-7 w-7 rounded-full border-2 border-white shadow-xs"
-                  style={{ backgroundColor: th.secondaryHex }}
-                />
-                <span
-                  className="h-7 w-7 rounded-full border-2 border-white shadow-xs"
-                  style={{ backgroundColor: th.accentHex }}
-                />
-              </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">{th.name}</p>
-                <p className="truncate text-xs text-slate-500">{th.usageHint}</p>
+                <p className="truncate text-[13px] font-semibold text-[#0A0A0A]">{th.name}</p>
+                <p className="mt-0.5 truncate text-[11.5px] text-[#525252]">{th.usageHint}</p>
+              </div>
+              <div className="mt-2.5 flex items-center justify-between border-t border-[#EDEDED] pt-2 font-mono text-[11px] text-[#737373]">
+                <span>{th.primaryHex}</span>
+                <span>→</span>
               </div>
             </button>
           ))}
         </div>
       </section>
 
-      {/* 9. Recent Templates */}
+      {/* 10. Recent Templates */}
       {data?.recentTemplates.length ? (
-        <section>
-          <h2 className="text-xl font-extrabold text-slate-900">Baru Ditambahkan</h2>
-          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="space-y-3">
+          <SectionHeader title="Baru Ditambahkan" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {data.recentTemplates.slice(0, 4).map((item) => (
               <TemplateCard
                 key={item.id}
@@ -456,29 +485,29 @@ export function HomePage() {
         </section>
       ) : null}
 
-      {/* 10. Official Footer */}
-      <footer className="rounded-2xl border border-slate-200 bg-white px-6 py-5 text-sm text-slate-600">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      {/* Official Console Footer */}
+      <footer className="ds-panel px-5 py-4 text-[13px] text-[#525252]">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <p className="font-extrabold text-[#0F2942]">
+            <p className="font-semibold text-[#0A0A0A]">
               {brand?.appTitle ?? "SPENSADA HUB"} — {brand?.schoolName ?? "SMP Negeri 1 Dawe Kudus"}
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 font-mono text-[11.5px] text-[#737373]">
               {brand?.tagline ?? "Design. Organize. Publish."} • {brand?.motto}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 text-xs font-semibold">
+          <div className="flex flex-wrap gap-4 text-[12.5px] font-medium">
             <button
               type="button"
               onClick={() => navigate("/brand-kit")}
-              className="text-slate-600 hover:text-[#0F2942]"
+              className="text-[#404040] hover:text-[#0A0A0A] hover:underline"
             >
               Brand Guidelines
             </button>
             <button
               type="button"
               onClick={() => navigate("/guide")}
-              className="text-slate-600 hover:text-[#0F2942]"
+              className="text-[#404040] hover:text-[#0A0A0A] hover:underline"
             >
               Panduan &amp; Request Template
             </button>

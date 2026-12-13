@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Check, CheckCircle2, Copy, Download, Palette, ShieldCheck, Type } from "lucide-react";
+import { Check, CheckCircle2, Copy, Download, Palette, Type } from "lucide-react";
 import { useState } from "react";
 import type { SchoolPublicBrand } from "../../shared/types/api";
+import { PageHeader, SectionHeader } from "../components/ui/ConsolePrimitives";
 import { useToast } from "../components/ui/ToastProvider";
 import { apiRequest } from "../lib/api";
 
@@ -45,37 +46,30 @@ export function BrandKitPage() {
   };
 
   if (isLoading || !data) {
-    return <div className="h-96 animate-pulse rounded-3xl bg-slate-200/70" />;
+    return <div className="h-96 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#F2F2F2]" />;
   }
 
   const { brand, assets, themes } = data;
 
   return (
     <div className="space-y-8">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-8">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">
-          <ShieldCheck className="h-3.5 w-3.5" /> Brand Guidelines Resmi
-        </div>
-        <h1 className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-          Identitas Visual &amp; Brand Kit {brand.schoolName}
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
-          Gunakan logo resmi, palet warna, tipografi, dan elemen grafis di bawah ini agar seluruh
-          publikasi sekolah tetap konsisten dan berwibawa meskipun dikerjakan oleh banyak guru.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="DESIGN SYSTEM / BRAND KIT"
+        title={`Identitas Visual & Brand Kit ${brand.schoolName}`}
+        description="Gunakan logo resmi, spesifikasi kode warna, tipografi, dan elemen grafis di bawah ini agar seluruh publikasi sekolah tetap konsisten dan berstandar resmi."
+      />
 
       {/* Logo & Downloadable Graphic Assets */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-extrabold text-slate-900">Logo &amp; Elemen Grafis Resmi</h2>
-        <div className="grid gap-5 md:grid-cols-3">
+      <section className="space-y-3">
+        <SectionHeader
+          title="Logo & Elemen Grafis Resmi"
+          description="Seluruh aset di bagian ini disanitasi otomatis dan diizinkan untuk diunduh."
+        />
+        <div className="grid gap-4 md:grid-cols-3">
           {assets.map((asset) => (
-            <div
-              key={asset.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
-            >
+            <div key={asset.id} className="ds-panel flex flex-col justify-between p-4">
               <div>
-                <div className="flex h-36 items-center justify-center rounded-xl border border-slate-100 bg-slate-50 p-4">
+                <div className="flex h-36 items-center justify-center rounded border border-[#E5E5E5] bg-[#F5F5F5] p-4">
                   {asset.previewUrl ? (
                     <img
                       src={asset.previewUrl}
@@ -84,16 +78,17 @@ export function BrandKitPage() {
                     />
                   ) : null}
                 </div>
-                <p className="mt-3 text-xs font-bold text-[#1D4ED8] uppercase">{asset.category}</p>
-                <h3 className="mt-0.5 text-base font-bold text-slate-900">{asset.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">{asset.description}</p>
+                <p className="mt-3 font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
+                  {asset.category}
+                </p>
+                <h3 className="mt-0.5 text-[14.5px] font-semibold text-[#0A0A0A]">{asset.title}</h3>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#525252]">
+                  {asset.description}
+                </p>
               </div>
               {asset.downloadUrl ? (
-                <a
-                  href={asset.downloadUrl}
-                  className="mt-4 inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
-                >
-                  <Download className="h-4 w-4" /> Unduh Aset Resmi
+                <a href={asset.downloadUrl} className="ds-btn-primary mt-4 w-full text-[12.5px]">
+                  <Download className="h-3.5 w-3.5" /> Unduh Aset Resmi
                 </a>
               ) : null}
             </div>
@@ -101,116 +96,154 @@ export function BrandKitPage() {
         </div>
       </section>
 
-      {/* Primary School Colors + 10 Flexible Themes */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <Palette className="h-5 w-5 text-[#0F2942]" />
-          <h2 className="text-xl font-extrabold text-slate-900">
-            Sistem Warna (Core Identity + 10 Tema Fleksibel)
-          </h2>
-        </div>
+      {/* Monochrome Spec Table for Color Codes (No Colored Swatches) */}
+      <section className="space-y-3">
+        <SectionHeader
+          title="Spesifikasi Token Warna Publikasi (HEX Registry)"
+          description="Klik kode HEX untuk menyalin ke clipboard dan langsung menempelkannya di Canva."
+        />
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {[
-            { label: "Primary Color (Institutional Navy)", hex: brand.primaryColorHex },
-            { label: "Secondary Color (Academic Blue)", hex: brand.secondaryColorHex },
-            { label: "Accent Color (Achievement Gold)", hex: brand.accentColorHex },
+            {
+              label: "Primary Identity Token",
+              role: "Identitas Utama Sekolah",
+              hex: brand.primaryColorHex,
+            },
+            {
+              label: "Secondary Token",
+              role: "Sub-judul & Aksen Pendukung",
+              hex: brand.secondaryColorHex,
+            },
+            {
+              label: "Accent Token",
+              role: "Penanda Highlight & Penghargaan",
+              hex: brand.accentColorHex,
+            },
           ].map((c) => (
             <button
               key={c.label}
               type="button"
               onClick={() => copyHex(c.hex)}
-              className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-300 hover:shadow-xs"
+              className="ds-card-hover flex items-center justify-between gap-3 p-4 text-left"
             >
-              <span
-                className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 shadow-inner"
-                style={{ backgroundColor: c.hex }}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-slate-500">{c.label}</p>
-                <p className="mt-0.5 flex items-center gap-1.5 font-mono text-base font-extrabold text-slate-900">
-                  {c.hex}
-                  {copiedHex === c.hex ? (
-                    <Check className="h-4 w-4 text-emerald-600" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5 text-slate-400" />
-                  )}
+              <div className="min-w-0">
+                <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
+                  {c.label}
                 </p>
+                <p className="mt-0.5 text-[13px] font-medium text-[#262626]">{c.role}</p>
+                <p className="mt-1.5 font-mono text-[16px] font-semibold text-[#0A0A0A]">{c.hex}</p>
               </div>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-[#E0E0E0] bg-[#FAFAFA] text-[#0A0A0A]">
+                {copiedHex === c.hex ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </span>
             </button>
           ))}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {themes.map((th) => (
-            <div
-              key={th.id}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
-            >
-              <h3 className="text-sm font-extrabold text-slate-900">{th.name}</h3>
-              <p className="mt-0.5 text-xs text-slate-500">{th.usageHint}</p>
-              <div className="mt-3 flex gap-1.5">
-                {[th.primaryHex, th.secondaryHex, th.accentHex].map((hex) => (
-                  <button
-                    key={hex}
-                    type="button"
-                    onClick={() => copyHex(hex)}
-                    title={`Salin ${hex}`}
-                    className="group flex flex-1 flex-col items-center gap-1"
-                  >
-                    <span
-                      className="h-8 w-full rounded-lg border border-slate-200 transition group-hover:scale-105"
-                      style={{ backgroundColor: hex }}
-                    />
-                    <span className="font-mono text-[10px] font-semibold text-slate-600">
-                      {hex}
-                    </span>
-                  </button>
+        <div className="ds-panel overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-[#E5E5E5] bg-[#FAFAFA] px-4 py-2.5">
+            <Palette className="h-3.5 w-3.5 text-[#0A0A0A]" />
+            <span className="font-mono text-[11px] font-semibold text-[#404040] uppercase">
+              10 Tema Fleksibel Konten Canva (Klik HEX untuk Salin)
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="ds-table">
+              <thead>
+                <tr>
+                  <th>Nama Tema</th>
+                  <th>Kegunaan</th>
+                  <th>Primer</th>
+                  <th>Sekunder</th>
+                  <th>Aksen</th>
+                </tr>
+              </thead>
+              <tbody>
+                {themes.map((th) => (
+                  <tr key={th.id}>
+                    <td className="font-semibold text-[#0A0A0A]">{th.name}</td>
+                    <td className="text-[12.5px] text-[#525252]">{th.usageHint}</td>
+                    {[th.primaryHex, th.secondaryHex, th.accentHex].map((hex) => (
+                      <td key={`${th.id}-${hex}`}>
+                        <button
+                          type="button"
+                          onClick={() => copyHex(hex)}
+                          className="ds-code inline-flex items-center gap-1.5 transition-colors hover:border-[#0A0A0A] hover:bg-white"
+                          title={`Salin ${hex}`}
+                        >
+                          <span>{hex}</span>
+                          {copiedHex === hex ? (
+                            <Check className="h-3 w-3" />
+                          ) : (
+                            <Copy className="h-3 w-3 text-[#737373]" />
+                          )}
+                        </button>
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </div>
-            </div>
-          ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
       {/* Typography & Rules */}
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-          <div className="flex items-center gap-2">
-            <Type className="h-5 w-5 text-[#0F2942]" />
-            <h2 className="text-lg font-extrabold text-slate-900">Tipografi Resmi</h2>
+        <div className="ds-panel space-y-3 p-5">
+          <div className="flex items-center gap-2 border-b border-[#EDEDED] pb-2.5">
+            <Type className="h-4 w-4 text-[#0A0A0A]" />
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Tipografi Resmi</h2>
           </div>
-          <div className="space-y-3">
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-bold text-slate-500 uppercase">Heading</p>
-              <p className="mt-1 text-xl font-extrabold text-slate-900">{brand.headingFont}</p>
+          <div className="space-y-2.5">
+            <div className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-3.5">
+              <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
+                Heading
+              </p>
+              <p className="mt-1 text-[17px] font-semibold text-[#0A0A0A]">{brand.headingFont}</p>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-bold text-slate-500 uppercase">Body Text</p>
-              <p className="mt-1 text-sm font-medium text-slate-800">{brand.bodyFont}</p>
+            <div className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-3.5">
+              <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
+                Body Text
+              </p>
+              <p className="mt-1 text-[13.5px] font-medium text-[#262626]">{brand.bodyFont}</p>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-4">
-              <p className="text-xs font-bold text-slate-500 uppercase">Caption &amp; Hashtag</p>
-              <p className="mt-1 text-xs font-bold tracking-wider text-slate-700 uppercase">
+            <div className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-3.5">
+              <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
+                Caption &amp; Hashtag
+              </p>
+              <p className="mt-1 font-mono text-[11.5px] font-semibold tracking-wider text-[#262626] uppercase">
                 {brand.captionFont}
               </p>
-              <p className="mt-1.5 text-sm font-semibold text-[#1D4ED8]">
+              <p className="mt-1.5 font-mono text-[12.5px] font-semibold text-[#0A0A0A]">
                 {brand.officialHashtags}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-          <h2 className="text-lg font-extrabold text-slate-900">Aturan Penggunaan Identitas</h2>
-          <ul className="space-y-2.5">
-            {brand.brandRules.map((rule) => (
+        <div className="ds-panel space-y-3 p-5">
+          <div className="border-b border-[#EDEDED] pb-2.5">
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
+              Aturan Penggunaan Identitas
+            </h2>
+          </div>
+          <ul className="space-y-2">
+            {brand.brandRules.map((rule, idx) => (
               <li
                 key={rule}
-                className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-sm text-slate-700"
+                className="flex items-start gap-2.5 rounded border border-[#E5E5E5] bg-[#FAFAFA] p-3 text-[13px] text-[#262626]"
               >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                <span>{rule}</span>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#0A0A0A] font-mono text-[10px] font-semibold text-white">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span className="flex-1">{rule}</span>
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#525252]" />
               </li>
             ))}
           </ul>

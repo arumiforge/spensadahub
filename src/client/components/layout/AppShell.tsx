@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isSuperAdmin = user?.role === "super_admin";
 
   const portalNav: NavItem[] = [
-    { label: "Beranda", href: "/", icon: Home },
+    { label: "Ringkasan", href: "/", icon: Home },
     { label: "Katalog Template", href: "/templates", icon: LayoutGrid, matchPrefix: true },
     { label: "Template Packs", href: "/packs", icon: Layers, matchPrefix: true },
     { label: "Kegiatan Sekolah", href: "/events", icon: CalendarDays, matchPrefix: true },
@@ -188,6 +188,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     return pathname === item.href;
   };
 
+  const allNavItems = [...portalNav, ...managementNav, ...adminNav];
+  const activeSectionLabel = allNavItems.find((item) => isActive(item))?.label ?? "Console";
+
   const handleNavClick = (href: string) => {
     setMobileDrawerOpen(false);
     navigate(href);
@@ -197,12 +200,19 @@ export function AppShell({ children }: { children: ReactNode }) {
     ? `/api/assets/${brand.logoAssetId}`
     : "/icons/logo-spensada.svg";
 
-  const renderNavGroup = (title: string, items: NavItem[]) => {
+  const userInitials = (user?.name ?? "SP")
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+
+  const renderNavGroup = (title: string, items: NavItem[], forceExpanded = false) => {
     if (items.length === 0) return null;
+    const isMini = collapsed && !forceExpanded;
     return (
-      <div className="space-y-1">
-        {!collapsed ? (
-          <p className="px-3 pb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+      <div className="space-y-0.5">
+        {!isMini ? (
+          <p className="px-2.5 pb-1 font-mono text-[10.5px] font-semibold tracking-[0.07em] text-[#737373] uppercase">
             {title}
           </p>
         ) : null}
@@ -214,23 +224,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={item.href}
               type="button"
               onClick={() => handleNavClick(item.href)}
-              title={collapsed ? item.label : undefined}
-              className={`flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${
+              title={isMini ? item.label : undefined}
+              className={`flex min-h-[34px] w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors ${
                 active
-                  ? "bg-[#0F2942] text-white shadow-xs"
-                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
-              } ${collapsed ? "justify-center px-2" : ""}`}
+                  ? "bg-[#F2F2F2] font-semibold text-[#0A0A0A] shadow-[inset_2px_0_0_#0A0A0A]"
+                  : "font-medium text-[#404040] hover:bg-[#F7F7F7] hover:text-[#0A0A0A]"
+              } ${isMini ? "justify-center px-1.5" : ""}`}
             >
               <Icon
-                className={`h-[18px] w-[18px] shrink-0 ${active ? "text-amber-300" : "text-slate-500"}`}
+                className={`h-4 w-4 shrink-0 ${active ? "text-[#0A0A0A]" : "text-[#737373]"}`}
               />
-              {!collapsed ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : null}
-              {!collapsed && item.badge !== undefined ? (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                    active ? "bg-white/20 text-white" : "bg-blue-100 text-blue-800"
-                  }`}
-                >
+              {!isMini ? <span className="min-w-0 flex-1 truncate">{item.label}</span> : null}
+              {!isMini && item.badge !== undefined ? (
+                <span className="rounded bg-[#0A0A0A] px-1.5 py-0.5 font-mono text-[10.5px] leading-none font-medium text-white">
                   {item.badge}
                 </span>
               ) : null}
@@ -242,14 +248,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Desktop Unified Collapsible Left Sidebar */}
+    <div className="flex min-h-screen bg-[#FAFAFA] text-[#0A0A0A]">
+      {/* Desktop Unified Collapsible Console Sidebar */}
       <aside
-        className={`no-print sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200 lg:flex ${
-          collapsed ? "w-[76px]" : "w-[268px]"
+        className={`no-print sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[#E0E0E0] bg-white transition-all duration-150 lg:flex ${
+          collapsed ? "w-[60px]" : "w-[248px]"
         }`}
       >
-        <div className="flex h-16 items-center justify-between gap-2 border-b border-slate-200 px-3.5">
+        <div className="flex h-14 items-center justify-between gap-2 border-b border-[#E0E0E0] px-3">
           <button
             type="button"
             onClick={() => handleNavClick("/")}
@@ -258,21 +264,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             <img
               src={logoSrc}
               alt="Logo SMP Negeri 1 Dawe"
-              className="h-9 w-9 shrink-0 rounded-xl object-contain"
+              className="h-7 w-7 shrink-0 rounded-md border border-[#E0E0E0] object-contain"
             />
             {!collapsed ? (
               <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold tracking-tight text-[#0F2942]">
+                <p className="truncate text-[13.5px] font-bold tracking-tight text-[#0A0A0A]">
                   {brand?.appTitle ?? "SPENSADA HUB"}
                 </p>
-                <p className="truncate text-[11px] font-medium text-slate-500">SMP Negeri 1 Dawe</p>
+                <p className="truncate text-[11px] font-medium text-[#737373]">SMPN 1 Dawe Kudus</p>
               </div>
             ) : null}
           </button>
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
             title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
             aria-label="Toggle sidebar"
           >
@@ -284,34 +290,41 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-          {renderNavGroup("Portal & Publikasi", portalNav)}
-          {renderNavGroup("Manajemen Publikasi", managementNav)}
-          {renderNavGroup("Sistem Sekolah", adminNav)}
+        <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3.5">
+          {renderNavGroup("Portal & Katalog", portalNav)}
+          {renderNavGroup("Operasi Publikasi", managementNav)}
+          {renderNavGroup("Administrasi", adminNav)}
         </nav>
 
-        <div className="border-t border-slate-200 p-3">
+        <div className="border-t border-[#E0E0E0] p-2.5">
           {!collapsed && user ? (
-            <div className="rounded-xl bg-slate-50 p-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-bold text-slate-900">{user.name}</p>
+            <div className="rounded-md border border-[#E5E5E5] bg-[#FAFAFA] p-2.5">
+              <div className="flex items-center gap-2">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[#0A0A0A] font-mono text-[11px] font-semibold text-white">
+                  {userInitials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-semibold text-[#0A0A0A]">{user.name}</p>
+                  <p className="truncate font-mono text-[10.5px] text-[#737373]">{user.email}</p>
+                </div>
+              </div>
+              <div className="mt-2">
                 <RoleBadge role={user.role} />
               </div>
-              <p className="mt-0.5 truncate text-xs text-slate-500">{user.email}</p>
               <div className="mt-2.5 flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setPasswordModalOpen(true)}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  className="ds-btn-secondary min-h-[30px] flex-1 px-2 text-[12px]"
                 >
-                  <KeyRound className="h-3.5 w-3.5" /> Sandi
+                  <KeyRound className="h-3 w-3" /> Sandi
                 </button>
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                  className="ds-btn-secondary min-h-[30px] flex-1 px-2 text-[12px]"
                 >
-                  <LogOut className="h-3.5 w-3.5" /> Keluar
+                  <LogOut className="h-3 w-3" /> Keluar
                 </button>
               </div>
             </div>
@@ -320,7 +333,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => logout()}
               title="Keluar"
-              className="flex h-10 w-full items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50"
+              className="flex h-9 w-full items-center justify-center rounded-md text-[#525252] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -331,38 +344,40 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile Slide-Over Drawer */}
       {mobileDrawerOpen ? (
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/50"
-            onClick={() => setMobileDrawerOpen(false)}
-          />
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-2xl">
-            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
+          <div className="fixed inset-0 bg-black/45" onClick={() => setMobileDrawerOpen(false)} />
+          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-[#D4D4D4] bg-white shadow-2xl">
+            <div className="flex h-14 items-center justify-between border-b border-[#E0E0E0] px-4">
               <div className="flex items-center gap-2.5">
-                <img src={logoSrc} alt="Logo" className="h-9 w-9 rounded-xl object-contain" />
+                <img
+                  src={logoSrc}
+                  alt="Logo"
+                  className="h-7 w-7 rounded-md border border-[#E0E0E0] object-contain"
+                />
                 <div>
-                  <p className="text-sm font-extrabold text-[#0F2942]">
+                  <p className="text-[13.5px] font-bold text-[#0A0A0A]">
                     {brand?.appTitle ?? "SPENSADA HUB"}
                   </p>
-                  <p className="text-[11px] text-slate-500">SMP Negeri 1 Dawe</p>
+                  <p className="text-[11px] text-[#737373]">SMP Negeri 1 Dawe</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[#525252] hover:bg-[#F2F2F2]"
+                aria-label="Tutup menu"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
             <nav className="flex-1 space-y-5 overflow-y-auto p-3">
-              {renderNavGroup("Portal & Publikasi", portalNav)}
-              {renderNavGroup("Manajemen Publikasi", managementNav)}
-              {renderNavGroup("Sistem Sekolah", adminNav)}
+              {renderNavGroup("Portal & Katalog", portalNav, true)}
+              {renderNavGroup("Operasi Publikasi", managementNav, true)}
+              {renderNavGroup("Administrasi", adminNav, true)}
             </nav>
             {user ? (
-              <div className="border-t border-slate-200 p-3 space-y-2">
-                <div className="text-xs text-slate-600">
-                  Masuk sebagai <strong className="text-slate-900">{user.name}</strong> (
+              <div className="space-y-2 border-t border-[#E0E0E0] bg-[#FAFAFA] p-3">
+                <div className="text-[12px] text-[#525252]">
+                  Masuk sebagai <strong className="text-[#0A0A0A]">{user.name}</strong> (
                   {ROLE_LABELS[user.role]})
                 </div>
                 <div className="flex gap-2">
@@ -372,14 +387,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                       setMobileDrawerOpen(false);
                       setPasswordModalOpen(true);
                     }}
-                    className="flex-1 rounded-xl border border-slate-200 py-2 text-xs font-semibold text-slate-700"
+                    className="ds-btn-secondary flex-1 text-[12px]"
                   >
                     Ubah Sandi
                   </button>
                   <button
                     type="button"
                     onClick={() => logout()}
-                    className="flex-1 rounded-xl bg-rose-50 py-2 text-xs font-semibold text-rose-700"
+                    className="ds-btn-primary flex-1 text-[12px]"
                   >
                     Keluar
                   </button>
@@ -392,40 +407,49 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topbar */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm lg:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        {/* Enterprise Console Topbar */}
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#E0E0E0] bg-white px-4 lg:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 lg:hidden"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#D4D4D4] text-[#0A0A0A] hover:bg-[#F5F5F5] lg:hidden"
               aria-label="Buka menu navigasi"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
+
+            <div className="hidden items-center gap-1.5 text-[12.5px] whitespace-nowrap md:flex">
+              <span className="font-mono text-[11.5px] font-medium text-[#737373]">SMPN1DAWE</span>
+              <span className="text-[#BDBDBD]">/</span>
+              <span className="font-semibold text-[#0A0A0A]">{activeSectionLabel}</span>
+            </div>
 
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-10 w-full max-w-md items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-500 transition hover:border-slate-300 hover:bg-white"
+              className="flex h-9 w-full max-w-md items-center justify-between gap-2 rounded-md border border-[#D4D4D4] bg-[#FAFAFA] px-3 text-[13px] text-[#737373] transition-colors hover:border-[#0A0A0A] hover:bg-white"
             >
               <span className="flex min-w-0 items-center gap-2 truncate">
-                <Search className="h-4 w-4 shrink-0 text-slate-400" />
-                <span className="truncate">Cari template, kegiatan, atau kode TPL-DAWE...</span>
+                <Search className="h-3.5 w-3.5 shrink-0 text-[#737373]" />
+                <span className="truncate">Cari resource, kode TPL-DAWE, kegiatan...</span>
               </span>
-              <kbd className="hidden rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-500 sm:inline">
-                Ctrl+K
-              </kbd>
+              <kbd className="ds-kbd hidden shrink-0 sm:inline">Ctrl K</kbd>
             </button>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <span className="hidden h-9 items-center gap-1.5 rounded-md border border-[#E0E0E0] bg-[#FAFAFA] px-2.5 font-mono text-[11px] font-medium text-[#404040] xl:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0A0A0A]" />
+              WIB · WORKERD
+            </span>
+
             {taxonomies?.academicYears.length ? (
               <select
                 aria-label="Pilih Tahun Ajaran"
                 value={selectedYearId}
                 onChange={(e) => setSelectedYearId(e.target.value)}
-                className="hidden h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 focus:border-[#0F2942] focus:outline-none sm:block"
+                className="ds-select hidden min-h-[36px] w-auto px-2.5 text-[12.5px] font-medium sm:block"
               >
                 {taxonomies.academicYears.map((y) => (
                   <option key={y.id} value={y.id}>
@@ -440,12 +464,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                className="relative flex h-9 w-9 items-center justify-center rounded-md border border-[#D4D4D4] bg-white text-[#0A0A0A] transition-colors hover:bg-[#F5F5F5]"
                 aria-label="Notifikasi"
               >
-                <Bell className="h-5 w-5" />
+                <Bell className="h-4 w-4" />
                 {(notifData?.unreadCount ?? 0) > 0 ? (
-                  <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold text-white">
+                  <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded bg-[#0A0A0A] px-1 font-mono text-[10px] font-semibold text-white">
                     {notifData?.unreadCount}
                   </span>
                 ) : null}
@@ -454,22 +478,24 @@ export function AppShell({ children }: { children: ReactNode }) {
               {notifOpen ? (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setNotifOpen(false)} />
-                  <div className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:w-96">
-                    <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                      <p className="text-sm font-bold text-slate-900">Notifikasi & Pengingat</p>
+                  <div className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-[#D4D4D4] bg-white shadow-xl sm:w-96">
+                    <div className="flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] px-4 py-2.5">
+                      <p className="text-[13px] font-semibold text-[#0A0A0A]">
+                        Notifikasi &amp; Pengingat
+                      </p>
                       {(notifData?.unreadCount ?? 0) > 0 ? (
                         <button
                           type="button"
                           onClick={() => markAllReadMutation.mutate()}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
+                          className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0A0A0A] underline-offset-2 hover:underline"
                         >
                           <CheckCheck className="h-3.5 w-3.5" /> Tandai dibaca
                         </button>
                       ) : null}
                     </div>
-                    <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                    <div className="max-h-80 divide-y divide-[#EDEDED] overflow-y-auto">
                       {!notifData?.items.length ? (
-                        <p className="p-6 text-center text-sm text-slate-500">
+                        <p className="p-6 text-center text-[13px] text-[#737373]">
                           Belum ada notifikasi baru.
                         </p>
                       ) : (
@@ -482,18 +508,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                               setNotifOpen(false);
                               navigate(n.linkPath || "/");
                             }}
-                            className={`block w-full px-4 py-3 text-left transition hover:bg-slate-50 ${
-                              n.isRead ? "bg-white" : "bg-blue-50/50"
+                            className={`block w-full px-4 py-3 text-left transition-colors hover:bg-[#F5F5F5] ${
+                              n.isRead ? "bg-white" : "border-l-2 border-l-[#0A0A0A] bg-[#FAFAFA]"
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-sm font-semibold text-slate-900">{n.title}</p>
+                              <p className="text-[13px] font-semibold text-[#0A0A0A]">{n.title}</p>
                               {!n.isRead ? (
-                                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0A0A0A]" />
                               ) : null}
                             </div>
-                            <p className="mt-0.5 text-xs text-slate-600">{n.body}</p>
-                            <p className="mt-1 text-[11px] text-slate-400">
+                            <p className="mt-0.5 text-[12px] text-[#525252]">{n.body}</p>
+                            <p className="mt-1 font-mono text-[11px] text-[#737373]">
                               {formatWibDate(n.createdAt, "datetime")}
                             </p>
                           </button>
@@ -507,11 +533,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        {/* Slow / Offline Connection Banner */}
+        {/* Offline Connection Banner */}
         {!isOnline ? (
-          <div className="no-print flex items-center justify-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-900">
-            <WifiOff className="h-4 w-4" />
-            Koneksi internet sedang terputus. Menampilkan data cache terakhir yang tersimpan.
+          <div className="no-print flex items-center justify-center gap-2 border-b border-[#262626] bg-[#0A0A0A] px-4 py-2 text-[12px] font-medium text-white">
+            <WifiOff className="h-3.5 w-3.5" />
+            Koneksi internet terputus. Menampilkan data cache terakhir yang tersimpan.
           </div>
         ) : null}
 
@@ -521,9 +547,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
         {/* Mobile Bottom Navigation Bar (PWA friendly) */}
-        <nav className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur-sm lg:hidden">
+        <nav className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#E0E0E0] bg-white px-2 py-1 lg:hidden">
           {[
-            { label: "Beranda", href: "/", icon: Home },
+            { label: "Ringkasan", href: "/", icon: Home },
             { label: "Template", href: "/templates", icon: LayoutGrid },
             { label: "Kalender", href: "/calendar", icon: Calendar },
             { label: "Tugas", href: "/my-tasks", icon: CheckSquare, badge: activeMyTaskCount },
@@ -535,14 +561,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={tab.href}
                 type="button"
                 onClick={() => navigate(tab.href)}
-                className={`relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold ${
-                  active ? "text-[#0F2942]" : "text-slate-500"
+                className={`relative flex min-h-[42px] flex-1 flex-col items-center justify-center gap-0.5 rounded-md text-[11px] ${
+                  active ? "font-semibold text-[#0A0A0A]" : "font-medium text-[#737373]"
                 }`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-4 w-4" />
                 <span>{tab.label}</span>
                 {tab.badge && tab.badge > 0 ? (
-                  <span className="absolute top-1 right-4 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] text-white">
+                  <span className="absolute top-1 right-4 flex h-4 min-w-[16px] items-center justify-center rounded bg-[#0A0A0A] px-1 font-mono text-[10px] text-white">
                     {tab.badge}
                   </span>
                 ) : null}
@@ -570,42 +596,36 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           {user?.hasPassword ? (
             <div>
-              <label className="block text-sm font-semibold text-slate-700">Password Lama</label>
+              <label className="ds-label">Password Lama</label>
               <input
                 type="password"
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#0F2942] focus:outline-none"
+                className="ds-input"
               />
             </div>
           ) : null}
           <div>
-            <label className="block text-sm font-semibold text-slate-700">
-              Password Baru (min. 8 karakter)
-            </label>
+            <label className="ds-label">Password Baru (min. 8 karakter)</label>
             <input
               type="password"
               required
               minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#0F2942] focus:outline-none"
+              className="ds-input"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setPasswordModalOpen(false)}
-              className="min-h-[42px] rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700"
+              className="ds-btn-secondary"
             >
               Batal
             </button>
-            <button
-              type="submit"
-              disabled={changePwMutation.isPending}
-              className="min-h-[42px] rounded-xl bg-[#0F2942] px-5 text-sm font-semibold text-white hover:bg-[#163A5F]"
-            >
+            <button type="submit" disabled={changePwMutation.isPending} className="ds-btn-primary">
               {changePwMutation.isPending ? "Menyimpan..." : "Simpan Password"}
             </button>
           </div>
@@ -621,9 +641,9 @@ export function BackButton({ to, label = "Kembali" }: { to: string; label?: stri
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="no-print inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+      className="no-print ds-btn-secondary min-h-[34px] px-3 text-[12.5px]"
     >
-      <ChevronLeft className="h-4 w-4" />
+      <ChevronLeft className="h-3.5 w-3.5" />
       {label}
     </button>
   );
@@ -632,20 +652,20 @@ export function BackButton({ to, label = "Kembali" }: { to: string; label?: stri
 export function Breadcrumb({ items }: { items: Array<{ label: string; to?: string }> }) {
   const { navigate } = useRouter();
   return (
-    <nav className="no-print flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+    <nav className="no-print flex flex-wrap items-center gap-1.5 text-[13px] text-[#737373]">
       {items.map((item, idx) => (
         <span key={item.label} className="inline-flex items-center gap-1.5">
-          {idx > 0 ? <ChevronRight className="h-3.5 w-3.5 text-slate-400" /> : null}
+          {idx > 0 ? <ChevronRight className="h-3.5 w-3.5 text-[#A3A3A3]" /> : null}
           {item.to ? (
             <button
               type="button"
               onClick={() => navigate(item.to!)}
-              className="font-medium text-slate-600 hover:text-[#0F2942] hover:underline"
+              className="font-medium text-[#737373] transition-colors hover:text-[#0A0A0A] hover:underline"
             >
               {item.label}
             </button>
           ) : (
-            <span className="font-semibold text-slate-900">{item.label}</span>
+            <span className="font-semibold text-[#0A0A0A]">{item.label}</span>
           )}
         </span>
       ))}

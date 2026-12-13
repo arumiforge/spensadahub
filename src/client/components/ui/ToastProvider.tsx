@@ -44,38 +44,41 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => {
           const Icon =
             item.tone === "success" ? CheckCircle2 : item.tone === "error" ? AlertCircle : Info;
-          const borderClass =
-            item.tone === "success"
-              ? "border-emerald-200 bg-white text-slate-900"
-              : item.tone === "error"
-                ? "border-rose-200 bg-rose-50 text-rose-950"
-                : "border-slate-200 bg-white text-slate-900";
-          const iconClass =
-            item.tone === "success"
-              ? "text-emerald-600"
-              : item.tone === "error"
-                ? "text-rose-600"
-                : "text-[#0F2942]";
+          const isError = item.tone === "error";
 
           return (
             <div
               key={item.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg transition-all ${borderClass}`}
+              className={`pointer-events-auto flex items-start gap-2.5 rounded-md border p-3 shadow-lg transition-all ${
+                isError
+                  ? "border-[#0A0A0A] bg-[#0A0A0A] text-white"
+                  : "border-[#0A0A0A] bg-white text-[#0A0A0A]"
+              }`}
             >
-              <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconClass}`} />
+              <Icon
+                className={`mt-0.5 h-4 w-4 shrink-0 ${isError ? "text-white" : "text-[#0A0A0A]"}`}
+              />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{item.title}</p>
+                <p className="text-[13px] font-semibold leading-snug">{item.title}</p>
                 {item.description ? (
-                  <p className="mt-0.5 text-xs text-slate-600">{item.description}</p>
+                  <p
+                    className={`mt-0.5 text-[12px] ${isError ? "text-[#D4D4D4]" : "text-[#525252]"}`}
+                  >
+                    {item.description}
+                  </p>
                 ) : null}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className={`rounded p-1 transition-colors ${
+                  isError
+                    ? "text-[#A3A3A3] hover:bg-[#262626] hover:text-white"
+                    : "text-[#737373] hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
+                }`}
                 aria-label="Tutup notifikasi"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
           );

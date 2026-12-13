@@ -5,6 +5,7 @@ import { formatWibDate } from "../../../shared/lib/wib";
 import { apiRequest, queryClient } from "../../lib/api";
 import { useAppSession } from "../../lib/auth-context";
 import { useRouter } from "../../lib/router";
+import { Callout } from "../ui/ConsolePrimitives";
 import { SideDrawer } from "../ui/Modal";
 import { TaskStatusBadge } from "../ui/StatusBadge";
 import { useToast } from "../ui/ToastProvider";
@@ -173,22 +174,23 @@ export function TaskSideDrawer({
     >
       {isLoading || !task ? (
         <div className="space-y-3">
-          <div className="h-24 animate-pulse rounded-2xl bg-slate-100" />
-          <div className="h-44 animate-pulse rounded-2xl bg-slate-100" />
+          <div className="h-24 animate-pulse rounded-md border border-[#E0E0E0] bg-[#F2F2F2]" />
+          <div className="h-44 animate-pulse rounded-md border border-[#E0E0E0] bg-[#F2F2F2]" />
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Header summary */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <div className="ds-panel flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA] p-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <TaskStatusBadge status={task.effectiveStatus} />
-                <span className="text-xs font-bold text-slate-600">
+                <span className="font-mono text-[11.5px] font-medium text-[#525252]">
                   Deadline: {formatWibDate(task.deadlineDate, "long")} ({task.urgencyLabel})
                 </span>
               </div>
-              <p className="text-sm text-slate-700">
-                PIC: <strong>{task.picName ?? "Belum ditugaskan"}</strong>
+              <p className="text-[13px] text-[#404040]">
+                PIC:{" "}
+                <strong className="text-[#0A0A0A]">{task.picName ?? "Belum ditugaskan"}</strong>
                 {task.formatName ? ` • Format: ${task.formatName}` : ""}
               </p>
             </div>
@@ -198,26 +200,26 @@ export function TaskSideDrawer({
                 href={task.whatsappReminderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white hover:bg-emerald-700"
+                className="ds-btn-secondary"
               >
-                <MessageCircle className="h-4 w-4" /> Pengingat WA PIC
+                <MessageCircle className="h-3.5 w-3.5" /> Pengingat WA PIC
               </a>
             ) : null}
           </div>
 
           {/* Linked Master Template */}
           {task.templateTitle ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="ds-panel flex flex-wrap items-center justify-between gap-3 p-3.5">
+              <div className="flex min-w-0 items-center gap-3">
                 {task.templateThumbUrl ? (
                   <img
                     src={task.templateThumbUrl}
                     alt={task.templateTitle}
-                    className="h-14 w-16 shrink-0 rounded-lg bg-slate-100 object-contain p-1"
+                    className="h-14 w-16 shrink-0 rounded border border-[#E5E5E5] bg-[#F5F5F5] object-contain p-1"
                   />
                 ) : null}
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-500">
+                  <p className="font-mono text-[11px] font-medium text-[#737373]">
                     Template Rujukan ({task.templateCode})
                   </p>
                   <button
@@ -226,7 +228,7 @@ export function TaskSideDrawer({
                       onClose();
                       if (task.templateSlug) navigate(`/templates/${task.templateSlug}`);
                     }}
-                    className="truncate text-sm font-bold text-[#0F2942] hover:underline"
+                    className="truncate text-[13.5px] font-semibold text-[#0A0A0A] hover:underline"
                   >
                     {task.templateTitle}
                   </button>
@@ -238,7 +240,7 @@ export function TaskSideDrawer({
                   href={task.templateCanvaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-3.5 text-xs font-bold text-white hover:bg-[#163A5F]"
+                  className="ds-btn-primary min-h-[34px] text-[12px]"
                 >
                   <ExternalLink className="h-3.5 w-3.5" /> Buka Master Canva
                 </a>
@@ -246,41 +248,36 @@ export function TaskSideDrawer({
             </div>
           ) : null}
 
-          {/* Review Feedback Banner if exists */}
+          {/* Review Feedback Banner */}
           {task.reviewNotes ? (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-              <p className="font-bold">Catatan Review Terakhir:</p>
-              <p className="mt-1">{task.reviewNotes}</p>
-            </div>
+            <Callout title="Catatan Review Terakhir">{task.reviewNotes}</Callout>
           ) : null}
 
           {/* PIC Submission & Progress Form */}
           {canEditProgress && task.status !== "done" && task.status !== "cancelled" ? (
-            <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-              <h3 className="text-sm font-extrabold text-slate-900">
+            <div className="ds-panel space-y-3 p-4">
+              <h3 className="text-[14px] font-semibold text-[#0A0A0A]">
                 Progres &amp; Pengumpulan Hasil Canva PIC
               </h3>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600">
-                  Tautan Hasil Edit Canva (Milik PIC)
-                </label>
+                <label className="ds-label">Tautan Hasil Edit Canva (Milik PIC)</label>
                 <input
                   type="url"
                   placeholder="https://www.canva.com/design/..."
                   value={submissionUrl}
                   onChange={(e) => setSubmissionUrl(e.target.value)}
-                  className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm focus:border-[#0F2942] focus:outline-none"
+                  className="ds-input"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600">Catatan Tugas</label>
+                <label className="ds-label">Catatan Tugas</label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-[#0F2942] focus:outline-none"
+                  className="ds-textarea"
                 />
               </div>
 
@@ -290,11 +287,11 @@ export function TaskSideDrawer({
                   onChange={(e) =>
                     setNextStatus(e.target.value as "todo" | "in_progress" | "in_review")
                   }
-                  className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold"
+                  className="ds-select w-auto font-medium"
                 >
-                  <option value="todo">⚪ Belum dibuat</option>
-                  <option value="in_progress">🔵 Sedang dikerjakan</option>
-                  <option value="in_review">🟡 Ajukan Review</option>
+                  <option value="todo">○ Belum dibuat</option>
+                  <option value="in_progress">◐ Sedang dikerjakan</option>
+                  <option value="in_review">◈ Ajukan Review</option>
                 </select>
 
                 <div className="flex gap-2">
@@ -302,7 +299,7 @@ export function TaskSideDrawer({
                     type="button"
                     disabled={progressMutation.isPending}
                     onClick={() => progressMutation.mutate(undefined)}
-                    className="min-h-[40px] rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 hover:bg-slate-50"
+                    className="ds-btn-secondary"
                   >
                     Simpan Progres
                   </button>
@@ -310,7 +307,7 @@ export function TaskSideDrawer({
                     type="button"
                     disabled={progressMutation.isPending}
                     onClick={() => progressMutation.mutate("in_review")}
-                    className="min-h-[40px] rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
+                    className="ds-btn-primary"
                   >
                     Kirim untuk Review
                   </button>
@@ -321,9 +318,9 @@ export function TaskSideDrawer({
 
           {/* Coordinator / Admin Review Controls */}
           {isManager && task.status !== "cancelled" ? (
-            <div className="space-y-3 rounded-2xl border border-blue-200 bg-blue-50/40 p-4">
+            <div className="ds-panel space-y-3 bg-[#FAFAFA] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-extrabold text-[#0F2942]">
+                <h3 className="text-[14px] font-semibold text-[#0A0A0A]">
                   Panel Review Koordinator / Admin
                 </h3>
                 {task.submissionCanvaUrl ? (
@@ -331,9 +328,9 @@ export function TaskSideDrawer({
                     href={task.submissionCanvaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:underline"
+                    className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" /> Periksa Desain PIC
+                    <ExternalLink className="h-3 w-3" /> Periksa Desain PIC
                   </a>
                 ) : null}
               </div>
@@ -343,7 +340,7 @@ export function TaskSideDrawer({
                 placeholder="Tuliskan apresiasi atau catatan revisi untuk Guru PIC..."
                 value={reviewNotes}
                 onChange={(e) => setReviewNotes(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm focus:border-[#0F2942] focus:outline-none"
+                className="ds-textarea"
               />
 
               <div className="flex flex-wrap justify-end gap-2">
@@ -351,7 +348,7 @@ export function TaskSideDrawer({
                   type="button"
                   disabled={reviewMutation.isPending}
                   onClick={() => reviewMutation.mutate("request_revision")}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-4 text-xs font-bold text-amber-800 hover:bg-amber-50"
+                  className="ds-btn-secondary"
                 >
                   <RotateCcw className="h-3.5 w-3.5" /> Minta Revisi
                 </button>
@@ -359,7 +356,7 @@ export function TaskSideDrawer({
                   type="button"
                   disabled={reviewMutation.isPending}
                   onClick={() => reviewMutation.mutate("approve")}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700"
+                  className="ds-btn-primary"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" /> Setujui (Selesai)
                 </button>
@@ -370,8 +367,8 @@ export function TaskSideDrawer({
           {/* Publication Portfolio Record */}
           {(task.status === "done" || task.publishedUrl || task.printStatusNotes) &&
           canEditProgress ? (
-            <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
-              <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-emerald-900">
+            <div className="ds-panel space-y-3 bg-[#FAFAFA] p-4">
+              <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0A0A0A]">
                 <Globe className="h-4 w-4" /> Portofolio Hasil Tayang / Status Cetak
               </h3>
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -380,14 +377,14 @@ export function TaskSideDrawer({
                   placeholder="Link Postingan IG / Web Sekolah (opsional)"
                   value={publishedUrl}
                   onChange={(e) => setPublishedUrl(e.target.value)}
-                  className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                  className="ds-input"
                 />
                 <input
                   type="text"
                   placeholder="Status cetak (mis. Sudah dicetak 2 banner)"
                   value={printNotes}
                   onChange={(e) => setPrintNotes(e.target.value)}
-                  className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                  className="ds-input"
                 />
               </div>
               <div className="flex justify-end">
@@ -395,7 +392,7 @@ export function TaskSideDrawer({
                   type="button"
                   disabled={pubMutation.isPending}
                   onClick={() => pubMutation.mutate()}
-                  className="min-h-[38px] rounded-xl bg-emerald-700 px-4 text-xs font-bold text-white hover:bg-emerald-800"
+                  className="ds-btn-primary"
                 >
                   Simpan Portofolio Publikasi
                 </button>
@@ -404,20 +401,20 @@ export function TaskSideDrawer({
           ) : null}
 
           {/* Two-way Discussion & Activity History */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-extrabold text-slate-900">
+          <div className="space-y-3 border-t border-[#E5E5E5] pt-4">
+            <h3 className="text-[14px] font-semibold text-[#0A0A0A]">
               Riwayat Aktivitas &amp; Diskusi ({data.comments.length})
             </h3>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {data.comments.map((cm) => (
-                <div key={cm.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <strong className="text-slate-900">{cm.authorName}</strong>
-                    <span className="text-slate-400">
+                <div key={cm.id} className="rounded-md border border-[#E5E5E5] bg-[#FAFAFA] p-3">
+                  <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <strong className="font-semibold text-[#0A0A0A]">{cm.authorName}</strong>
+                    <span className="font-mono text-[11px] text-[#737373]">
                       {formatWibDate(cm.createdAt, "datetime")}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-slate-700">{cm.message}</p>
+                  <p className="mt-1 text-[13px] text-[#404040]">{cm.message}</p>
                 </div>
               ))}
             </div>
@@ -435,12 +432,12 @@ export function TaskSideDrawer({
                 placeholder="Tulis komentar atau pertanyaan..."
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
-                className="min-h-[42px] flex-1 rounded-xl border border-slate-200 px-3 text-sm focus:border-[#0F2942] focus:outline-none"
+                className="ds-input flex-1"
               />
               <button
                 type="submit"
                 disabled={commentMutation.isPending}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
+                className="ds-btn-primary shrink-0"
               >
                 <Send className="h-3.5 w-3.5" /> Kirim
               </button>

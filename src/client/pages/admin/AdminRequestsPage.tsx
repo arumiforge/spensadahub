@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { useState } from "react";
 import { formatWibDate } from "../../../shared/lib/wib";
+import { PageHeader } from "../../components/ui/ConsolePrimitives";
 import { Modal } from "../../components/ui/Modal";
+import { RequestStatusBadge } from "../../components/ui/StatusBadge";
 import { useToast } from "../../components/ui/ToastProvider";
 import { apiRequest, apiRequestWithMeta, queryClient } from "../../lib/api";
 
@@ -73,78 +74,53 @@ export function AdminRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Antrean Request Template Guru</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Kelola permintaan template baru dari guru/staf SMP 1 Dawe agar semua usulan terlayani
-          rapi.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="OPERATIONS / REQUEST QUEUE"
+        title="Antrean Request Template Guru"
+        description="Kelola permintaan template baru dari guru/staf SMP Negeri 1 Dawe agar semua usulan terlayani terstruktur."
+      />
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xs">
+      <div className="ds-panel overflow-hidden">
         {isLoading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat antrean request...</div>
+          <div className="p-8 text-center text-[13.5px] text-[#737373]">
+            Memuat antrean request...
+          </div>
         ) : !requests?.length ? (
-          <div className="p-10 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-[13.5px] text-[#737373]">
             Belum ada request template dari guru.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 uppercase">
+            <table className="ds-table">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3">Kode &amp; Kebutuhan</th>
-                  <th className="px-4 py-3">Pengaju</th>
-                  <th className="px-4 py-3">Target Tanggal</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
+                  <th>Kode &amp; Kebutuhan</th>
+                  <th>Pengaju</th>
+                  <th>Target Tanggal</th>
+                  <th>Status</th>
+                  <th className="text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {requests.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5">
-                      <span className="font-mono text-xs font-bold text-slate-500">{r.code}</span>
-                      <p className="font-bold text-slate-900">{r.title}</p>
-                      <p className="text-xs text-slate-600">{r.description}</p>
+                  <tr key={r.id}>
+                    <td>
+                      <span className="ds-code">{r.code}</span>
+                      <p className="mt-1 font-semibold text-[#0A0A0A]">{r.title}</p>
+                      <p className="text-[12.5px] text-[#525252]">{r.description}</p>
                     </td>
-                    <td className="px-4 py-3.5 font-semibold text-slate-700">{r.requesterName}</td>
-                    <td className="px-4 py-3.5 text-xs text-slate-600">
+                    <td className="font-medium text-[#262626]">{r.requesterName}</td>
+                    <td className="font-mono text-[12px] text-[#525252]">
                       {r.neededByDate ? formatWibDate(r.neededByDate, "short") : "-"}
                     </td>
-                    <td className="px-4 py-3.5">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                          r.status === "fulfilled"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : r.status === "in_progress"
-                              ? "bg-blue-100 text-blue-800"
-                              : r.status === "declined"
-                                ? "bg-rose-100 text-rose-800"
-                                : "bg-amber-100 text-amber-800"
-                        }`}
-                      >
-                        {r.status === "fulfilled" ? (
-                          <CheckCircle2 className="h-3 w-3" />
-                        ) : r.status === "declined" ? (
-                          <XCircle className="h-3 w-3" />
-                        ) : (
-                          <Clock className="h-3 w-3" />
-                        )}
-                        {r.status === "fulfilled"
-                          ? "Tersedia"
-                          : r.status === "in_progress"
-                            ? "Diproses"
-                            : r.status === "declined"
-                              ? "Ditolak"
-                              : "Menunggu"}
-                      </span>
+                    <td>
+                      <RequestStatusBadge status={r.status} />
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="text-right">
                       <button
                         type="button"
                         onClick={() => openModal(r)}
-                        className="min-h-[36px] rounded-xl bg-[#0F2942] px-3.5 text-xs font-bold text-white hover:bg-[#163A5F]"
+                        className="ds-btn-primary min-h-[32px] px-3 text-[12px]"
                       >
                         Proses
                       </button>
@@ -171,11 +147,11 @@ export function AdminRequestsPage() {
           className="space-y-4"
         >
           <div>
-            <label className="block text-xs font-bold text-slate-700">Status Request</label>
+            <label className="ds-label">Status Request</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as AdminRequestRow["status"])}
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="ds-select"
             >
               <option value="pending">Menunggu</option>
               <option value="in_progress">Sedang Dibuat Admin</option>
@@ -184,13 +160,11 @@ export function AdminRequestsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700">
-              Tautkan Template Hasil (jika Sudah Tersedia)
-            </label>
+            <label className="ds-label">Tautkan Template Hasil (jika Sudah Tersedia)</label>
             <select
               value={fulfilledTemplateId}
               onChange={(e) => setFulfilledTemplateId(e.target.value)}
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="ds-select"
             >
               <option value="">-- Opsional --</option>
               {(templatesRes?.data ?? []).map((t) => (
@@ -201,27 +175,19 @@ export function AdminRequestsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700">Catatan untuk Guru</label>
+            <label className="ds-label">Catatan untuk Guru</label>
             <textarea
               rows={3}
               value={adminNotes}
               onChange={(e) => setAdminNotes(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm"
+              className="ds-textarea"
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
-            >
+            <button type="button" onClick={() => setSelected(null)} className="ds-btn-secondary">
               Batal
             </button>
-            <button
-              type="submit"
-              disabled={resolveMutation.isPending}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
-            >
+            <button type="submit" disabled={resolveMutation.isPending} className="ds-btn-primary">
               Simpan Status
             </button>
           </div>

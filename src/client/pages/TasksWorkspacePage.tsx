@@ -3,6 +3,7 @@ import { CalendarPlus, ExternalLink, Kanban, List, MessageCircle, Plus } from "l
 import { useState } from "react";
 import { formatWibDate, getTodayWib } from "../../shared/lib/wib";
 import { TaskSideDrawer } from "../components/tasks/TaskSideDrawer";
+import { PageHeader } from "../components/ui/ConsolePrimitives";
 import { Modal } from "../components/ui/Modal";
 import { TaskStatusBadge } from "../components/ui/StatusBadge";
 import { useToast } from "../components/ui/ToastProvider";
@@ -97,6 +98,8 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
     enabled: isAdminMode && createTaskOpen,
   });
 
+  const parentCats = (taxonomies?.categories ?? []).filter((c) => !c.parentId);
+
   const createEventMutation = useMutation({
     mutationFn: () =>
       apiRequest("/api/events", {
@@ -148,100 +151,92 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
     onError: (err: Error) => toast("error", "Gagal menambah tugas", err.message),
   });
 
-  const parentCats = (taxonomies?.categories ?? []).filter((c) => !c.parentId);
-
   const kanbanColumns: Array<{
     key: string;
     title: string;
     match: (t: TaskListItem) => boolean;
   }> = [
-    { key: "todo", title: "⚪ Belum Dibuat", match: (t) => t.status === "todo" },
-    { key: "in_progress", title: "🔵 Sedang Dikerjakan", match: (t) => t.status === "in_progress" },
-    { key: "in_review", title: "🟡 Menunggu Review", match: (t) => t.status === "in_review" },
-    { key: "done", title: "🟢 Selesai", match: (t) => t.status === "done" },
+    { key: "todo", title: "○ Belum Dibuat", match: (t) => t.status === "todo" },
+    { key: "in_progress", title: "◐ Sedang Dikerjakan", match: (t) => t.status === "in_progress" },
+    { key: "in_review", title: "◈ Menunggu Review", match: (t) => t.status === "in_review" },
+    { key: "done", title: "● Selesai", match: (t) => t.status === "done" },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            {isAdminMode ? "Kelola Kegiatan & Tugas Publikasi" : "Tugas Desain Saya (PIC)"}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {isAdminMode
-              ? "Monitor seluruh progres checklist desain, review hasil Canva guru, dan kelola kegiatan sekolah."
-              : "Daftar desain kegiatan yang ditugaskan kepada Anda. Klik tugas untuk submit link Canva."}
-          </p>
-        </div>
+      <PageHeader
+        eyebrow={isAdminMode ? "OPERATIONS / TASK CONTROL" : "WORKSPACE / MY TASKS"}
+        title={isAdminMode ? "Kelola Kegiatan & Tugas Publikasi" : "Tugas Desain Saya (PIC)"}
+        description={
+          isAdminMode
+            ? "Monitor seluruh progres checklist desain, review hasil Canva guru, dan kelola kegiatan sekolah."
+            : "Daftar desain kegiatan yang ditugaskan kepada Anda. Klik tugas untuk submit tautan Canva."
+        }
+        actions={
+          <>
+            {isAdminMode ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEvCategoryId(parentCats[0]?.id ?? "");
+                    setCreateEventOpen(true);
+                  }}
+                  className="ds-btn-secondary"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5" /> + Kegiatan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTaskEventId(events?.[0]?.id ?? "");
+                    setCreateTaskOpen(true);
+                  }}
+                  className="ds-btn-primary"
+                >
+                  <Plus className="h-3.5 w-3.5" /> + Tugas Desain
+                </button>
+              </>
+            ) : null}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {isAdminMode ? (
-            <>
+            <div className="ds-segmented">
               <button
                 type="button"
-                onClick={() => {
-                  setEvCategoryId(parentCats[0]?.id ?? "");
-                  setCreateEventOpen(true);
-                }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#0F2942] bg-white px-3.5 text-xs font-bold text-[#0F2942] hover:bg-slate-50"
+                onClick={() => setViewMode("table")}
+                className={viewMode === "table" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
               >
-                <CalendarPlus className="h-4 w-4" /> + Kegiatan
+                <List className="h-3.5 w-3.5" /> Tabel
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setTaskEventId(events?.[0]?.id ?? "");
-                  setCreateTaskOpen(true);
-                }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
+                onClick={() => setViewMode("kanban")}
+                className={viewMode === "kanban" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
               >
-                <Plus className="h-4 w-4" /> + Tugas Desain
+                <Kanban className="h-3.5 w-3.5" /> Kanban
               </button>
-            </>
-          ) : null}
+            </div>
+          </>
+        }
+      />
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode("table")}
-              className={`inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${
-                viewMode === "table" ? "bg-[#0F2942] text-white" : "text-slate-600"
-              }`}
-            >
-              <List className="h-3.5 w-3.5" /> Tabel
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("kanban")}
-              className={`inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${
-                viewMode === "kanban" ? "bg-[#0F2942] text-white" : "text-slate-600"
-              }`}
-            >
-              <Kanban className="h-3.5 w-3.5" /> Kanban
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Monochrome Filter Strip */}
+      <div className="flex flex-wrap items-center gap-1.5">
         {[
           { value: "", label: "Semua Status" },
-          { value: "todo", label: "⚪ Belum Dibuat" },
-          { value: "in_progress", label: "🔵 Sedang Dikerjakan" },
-          { value: "in_review", label: "🟡 Menunggu Review" },
-          { value: "done", label: "🟢 Selesai" },
-          { value: "overdue", label: "🔴 Terlambat" },
+          { value: "todo", label: "○ Belum Dibuat" },
+          { value: "in_progress", label: "◐ Sedang Dikerjakan" },
+          { value: "in_review", label: "◈ Menunggu Review" },
+          { value: "done", label: "● Selesai" },
+          { value: "overdue", label: "! Terlambat" },
         ].map((f) => (
           <button
             key={f.value}
             type="button"
             onClick={() => setStatusFilter(f.value)}
-            className={`min-h-[36px] rounded-xl border px-3 text-xs font-bold transition ${
+            className={`min-h-[32px] rounded-md border px-3 text-[12px] font-medium transition-colors ${
               statusFilter === f.value
-                ? "border-[#0F2942] bg-[#0F2942] text-white"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-[#0A0A0A] bg-[#0A0A0A] font-semibold text-white"
+                : "border-[#D4D4D4] bg-white text-[#404040] hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
             }`}
           >
             {f.label}
@@ -250,9 +245,9 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
       </div>
 
       {isLoading ? (
-        <div className="h-64 animate-pulse rounded-3xl bg-slate-200/70" />
+        <div className="h-64 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#F2F2F2]" />
       ) : !tasks?.length ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+        <div className="rounded-lg border border-dashed border-[#BDBDBD] bg-white p-10 text-center text-[13.5px] text-[#525252]">
           {isAdminMode
             ? "Tidak ada tugas sesuai filter ini."
             : "Belum ada tugas desain yang ditugaskan kepada Anda."}
@@ -264,35 +259,41 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
             return (
               <div
                 key={col.key}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-slate-100/70 p-3"
+                className="flex flex-col rounded-lg border border-[#E0E0E0] bg-[#F5F5F5] p-3"
               >
                 <div className="flex items-center justify-between px-1 pb-2.5">
-                  <h2 className="text-xs font-extrabold text-slate-800 uppercase">{col.title}</h2>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-slate-600">
+                  <h2 className="font-mono text-[11px] font-semibold tracking-wider text-[#262626] uppercase">
+                    {col.title}
+                  </h2>
+                  <span className="rounded border border-[#D4D4D4] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0A0A0A]">
                     {colTasks.length}
                   </span>
                 </div>
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {colTasks.map((t) => (
                     <button
                       key={t.id}
                       type="button"
                       onClick={() => setSelectedTaskId(t.id)}
-                      className="block w-full rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-2xs transition hover:border-[#0F2942]/40 hover:shadow-sm"
+                      className="ds-card-hover block w-full p-3 text-left"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-slate-500">
-                          {t.eventCode}
-                        </span>
+                        <span className="ds-code">{t.eventCode}</span>
                         {t.effectiveStatus === "overdue" ? (
                           <TaskStatusBadge status="overdue" />
                         ) : null}
                       </div>
-                      <p className="mt-1 text-sm font-bold text-slate-900">{t.title}</p>
-                      <p className="mt-0.5 truncate text-xs text-slate-500">{t.eventTitle}</p>
-                      <div className="mt-3 flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                      <p className="mt-1.5 text-[13.5px] font-semibold text-[#0A0A0A]">{t.title}</p>
+                      <p className="mt-0.5 truncate text-[12px] text-[#737373]">{t.eventTitle}</p>
+                      <div className="mt-3 flex items-center justify-between border-t border-[#EDEDED] pt-2 text-[11.5px] text-[#525252]">
                         <span>{t.picName ?? "Tanpa PIC"}</span>
-                        <span className={t.effectiveStatus === "overdue" ? "text-rose-600" : ""}>
+                        <span
+                          className={`font-mono ${
+                            t.effectiveStatus === "overdue"
+                              ? "font-semibold text-[#0A0A0A] underline"
+                              : ""
+                          }`}
+                        >
                           {formatWibDate(t.deadlineDate, "short")}
                         </span>
                       </div>
@@ -304,65 +305,68 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
           })}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xs">
+        <div className="ds-panel overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 uppercase">
+            <table className="ds-table">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3">Tugas Desain</th>
-                  <th className="px-4 py-3">Kegiatan</th>
-                  <th className="px-4 py-3">PIC</th>
-                  <th className="px-4 py-3">Deadline</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
+                  <th>Tugas Desain</th>
+                  <th>Kegiatan</th>
+                  <th>PIC</th>
+                  <th>Deadline</th>
+                  <th>Status</th>
+                  <th className="text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {tasks.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5">
+                  <tr key={t.id}>
+                    <td>
                       <button
                         type="button"
                         onClick={() => setSelectedTaskId(t.id)}
-                        className="text-left font-bold text-slate-900 hover:text-[#1D4ED8] hover:underline"
+                        className="text-left font-semibold text-[#0A0A0A] hover:underline"
                       >
                         {t.title}
                       </button>
                       {t.templateTitle ? (
-                        <span className="block text-xs text-slate-500">
+                        <span className="block text-[12px] text-[#737373]">
                           Template: {t.templateTitle}
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td>
                       <button
                         type="button"
                         onClick={() => navigate(`/events/${t.eventSlug}`)}
-                        className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                        className="text-left text-[12.5px] font-medium text-[#0A0A0A] hover:underline"
                       >
-                        {t.eventCode} — {t.eventTitle}
+                        <span className="ds-code mr-1">{t.eventCode}</span>
+                        {t.eventTitle}
                       </button>
                     </td>
-                    <td className="px-4 py-3.5 text-sm font-medium text-slate-700">
+                    <td className="font-medium text-[#262626]">
                       {t.picName ?? "Belum ditetapkan"}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-semibold text-slate-700">
+                    <td className="font-mono text-[12px] text-[#262626]">
                       {formatWibDate(t.deadlineDate, "short")}
-                      <span className="block text-[11px] text-slate-500">{t.urgencyLabel}</span>
+                      <span className="block font-sans text-[11px] text-[#737373]">
+                        {t.urgencyLabel}
+                      </span>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td>
                       <TaskStatusBadge status={t.effectiveStatus} />
                     </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="text-right">
+                      <div className="inline-flex items-center gap-1.5">
                         {t.submissionCanvaUrl ? (
                           <a
                             href={t.submissionCanvaUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                            className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
                           >
-                            <ExternalLink className="h-3.5 w-3.5" /> Hasil
+                            <ExternalLink className="h-3 w-3" /> Hasil
                           </a>
                         ) : null}
                         {isAdminMode && t.whatsappReminderUrl ? (
@@ -370,15 +374,15 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                             href={t.whatsappReminderUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                            className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
                           >
-                            <MessageCircle className="h-3.5 w-3.5" /> WA
+                            <MessageCircle className="h-3 w-3" /> WA
                           </a>
                         ) : null}
                         <button
                           type="button"
                           onClick={() => setSelectedTaskId(t.id)}
-                          className="h-8 rounded-lg bg-[#0F2942] px-3 text-xs font-semibold text-white hover:bg-[#163A5F]"
+                          className="ds-btn-primary min-h-[30px] px-3 text-[12px]"
                         >
                           Buka
                         </button>
@@ -408,23 +412,23 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
           className="space-y-3.5"
         >
           <div>
-            <label className="block text-xs font-bold text-slate-700">Nama Kegiatan</label>
+            <label className="ds-label">Nama Kegiatan</label>
             <input
               type="text"
               required
               value={evTitle}
               onChange={(e) => setEvTitle(e.target.value)}
               placeholder="Contoh: Class Meeting Semester 2"
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="ds-input"
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-700">Kategori</label>
+              <label className="ds-label">Kategori</label>
               <select
                 value={evCategoryId}
                 onChange={(e) => setEvCategoryId(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 {parentCats.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -434,11 +438,11 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Prioritas</label>
+              <label className="ds-label">Prioritas</label>
               <select
                 value={evPriority}
                 onChange={(e) => setEvPriority(e.target.value as "normal" | "important" | "urgent")}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 <option value="normal">Normal</option>
                 <option value="important">Penting</option>
@@ -448,56 +452,56 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-700">Tanggal Mulai</label>
+              <label className="ds-label">Tanggal Mulai</label>
               <input
                 type="date"
                 required
                 value={evStartDate}
                 onChange={(e) => setEvStartDate(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Tanggal Selesai</label>
+              <label className="ds-label">Tanggal Selesai</label>
               <input
                 type="date"
                 required
                 value={evEndDate}
                 onChange={(e) => setEvEndDate(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700">Lokasi</label>
+            <label className="ds-label">Lokasi</label>
             <input
               type="text"
               value={evLocation}
               onChange={(e) => setEvLocation(e.target.value)}
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="ds-input"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700">Deskripsi</label>
+            <label className="ds-label">Deskripsi</label>
             <textarea
               rows={2}
               value={evDesc}
               onChange={(e) => setEvDesc(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm"
+              className="ds-textarea"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setCreateEventOpen(false)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
+              className="ds-btn-secondary"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={createEventMutation.isPending}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
+              className="ds-btn-primary"
             >
               Simpan Kegiatan
             </button>
@@ -519,12 +523,12 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
           className="space-y-3.5"
         >
           <div>
-            <label className="block text-xs font-bold text-slate-700">Kegiatan</label>
+            <label className="ds-label">Kegiatan</label>
             <select
               required
               value={taskEventId}
               onChange={(e) => setTaskEventId(e.target.value)}
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="ds-select"
             >
               <option value="">-- Pilih Kegiatan --</option>
               {(events ?? []).map((ev) => (
@@ -535,23 +539,23 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700">Nama Desain</label>
+            <label className="ds-label">Nama Desain</label>
             <input
               type="text"
               required
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
               placeholder="Contoh: Banner Gerbang Utama"
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="ds-input"
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-700">Format</label>
+              <label className="ds-label">Format</label>
               <select
                 value={taskFormatId}
                 onChange={(e) => setTaskFormatId(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 <option value="">-- Opsional --</option>
                 {(taxonomies?.formats ?? []).map((f) => (
@@ -562,11 +566,11 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Template Rujukan</label>
+              <label className="ds-label">Template Rujukan</label>
               <select
                 value={taskTemplateId}
                 onChange={(e) => setTaskTemplateId(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 <option value="">-- Opsional --</option>
                 {(templatesList ?? []).map((t) => (
@@ -579,13 +583,11 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-700">
-                PIC (Penanggung Jawab)
-              </label>
+              <label className="ds-label">PIC (Penanggung Jawab)</label>
               <select
                 value={taskPicId}
                 onChange={(e) => setTaskPicId(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 <option value="">-- Pilih Guru/Staf --</option>
                 {(directory ?? []).map((u) => (
@@ -596,37 +598,37 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Deadline (WIB)</label>
+              <label className="ds-label">Deadline (WIB)</label>
               <input
                 type="date"
                 required
                 value={taskDeadline}
                 onChange={(e) => setTaskDeadline(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700">Catatan</label>
+            <label className="ds-label">Catatan</label>
             <textarea
               rows={2}
               value={taskNotes}
               onChange={(e) => setTaskNotes(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm"
+              className="ds-textarea"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setCreateTaskOpen(false)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
+              className="ds-btn-secondary"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={createTaskMutation.isPending}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
+              className="ds-btn-primary"
             >
               Simpan Tugas
             </button>

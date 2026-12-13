@@ -3,6 +3,7 @@ import { DatabaseBackup, History, Play, RefreshCw, Save, Trash2, Upload } from "
 import { useEffect, useState } from "react";
 import { formatWibDate } from "../../../shared/lib/wib";
 import type { SchoolPublicBrand } from "../../../shared/types/api";
+import { PageHeader } from "../../components/ui/ConsolePrimitives";
 import { useToast } from "../../components/ui/ToastProvider";
 import { apiRequest, queryClient } from "../../lib/api";
 import { useAppSession } from "../../lib/auth-context";
@@ -159,23 +160,19 @@ export function AdminSettingsPage() {
   });
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
-          Pengaturan Sekolah, Brand Kit &amp; Backup Data
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Atur identitas visual SMP Negeri 1 Dawe Kudus, kelola file Brand Kit di R2, serta unduh
-          atau restore snapshot backup JSON.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="SYSTEM / SETTINGS & BACKUP"
+        title="Pengaturan Sekolah, Brand Kit & Backup Data"
+        description="Atur identitas visual SMP Negeri 1 Dawe Kudus, kelola file Brand Kit di R2, serta unduh atau restore snapshot backup JSON."
+      />
 
       {/* School Identity Form */}
       {form ? (
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold text-slate-900">Identitas Visual Sekolah</h2>
-            <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
+        <section className="ds-panel space-y-4 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDEDED] pb-3">
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Identitas Visual Sekolah</h2>
+            <label className="ds-btn-secondary cursor-pointer">
               <Upload className="h-3.5 w-3.5" />
               {uploading ? "Mengunggah..." : "Ganti Logo Resmi Sekolah"}
               <input
@@ -187,61 +184,59 @@ export function AdminSettingsPage() {
             </label>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-700">Nama Sekolah</label>
+              <label className="ds-label">Nama Sekolah</label>
               <input
                 type="text"
                 value={form.schoolName}
                 onChange={(e) => setForm({ ...form, schoolName: e.target.value })}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Nama Aplikasi</label>
+              <label className="ds-label">Nama Aplikasi</label>
               <input
                 type="text"
                 value={form.appTitle}
                 onChange={(e) => setForm({ ...form, appTitle: e.target.value })}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Tagline</label>
+              <label className="ds-label">Tagline</label>
               <input
                 type="text"
                 value={form.tagline}
                 onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Motto Sekolah</label>
+              <label className="ds-label">Motto Sekolah</label>
               <input
                 type="text"
                 value={form.motto}
                 onChange={(e) => setForm({ ...form, motto: e.target.value })}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700">Hashtag Resmi</label>
+              <label className="ds-label">Hashtag Resmi</label>
               <input
                 type="text"
                 value={form.officialHashtags}
                 onChange={(e) => setForm({ ...form, officialHashtags: e.target.value })}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input font-mono"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700">
-                Aturan Penggunaan Brand (1 baris per aturan)
-              </label>
+              <label className="ds-label">Aturan Penggunaan Brand (1 baris per aturan)</label>
               <textarea
                 rows={4}
                 value={rulesText}
                 onChange={(e) => setRulesText(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm"
+                className="ds-textarea"
               />
             </div>
           </div>
@@ -251,20 +246,22 @@ export function AdminSettingsPage() {
               type="button"
               disabled={saveBrandMutation.isPending}
               onClick={() => saveBrandMutation.mutate()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white hover:bg-[#163A5F]"
+              className="ds-btn-primary"
             >
-              <Save className="h-4 w-4" /> Simpan Identitas Sekolah
+              <Save className="h-3.5 w-3.5" /> Simpan Identitas Sekolah
             </button>
           </div>
         </section>
       ) : null}
 
       {/* Brand Kit R2 Asset Uploader */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-        <h2 className="text-lg font-extrabold text-slate-900">
-          Kelola Aset Unduhan Brand Kit (R2)
-        </h2>
-        <div className="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-4">
+      <section className="ds-panel space-y-4 p-5">
+        <div className="border-b border-[#EDEDED] pb-3">
+          <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
+            Kelola Aset Unduhan Brand Kit (R2)
+          </h2>
+        </div>
+        <div className="grid gap-2.5 rounded-md border border-[#E5E5E5] bg-[#FAFAFA] p-3.5 sm:grid-cols-4">
           <select
             value={newAssetCategory}
             onChange={(e) =>
@@ -272,7 +269,7 @@ export function AdminSettingsPage() {
                 e.target.value as "logo" | "graphic_element" | "typography" | "guideline_doc",
               )
             }
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm"
+            className="ds-select"
           >
             <option value="logo">Logo Resmi</option>
             <option value="graphic_element">Elemen Grafis / Pattern</option>
@@ -280,20 +277,20 @@ export function AdminSettingsPage() {
           </select>
           <input
             type="text"
-            placeholder="Judul Aset (mis. Logo PNG Transparan)"
+            placeholder="Judul Aset (mis. Logo PNG)"
             value={newAssetTitle}
             onChange={(e) => setNewAssetTitle(e.target.value)}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm"
+            className="ds-input"
           />
           <input
             type="text"
             placeholder="Keterangan singkat"
             value={newAssetDesc}
             onChange={(e) => setNewAssetDesc(e.target.value)}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm"
+            className="ds-input"
           />
-          <label className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white">
-            <Upload className="h-3.5 w-3.5" /> Upload File (SVG/PNG/PDF)
+          <label className="ds-btn-primary cursor-pointer text-[12px]">
+            <Upload className="h-3.5 w-3.5" /> Upload File
             <input
               type="file"
               accept=".svg,.png,.jpg,.webp,.pdf,.zip"
@@ -303,20 +300,20 @@ export function AdminSettingsPage() {
           </label>
         </div>
 
-        <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200">
+        <div className="divide-y divide-[#EDEDED] rounded-md border border-[#E0E0E0]">
           {(brandData?.assets ?? []).map((a) => (
-            <div key={a.id} className="flex items-center justify-between px-4 py-3 text-sm">
-              <div>
-                <span className="font-bold text-slate-900">{a.title}</span>{" "}
-                <span className="text-xs text-slate-500">({a.category})</span>
+            <div key={a.id} className="flex items-center justify-between px-4 py-2.5 text-[13px]">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-[#0A0A0A]">{a.title}</span>
+                <span className="ds-code">{a.category}</span>
               </div>
               <button
                 type="button"
                 onClick={() => deleteBrandAssetMutation.mutate(a.id)}
-                className="text-rose-600 hover:text-rose-800"
+                className="flex h-7 w-7 items-center justify-center rounded text-[#737373] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
                 title="Hapus aset"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
           ))}
@@ -324,27 +321,24 @@ export function AdminSettingsPage() {
       </section>
 
       {/* Backup JSON & Cron Maintenance */}
-      <section className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs space-y-3">
+      <section className="grid gap-5 md:grid-cols-2">
+        <div className="ds-panel space-y-3 p-5">
           <div className="flex items-center gap-2">
-            <DatabaseBackup className="h-5 w-5 text-[#0F2942]" />
-            <h2 className="text-lg font-extrabold text-slate-900">
+            <DatabaseBackup className="h-4 w-4 text-[#0A0A0A]" />
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
               Snapshot Backup &amp; Restore JSON
             </h2>
           </div>
-          <p className="text-sm text-slate-600">
+          <p className="text-[13px] text-[#525252]">
             Unduh cadangan lengkap seluruh template, pack, kegiatan, tugas, dan daftar guru dalam 1
             file JSON untuk disimpan ke Google Drive sekolah.
           </p>
-          <div className="flex flex-wrap gap-2.5 pt-2">
-            <a
-              href="/api/system/backup.json"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
-            >
-              <DatabaseBackup className="h-4 w-4" /> Unduh Snapshot Backup (JSON)
+          <div className="flex flex-wrap gap-2 pt-1">
+            <a href="/api/system/backup.json" className="ds-btn-primary">
+              <DatabaseBackup className="h-3.5 w-3.5" /> Unduh Snapshot JSON
             </a>
-            <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 hover:bg-slate-50">
-              <RefreshCw className="h-4 w-4" /> Restore dari File JSON
+            <label className="ds-btn-secondary cursor-pointer">
+              <RefreshCw className="h-3.5 w-3.5" /> Restore dari File JSON
               <input
                 type="file"
                 accept=".json,application/json"
@@ -355,11 +349,11 @@ export function AdminSettingsPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs space-y-3">
-          <h2 className="text-lg font-extrabold text-slate-900">
+        <div className="ds-panel space-y-3 p-5">
+          <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
             Pemeliharaan Otomatis (Cron 07:00 WIB)
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-[13px] text-[#525252]">
             Berjalan otomatis setiap hari pukul 07.00 WIB untuk mengirim pengingat
             H-3/H-1/Terlambat, membersihkan upload R2 gantung, dan merotasi log &gt;365 hari.
           </p>
@@ -367,29 +361,28 @@ export function AdminSettingsPage() {
             type="button"
             disabled={runCronMutation.isPending}
             onClick={() => runCronMutation.mutate()}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#0F2942] bg-white px-4 text-xs font-bold text-[#0F2942] hover:bg-slate-50"
+            className="ds-btn-secondary"
           >
-            <Play className="h-4 w-4" /> Jalankan Cek Pemeliharaan Sekarang
+            <Play className="h-3.5 w-3.5" /> Jalankan Cek Pemeliharaan Sekarang
           </button>
         </div>
       </section>
 
       {/* Audit Logs */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-          <History className="h-5 w-5 text-[#0F2942]" /> Log Aktivitas Terbaru
-        </h2>
-        <div className="mt-4 max-h-80 overflow-y-auto divide-y divide-slate-100 text-sm">
+      <section className="ds-panel overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-[#E5E5E5] px-5 py-3.5">
+          <History className="h-4 w-4 text-[#0A0A0A]" />
+          <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Log Aktivitas Terbaru</h2>
+        </div>
+        <div className="max-h-80 divide-y divide-[#EDEDED] overflow-y-auto px-5 text-[13px]">
           {(logs ?? []).map((log) => (
             <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <div>
-                <span className="font-bold text-slate-900">{log.actorName}</span>{" "}
-                <span className="text-slate-700">— {log.summary}</span>
-                <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-500">
-                  {log.action}
-                </span>
+                <span className="font-semibold text-[#0A0A0A]">{log.actorName}</span>{" "}
+                <span className="text-[#404040]">— {log.summary}</span>
+                <span className="ds-code ml-2">{log.action}</span>
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="font-mono text-[11px] text-[#737373]">
                 {formatWibDate(log.createdAt, "datetime")}
               </span>
             </div>

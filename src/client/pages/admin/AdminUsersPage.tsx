@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { UserRole } from "../../../shared/constants/school";
+import { PageHeader } from "../../components/ui/ConsolePrimitives";
 import { Modal } from "../../components/ui/Modal";
 import { RoleBadge } from "../../components/ui/StatusBadge";
 import { useToast } from "../../components/ui/ToastProvider";
@@ -159,64 +160,51 @@ export function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            Manajemen Pengguna &amp; Whitelist Guru
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Hanya email yang terdaftar di halaman ini yang dapat masuk (via password atau Google
-            OAuth).
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="IAM / USERS & WHITELIST"
+        title="Manajemen Pengguna & Whitelist Guru"
+        description="Hanya email yang terdaftar di halaman ini yang dapat masuk (via password atau Google OAuth)."
+        actions={
+          <>
+            <button type="button" onClick={() => setCsvOpen(true)} className="ds-btn-secondary">
+              <FileSpreadsheet className="h-3.5 w-3.5" /> Import CSV Guru
+            </button>
+            <button type="button" onClick={() => setCreateOpen(true)} className="ds-btn-primary">
+              <UserPlus className="h-3.5 w-3.5" /> + Tambah Pengguna
+            </button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setCsvOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-          >
-            <FileSpreadsheet className="h-4 w-4" /> Import CSV Guru
-          </button>
-          <button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
-          >
-            <UserPlus className="h-4 w-4" /> + Tambah Pengguna
-          </button>
-        </div>
-      </div>
-
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xs">
+      <div className="ds-panel overflow-hidden">
         {isLoading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat daftar guru...</div>
+          <div className="p-8 text-center text-[13.5px] text-[#737373]">Memuat daftar guru...</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 uppercase">
+            <table className="ds-table">
+              <thead>
                 <tr>
-                  <th className="px-5 py-3">Nama &amp; Unit</th>
-                  <th className="px-4 py-3">Email &amp; WhatsApp</th>
-                  <th className="px-4 py-3">Role</th>
-                  <th className="px-4 py-3">Beban Tugas</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
+                  <th>Nama &amp; Unit</th>
+                  <th>Email &amp; WhatsApp</th>
+                  <th>Role</th>
+                  <th>Beban Tugas</th>
+                  <th>Status</th>
+                  <th className="text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {(usersList ?? []).map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5">
-                      <p className="font-bold text-slate-900">{u.name}</p>
-                      <p className="text-xs text-slate-500">{u.nipOrUnit || "Guru / Staf"}</p>
+                  <tr key={u.id}>
+                    <td>
+                      <p className="font-semibold text-[#0A0A0A]">{u.name}</p>
+                      <p className="text-[12px] text-[#737373]">{u.nipOrUnit || "Guru / Staf"}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs">
-                      <p className="font-semibold text-slate-800">{u.email}</p>
-                      <p className="text-slate-500">WA: {u.whatsapp || "-"}</p>
+                    <td className="text-[12px]">
+                      <p className="font-mono font-medium text-[#0A0A0A]">{u.email}</p>
+                      <p className="font-mono text-[#737373]">WA: {u.whatsapp || "-"}</p>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex flex-col gap-1">
+                    <td>
+                      <div className="flex flex-col items-start gap-1.5">
                         <RoleBadge role={u.role} />
                         <select
                           aria-label={`Ubah role ${u.name}`}
@@ -227,7 +215,7 @@ export function AdminUsersPage() {
                               patch: { role: e.target.value as UserRole },
                             })
                           }
-                          className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                          className="ds-select min-h-[28px] w-auto px-2 text-[11.5px]"
                         >
                           <option value="teacher">Guru &amp; Staf</option>
                           <option value="coordinator">Koordinator Publikasi</option>
@@ -235,11 +223,14 @@ export function AdminUsersPage() {
                         </select>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-xs">
-                      <span className="font-semibold text-blue-700">{u.workload.active} aktif</span>{" "}
-                      • <span className="text-emerald-700">{u.workload.done} selesai</span>
+                    <td className="font-mono text-[12px]">
+                      <span className="font-semibold text-[#0A0A0A]">
+                        {u.workload.active} aktif
+                      </span>{" "}
+                      <span className="text-[#A3A3A3]">•</span>{" "}
+                      <span className="text-[#525252]">{u.workload.done} selesai</span>
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td>
                       <button
                         type="button"
                         onClick={() =>
@@ -248,22 +239,22 @@ export function AdminUsersPage() {
                             patch: { isActive: !u.isActive },
                           })
                         }
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        className={`rounded border px-2 py-0.5 font-mono text-[11px] font-medium ${
                           u.isActive
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-slate-200 text-slate-600"
+                            ? "border-[#0A0A0A] bg-[#0A0A0A] text-white"
+                            : "border-[#D4D4D4] bg-[#FAFAFA] text-[#737373]"
                         }`}
                       >
                         {u.isActive ? "Aktif" : "Nonaktif"}
                       </button>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="text-right">
                       <button
                         type="button"
                         onClick={() => resetPwMutation.mutate(u.id)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                        className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
                       >
-                        <KeyRound className="h-3.5 w-3.5" /> Reset Sandi
+                        <KeyRound className="h-3 w-3" /> Reset Sandi
                       </button>
                     </td>
                   </tr>
@@ -287,70 +278,80 @@ export function AdminUsersPage() {
           }}
           className="space-y-3.5"
         >
-          <input
-            type="text"
-            required
-            placeholder="Nama Lengkap & Gelar"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
-          <input
-            type="email"
-            required
-            placeholder="Email (mis. nama@guru.smp.belajar.id atau @gmail.com)"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input
-              type="tel"
-              placeholder="Nomor WhatsApp (08xxx)"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-            />
+          <div>
+            <label className="ds-label">Nama Lengkap &amp; Gelar</label>
             <input
               type="text"
-              placeholder="Mapel / Unit (mis. Bahasa Indonesia)"
-              value={nipOrUnit}
-              onChange={(e) => setNipOrUnit(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              required
+              placeholder="Contoh: Budi Santoso, S.Pd"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="ds-input"
+            />
+          </div>
+          <div>
+            <label className="ds-label">Email Whitelist</label>
+            <input
+              type="email"
+              required
+              placeholder="nama@guru.smp.belajar.id atau @gmail.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="ds-input"
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-            >
-              <option value="teacher">Guru &amp; Staf</option>
-              <option value="coordinator">Koordinator Publikasi</option>
-              <option value="super_admin">Super Admin</option>
-            </select>
-            <input
-              type="password"
-              minLength={8}
-              placeholder="Password awal (opsional jika Google)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-            />
+            <div>
+              <label className="ds-label">Nomor WhatsApp</label>
+              <input
+                type="tel"
+                placeholder="08xxx"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(e.target.value)}
+                className="ds-input"
+              />
+            </div>
+            <div>
+              <label className="ds-label">Mapel / Unit</label>
+              <input
+                type="text"
+                placeholder="Mis. Bahasa Indonesia"
+                value={nipOrUnit}
+                onChange={(e) => setNipOrUnit(e.target.value)}
+                className="ds-input"
+              />
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="ds-label">Role Akses</label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value as UserRole)}
+                className="ds-select"
+              >
+                <option value="teacher">Guru &amp; Staf</option>
+                <option value="coordinator">Koordinator Publikasi</option>
+                <option value="super_admin">Super Admin</option>
+              </select>
+            </div>
+            <div>
+              <label className="ds-label">Password Awal (Opsional)</label>
+              <input
+                type="password"
+                minLength={8}
+                placeholder="Min. 8 karakter"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="ds-input"
+              />
+            </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setCreateOpen(false)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
-            >
+            <button type="button" onClick={() => setCreateOpen(false)} className="ds-btn-secondary">
               Batal
             </button>
-            <button
-              type="submit"
-              disabled={createMutation.isPending}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
-            >
+            <button type="submit" disabled={createMutation.isPending} className="ds-btn-primary">
               Simpan Akun
             </button>
           </div>
@@ -368,7 +369,7 @@ export function AdminUsersPage() {
           <button
             type="button"
             onClick={() => downloadTextFile("contoh-import-guru-spensada.csv", SAMPLE_TEACHERS_CSV)}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:underline"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A0A0A] underline"
           >
             <Download className="h-3.5 w-3.5" /> Unduh Contoh Format CSV Guru
           </button>
@@ -377,21 +378,17 @@ export function AdminUsersPage() {
             placeholder={SAMPLE_TEACHERS_CSV}
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 p-3 font-mono text-xs"
+            className="ds-textarea font-mono text-[12px]"
           />
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setCsvOpen(false)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
-            >
+            <button type="button" onClick={() => setCsvOpen(false)} className="ds-btn-secondary">
               Batal
             </button>
             <button
               type="button"
               disabled={!csvText.trim() || csvImportMutation.isPending}
               onClick={() => csvImportMutation.mutate()}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
+              className="ds-btn-primary"
             >
               {csvImportMutation.isPending ? "Mengimpor..." : "Import Daftar Guru"}
             </button>
@@ -408,10 +405,12 @@ export function AdminUsersPage() {
       >
         {resetResult ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex items-center justify-between rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-4">
               <div>
-                <p className="text-xs font-semibold text-slate-500">Password Sementara</p>
-                <p className="font-mono text-xl font-extrabold text-[#0F2942]">
+                <p className="font-mono text-[11px] font-semibold text-[#737373] uppercase">
+                  Password Sementara
+                </p>
+                <p className="mt-0.5 font-mono text-[20px] font-semibold text-[#0A0A0A]">
                   {resetResult.tempPassword}
                 </p>
               </div>
@@ -422,13 +421,9 @@ export function AdminUsersPage() {
                   setCopiedPw(true);
                   window.setTimeout(() => setCopiedPw(false), 1800);
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold"
+                className="ds-btn-secondary"
               >
-                {copiedPw ? (
-                  <Check className="h-4 w-4 text-emerald-600" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
+                {copiedPw ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 Salin
               </button>
             </div>
@@ -438,12 +433,12 @@ export function AdminUsersPage() {
                 href={resetResult.whatsappSendUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700"
+                className="ds-btn-primary min-h-[40px] w-full"
               >
                 <MessageCircle className="h-4 w-4" /> Kirim Password Langsung ke WhatsApp Guru
               </a>
             ) : (
-              <p className="text-xs text-slate-500">
+              <p className="text-[12px] text-[#737373]">
                 Nomor WhatsApp guru belum diisi; salin dan kirimkan password sementara di atas
                 secara manual.
               </p>

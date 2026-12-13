@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Filter, LayoutGrid, LayoutList, PlusCircle, Rows3, Search, Share2, X } from "lucide-react";
 import { useState } from "react";
 import { TemplateCard, type TemplateCardItem } from "../components/catalog/TemplateCard";
+import { PageHeader } from "../components/ui/ConsolePrimitives";
 import { useToast } from "../components/ui/ToastProvider";
 import { apiRequest, apiRequestWithMeta, queryClient } from "../lib/api";
 import { useAppSession } from "../lib/auth-context";
@@ -88,96 +89,75 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            {favoritesOnly ? "Template Favorit Saya" : "Katalog Semua Template"}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {favoritesOnly
-              ? "Kumpulan template resmi yang Anda tandai untuk akses cepat."
-              : "Cari dan saring template resmi SMP Negeri 1 Dawe berdasarkan kegiatan, format, atau warna."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={copyShareUrl}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <Share2 className="h-4 w-4" /> Bagikan Filter
-          </button>
-
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode("framed")}
-              className={`flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold ${
-                viewMode === "framed"
-                  ? "bg-[#0F2942] text-white"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-              title="Framed Canvas Grid (Proporsi Utuh)"
-            >
-              <LayoutGrid className="h-3.5 w-3.5" /> Rapi
+      <PageHeader
+        eyebrow={favoritesOnly ? "COLLECTION / FAVORITES" : "LIBRARY / TEMPLATES"}
+        title={favoritesOnly ? "Template Favorit Saya" : "Katalog Semua Template"}
+        description={
+          favoritesOnly
+            ? "Kumpulan template resmi yang Anda tandai untuk akses cepat."
+            : "Cari dan saring template resmi SMP Negeri 1 Dawe berdasarkan kegiatan, format, atau tema."
+        }
+        actions={
+          <>
+            <button type="button" onClick={copyShareUrl} className="ds-btn-secondary">
+              <Share2 className="h-3.5 w-3.5" /> Bagikan Filter
             </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("masonry")}
-              className={`flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold ${
-                viewMode === "masonry"
-                  ? "bg-[#0F2942] text-white"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-              title="Masonry View ala Canva"
-            >
-              <Rows3 className="h-3.5 w-3.5" /> Masonry
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("list")}
-              className={`flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold ${
-                viewMode === "list"
-                  ? "bg-[#0F2942] text-white"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-              title="Tampilan Daftar"
-            >
-              <LayoutList className="h-3.5 w-3.5" /> Daftar
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {/* Filter Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3.5">
+            <div className="ds-segmented">
+              <button
+                type="button"
+                onClick={() => setViewMode("framed")}
+                className={viewMode === "framed" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
+                title="Framed Canvas Grid (Proporsi Utuh)"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" /> Rapi
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("masonry")}
+                className={viewMode === "masonry" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
+                title="Masonry View"
+              >
+                <Rows3 className="h-3.5 w-3.5" /> Masonry
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                className={viewMode === "list" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
+                title="Tampilan Daftar"
+              >
+                <LayoutList className="h-3.5 w-3.5" /> Daftar
+              </button>
+            </div>
+          </>
+        }
+      />
+
+      {/* Filter Console Bar */}
+      <div className="ds-panel space-y-3 p-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setSearchParams({ q: draftQ.trim() || null, page: null });
           }}
-          className="flex flex-col gap-2.5 sm:flex-row"
+          className="flex flex-col gap-2 sm:flex-row"
         >
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#737373]" />
             <input
               type="text"
               value={draftQ}
               onChange={(e) => setDraftQ(e.target.value)}
               placeholder="Cari judul, kata kunci (mis. MPLS, guru, banner), atau kode TPL-DAWE..."
-              className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50 pr-4 pl-10 text-sm focus:border-[#0F2942] focus:bg-white focus:outline-none"
+              className="ds-input bg-[#FAFAFA] pl-9 focus:bg-white"
             />
           </div>
-          <button
-            type="submit"
-            className="min-h-[42px] rounded-xl bg-[#0F2942] px-5 text-sm font-semibold text-white hover:bg-[#163A5F]"
-          >
+          <button type="submit" className="ds-btn-primary shrink-0 px-5">
             Cari
           </button>
         </form>
 
-        <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
           <select
             aria-label="Filter Kategori"
             value={category}
@@ -188,7 +168,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
                 page: null,
               })
             }
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            className="ds-select"
           >
             <option value="">Semua Kategori</option>
             {parentCategories.map((c) => (
@@ -203,7 +183,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             value={subcategory}
             disabled={!childCategories.length}
             onChange={(e) => setSearchParams({ subcategory: e.target.value || null, page: null })}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 disabled:bg-slate-50 disabled:text-slate-400"
+            className="ds-select"
           >
             <option value="">Semua Subkategori</option>
             {childCategories.map((sc) => (
@@ -217,7 +197,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             aria-label="Filter Format"
             value={format}
             onChange={(e) => setSearchParams({ format: e.target.value || null, page: null })}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            className="ds-select"
           >
             <option value="">Semua Format</option>
             {(taxonomies?.formats ?? []).map((f) => (
@@ -231,9 +211,9 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             aria-label="Filter Tema Warna"
             value={theme}
             onChange={(e) => setSearchParams({ theme: e.target.value || null, page: null })}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            className="ds-select"
           >
-            <option value="">Semua Tema Warna</option>
+            <option value="">Semua Tema</option>
             {(taxonomies?.themes ?? []).map((t) => (
               <option key={t.id} value={t.slug}>
                 {t.name}
@@ -245,7 +225,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             aria-label="Filter Orientasi"
             value={orientation}
             onChange={(e) => setSearchParams({ orientation: e.target.value || null, page: null })}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            className="ds-select"
           >
             <option value="">Semua Orientasi</option>
             <option value="landscape">Landscape</option>
@@ -257,7 +237,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             aria-label="Urutkan"
             value={sort}
             onChange={(e) => setSearchParams({ sort: e.target.value, page: null })}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
+            className="ds-select font-medium"
           >
             <option value="featured">Pilihan Utama</option>
             <option value="popular">Paling Populer</option>
@@ -266,17 +246,18 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EDEDED] pt-2.5 text-[12px] text-[#737373]">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <Filter className="h-3.5 w-3.5" />
-            Menampilkan <strong className="text-slate-800">{meta?.total ?? items.length}</strong>{" "}
+            Menampilkan{" "}
+            <strong className="font-mono text-[#0A0A0A]">{meta?.total ?? items.length}</strong>{" "}
             template
           </span>
           {hasFilters ? (
             <button
               type="button"
               onClick={clearAllFilters}
-              className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-200"
+              className="ds-btn-ghost min-h-[28px] px-2 text-[12px]"
             >
               <X className="h-3.5 w-3.5" /> Reset Semua Filter
             </button>
@@ -286,27 +267,26 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
 
       {/* Results */}
       {isLoading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <div key={n} className="h-80 animate-pulse rounded-2xl bg-slate-200/70" />
+            <div
+              key={n}
+              className="h-72 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#F2F2F2]"
+            />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <h3 className="text-lg font-extrabold text-slate-900">
+        <div className="rounded-lg border border-dashed border-[#BDBDBD] bg-white p-10 text-center">
+          <h3 className="text-[16px] font-semibold text-[#0A0A0A]">
             {q ? "Template tidak ditemukan." : "Belum ada template untuk kategori ini."}
           </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">
+          <p className="mx-auto mt-1.5 max-w-md text-[13px] text-[#525252]">
             Coba kata kunci lain atau hapus sebagian filter. Jika desain yang dibutuhkan belum
             tersedia, ajukan permintaan ke Tim Publikasi Sekolah.
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             {hasFilters ? (
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                className="min-h-[42px] rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
+              <button type="button" onClick={clearAllFilters} className="ds-btn-secondary">
                 Lihat Semua Template
               </button>
             ) : null}
@@ -315,14 +295,14 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
               onClick={() =>
                 navigate(`/guide${q ? `?requestTitle=${encodeURIComponent(q)}` : ""}#request`)
               }
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0F2942] px-5 text-sm font-semibold text-white hover:bg-[#163A5F]"
+              className="ds-btn-primary"
             >
               <PlusCircle className="h-4 w-4" /> Ajukan Request Template Baru
             </button>
           </div>
         </div>
       ) : viewMode === "masonry" ? (
-        <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3 xl:columns-4">
+        <div className="columns-1 gap-4 space-y-4 sm:columns-2 lg:columns-3 xl:columns-4">
           {items.map((item) => (
             <div key={item.id} className="break-inside-avoid">
               <TemplateCard
@@ -334,7 +314,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
           ))}
         </div>
       ) : viewMode === "list" ? (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {items.map((item) => (
             <TemplateCard
               key={item.id}
@@ -345,7 +325,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
           ))}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((item) => (
             <TemplateCard
               key={item.id}
@@ -364,18 +344,18 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             type="button"
             disabled={page <= 1}
             onClick={() => setSearchParams({ page: String(page - 1) })}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 disabled:opacity-40"
+            className="ds-btn-secondary"
           >
             Sebelumnya
           </button>
-          <span className="px-3 text-sm font-semibold text-slate-600">
-            Halaman {page} dari {meta.totalPages}
+          <span className="px-3 font-mono text-[12px] font-medium text-[#525252]">
+            Halaman {page} / {meta.totalPages}
           </span>
           <button
             type="button"
             disabled={page >= meta.totalPages}
             onClick={() => setSearchParams({ page: String(page + 1) })}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 disabled:opacity-40"
+            className="ds-btn-secondary"
           >
             Berikutnya
           </button>

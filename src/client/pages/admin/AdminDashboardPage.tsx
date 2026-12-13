@@ -1,17 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  AlertCircle,
-  BarChart3,
-  CalendarDays,
-  CheckCircle2,
-  Clock,
-  LayoutTemplate,
-  MessageCircle,
-  Users,
-} from "lucide-react";
+import { BarChart3, MessageCircle, Users } from "lucide-react";
 import { useState } from "react";
 import { formatWibDate } from "../../../shared/lib/wib";
 import { TaskSideDrawer } from "../../components/tasks/TaskSideDrawer";
+import { MetricStrip, PageHeader } from "../../components/ui/ConsolePrimitives";
 import { TaskStatusBadge } from "../../components/ui/StatusBadge";
 import { apiRequest } from "../../lib/api";
 import { useAppSession } from "../../lib/auth-context";
@@ -90,163 +82,132 @@ export function AdminDashboardPage() {
   });
 
   if (isLoading || !data) {
-    return <div className="h-96 animate-pulse rounded-3xl bg-slate-200/70" />;
+    return <div className="h-96 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#F2F2F2]" />;
   }
 
   const { stats, monthlyProgress, upcomingDeadlines, eventProgress, workload } = data;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Dashboard Publikasi Sekolah</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Ringkasan 10 detik: status template, progres kegiatan TA {data.academicYear?.name}, dan
-            antrean deadline (WIB: {formatWibDate(data.todayWib, "long")}).
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => navigate("/admin/templates")}
-            className="min-h-[40px] rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 hover:bg-slate-50"
-          >
-            Kelola Template
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/admin/tasks")}
-            className="min-h-[40px] rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
-          >
-            Kelola Tugas &amp; Review
-          </button>
-        </div>
-      </div>
-
-      {/* 10-Second KPI Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase">Template Aktif</span>
-            <LayoutTemplate className="h-5 w-5 text-[#0F2942]" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">{stats.activeTemplates}</p>
-          <p className="mt-1 text-xs text-slate-500">Dari total {stats.totalTemplates} template</p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase">Kegiatan Tahun Ini</span>
-            <CalendarDays className="h-5 w-5 text-[#1D4ED8]" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">{stats.totalEvents}</p>
-          <p className="mt-1 text-xs text-slate-500">
-            {stats.pendingRequests} request guru menunggu
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold uppercase">Desain Aktif / Review</span>
-            <Clock className="h-5 w-5 text-amber-600" />
-          </div>
-          <p className="mt-2 text-3xl font-extrabold text-slate-900">{stats.activeDesignTasks}</p>
-          <p className="mt-1 text-xs text-slate-500">
-            {stats.inReviewTasks} menunggu review • {stats.doneTasks} selesai
-          </p>
-        </div>
-
-        <div
-          className={`rounded-2xl border p-5 shadow-2xs ${
-            stats.overdueTasks > 0
-              ? "border-rose-200 bg-rose-50/70"
-              : "border-emerald-200 bg-emerald-50/60"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase text-slate-700">Tugas Terlambat</span>
-            {stats.overdueTasks > 0 ? (
-              <AlertCircle className="h-5 w-5 text-rose-600" />
-            ) : (
-              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-            )}
-          </div>
-          <p
-            className={`mt-2 text-3xl font-extrabold ${
-              stats.overdueTasks > 0 ? "text-rose-700" : "text-emerald-700"
-            }`}
-          >
-            {stats.overdueTasks}
-          </p>
-          <p className="mt-1 text-xs text-slate-600">
-            {stats.overdueTasks > 0 ? "Perlu pengingat PIC segera" : "Semua deadline terkendali"}
-          </p>
-        </div>
-      </div>
-
-      {/* Upcoming Deadlines + Monthly/Event Progress */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs lg:col-span-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900">Deadline Terdekat</h2>
+      <PageHeader
+        eyebrow="OPERATIONS / ANALYTICS"
+        title="Dashboard Publikasi Sekolah"
+        description={`Ringkasan status template, progres kegiatan TA ${data.academicYear?.name ?? ""}, dan antrean deadline (WIB: ${formatWibDate(data.todayWib, "long")}).`}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => navigate("/admin/templates")}
+              className="ds-btn-secondary"
+            >
+              Kelola Template
+            </button>
             <button
               type="button"
               onClick={() => navigate("/admin/tasks")}
-              className="text-xs font-bold text-[#1D4ED8] hover:underline"
+              className="ds-btn-primary"
             >
-              Semua Tugas
+              Kelola Tugas &amp; Review
+            </button>
+          </>
+        }
+      />
+
+      {/* Connected 10-Second KPI Strip */}
+      <MetricStrip
+        columns={4}
+        items={[
+          {
+            label: "Template Aktif",
+            value: stats.activeTemplates,
+            sublabel: `Dari total ${stats.totalTemplates} template`,
+            onClick: () => navigate("/admin/templates"),
+          },
+          {
+            label: "Kegiatan Tahun Ini",
+            value: stats.totalEvents,
+            sublabel: `${stats.pendingRequests} request guru menunggu`,
+            onClick: () => navigate("/admin/requests"),
+          },
+          {
+            label: "Desain Aktif / Review",
+            value: stats.activeDesignTasks,
+            sublabel: `${stats.inReviewTasks} review • ${stats.doneTasks} selesai`,
+            onClick: () => navigate("/admin/tasks"),
+          },
+          {
+            label: "Tugas Terlambat",
+            value: stats.overdueTasks,
+            sublabel:
+              stats.overdueTasks > 0 ? "Perlu pengingat PIC segera" : "Semua deadline terkendali",
+            badge: stats.overdueTasks > 0 ? "PERLU TINDAKAN" : undefined,
+            onClick: () => navigate("/admin/tasks"),
+          },
+        ]}
+      />
+
+      {/* Upcoming Deadlines + Monthly/Event Progress */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <div className="ds-panel p-5 lg:col-span-6">
+          <div className="flex items-center justify-between border-b border-[#EDEDED] pb-3">
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Antrean Deadline Terdekat</h2>
+            <button
+              type="button"
+              onClick={() => navigate("/admin/tasks")}
+              className="text-[12px] font-semibold text-[#0A0A0A] hover:underline"
+            >
+              Semua Tugas →
             </button>
           </div>
 
-          <div className="mt-4 space-y-2.5">
+          <div className="mt-3.5 space-y-2">
             {!upcomingDeadlines.length ? (
-              <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+              <p className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-5 text-center text-[13px] text-[#737373]">
                 Tidak ada deadline tertunda.
               </p>
             ) : (
               upcomingDeadlines.map((dl) => {
-                const dot =
-                  dl.urgencyTone === "red" ? "🔴" : dl.urgencyTone === "amber" ? "🟡" : "🟢";
+                const sym = dl.urgencyTone === "red" ? "●" : dl.urgencyTone === "amber" ? "◐" : "○";
                 return (
                   <div
                     key={dl.taskId}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E5E5E5] bg-[#FAFAFA] p-3 transition-colors hover:border-[#0A0A0A] hover:bg-white"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-extrabold text-slate-800">
-                          {dot} {dl.urgencyLabel}
+                        <span className="font-mono text-[11.5px] font-semibold text-[#0A0A0A]">
+                          {sym} {dl.urgencyLabel}
                         </span>
                         <TaskStatusBadge status={dl.effectiveStatus} />
                       </div>
                       <button
                         type="button"
                         onClick={() => setSelectedTaskId(dl.taskId)}
-                        className="mt-1 block truncate text-left text-sm font-bold text-slate-900 hover:text-[#1D4ED8]"
+                        className="mt-1 block truncate text-left text-[13.5px] font-semibold text-[#0A0A0A] hover:underline"
                       >
                         {dl.title}
                       </button>
-                      <p className="truncate text-xs text-slate-500">
-                        {dl.eventTitle} • PIC: <strong>{dl.picName}</strong>
+                      <p className="truncate text-[12px] text-[#525252]">
+                        {dl.eventTitle} • PIC:{" "}
+                        <strong className="text-[#0A0A0A]">{dl.picName}</strong>
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       {dl.whatsappReminderUrl ? (
                         <a
                           href={dl.whatsappReminderUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700"
+                          className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
                         >
-                          <MessageCircle className="h-3.5 w-3.5" /> WA PIC
+                          <MessageCircle className="h-3 w-3" /> WA PIC
                         </a>
                       ) : null}
                       <button
                         type="button"
                         onClick={() => setSelectedTaskId(dl.taskId)}
-                        className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                        className="ds-btn-primary min-h-[30px] px-3 text-[12px]"
                       >
                         Review
                       </button>
@@ -259,55 +220,51 @@ export function AdminDashboardPage() {
         </div>
 
         {/* Publication Progress Charts */}
-        <div className="space-y-6 lg:col-span-6">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-                <BarChart3 className="h-5 w-5 text-[#0F2942]" /> Progress Publikasi Bulan Ini
+        <div className="space-y-5 lg:col-span-6">
+          <div className="ds-panel p-5">
+            <div className="flex items-center justify-between border-b border-[#EDEDED] pb-3">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#0A0A0A]">
+                <BarChart3 className="h-4 w-4" /> Progress Publikasi Bulan Ini
               </h2>
-              <span className="font-mono text-xs font-bold text-slate-500">
-                {monthlyProgress.monthLabel}
-              </span>
+              <span className="ds-code">{monthlyProgress.monthLabel}</span>
             </div>
             <div className="mt-4">
-              <div className="flex items-center justify-between text-sm font-bold text-slate-800">
+              <div className="flex items-center justify-between font-mono text-[12.5px] font-semibold text-[#0A0A0A]">
                 <span>
-                  {monthlyProgress.done} / {monthlyProgress.total} desain selesai bulan ini
+                  {monthlyProgress.done}/{monthlyProgress.total} desain selesai bulan ini
                 </span>
                 <span>{monthlyProgress.pct}%</span>
               </div>
-              <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-[#0F2942] transition-all"
-                  style={{ width: `${monthlyProgress.pct}%` }}
-                />
+              <div className="ds-progress-track mt-2 h-2">
+                <div className="ds-progress-fill" style={{ width: `${monthlyProgress.pct}%` }} />
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <h2 className="text-lg font-extrabold text-slate-900">Progress Berdasarkan Kegiatan</h2>
-            <div className="mt-4 space-y-3.5">
+          <div className="ds-panel p-5">
+            <div className="border-b border-[#EDEDED] pb-3">
+              <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
+                Progress Berdasarkan Kegiatan
+              </h2>
+            </div>
+            <div className="mt-4 space-y-3">
               {eventProgress.map((ev) => (
                 <button
                   key={ev.id}
                   type="button"
                   onClick={() => navigate(`/events/${ev.slug}`)}
-                  className="block w-full text-left group"
+                  className="group block w-full text-left"
                 >
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="truncate text-slate-800 group-hover:text-[#1D4ED8]">
+                  <div className="flex items-center justify-between text-[12.5px] font-semibold">
+                    <span className="truncate text-[#0A0A0A] group-hover:underline">
                       {ev.title}
                     </span>
-                    <span className="ml-2 shrink-0 text-slate-600">
+                    <span className="ml-2 shrink-0 font-mono text-[11.5px] text-[#525252]">
                       {ev.doneTasks}/{ev.totalTasks} ({ev.progressPct}%)
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-[#1D4ED8] transition-all"
-                      style={{ width: `${ev.progressPct}%` }}
-                    />
+                  <div className="ds-progress-track mt-1.5">
+                    <div className="ds-progress-fill" style={{ width: `${ev.progressPct}%` }} />
                   </div>
                 </button>
               ))}
@@ -317,35 +274,38 @@ export function AdminDashboardPage() {
       </div>
 
       {/* PIC Workload Table */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-          <Users className="h-5 w-5 text-[#0F2942]" /> Beban Kerja Penanggung Jawab (PIC)
-        </h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 uppercase">
+      <div className="ds-panel overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-[#E5E5E5] px-5 py-3.5">
+          <Users className="h-4 w-4 text-[#0A0A0A]" />
+          <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
+            Beban Kerja Penanggung Jawab (PIC)
+          </h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="ds-table">
+            <thead>
               <tr>
-                <th className="px-4 py-2.5">Nama Guru / Staf</th>
-                <th className="px-4 py-2.5">Total Tugas</th>
-                <th className="px-4 py-2.5">Sedang Berjalan</th>
-                <th className="px-4 py-2.5">Selesai</th>
-                <th className="px-4 py-2.5">Terlambat</th>
+                <th>Nama Guru / Staf</th>
+                <th>Total Tugas</th>
+                <th>Sedang Berjalan</th>
+                <th>Selesai</th>
+                <th>Terlambat</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {workload.map((w) => (
                 <tr key={w.userId}>
-                  <td className="px-4 py-3 font-bold text-slate-900">{w.name}</td>
-                  <td className="px-4 py-3">{w.total}</td>
-                  <td className="px-4 py-3 text-blue-700 font-semibold">{w.active}</td>
-                  <td className="px-4 py-3 text-emerald-700 font-semibold">{w.done}</td>
-                  <td className="px-4 py-3">
+                  <td className="font-semibold text-[#0A0A0A]">{w.name}</td>
+                  <td className="font-mono text-[#262626] tabular-nums">{w.total}</td>
+                  <td className="font-mono font-medium text-[#262626] tabular-nums">{w.active}</td>
+                  <td className="font-mono font-medium text-[#0A0A0A] tabular-nums">{w.done}</td>
+                  <td>
                     {w.overdue > 0 ? (
-                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">
+                      <span className="rounded bg-[#0A0A0A] px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
                         {w.overdue}
                       </span>
                     ) : (
-                      <span className="text-slate-400">0</span>
+                      <span className="font-mono text-[#A3A3A3]">0</span>
                     )}
                   </td>
                 </tr>

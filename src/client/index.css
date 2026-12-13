@@ -2,24 +2,338 @@
 
 @theme {
   --font-sans:
-    "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, sans-serif;
-  --color-navy-950: #091a2c;
-  --color-navy-900: #0f2942;
-  --color-navy-800: #163a5f;
-  --color-navy-700: #1e4b7a;
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root {
   color-scheme: light;
+  --ds-bg-canvas: #fafafa;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-subtle: #f5f5f5;
+  --ds-bg-muted: #ebebeb;
+  --ds-bg-ink: #0a0a0a;
+  --ds-bg-ink-hover: #262626;
+  --ds-border-subtle: #ededed;
+  --ds-border: #e0e0e0;
+  --ds-border-strong: #bdbdbd;
+  --ds-border-ink: #0a0a0a;
+  --ds-text-primary: #0a0a0a;
+  --ds-text-secondary: #404040;
+  --ds-text-tertiary: #737373;
+  --ds-text-disabled: #a3a3a3;
 }
 
 body {
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.55;
-  color: #0f172a;
-  background-color: #f8fafc;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ds-text-primary);
+  background-color: var(--ds-bg-canvas);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+@layer components {
+  .ds-panel {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 0.5rem;
+  }
+
+  .ds-card-hover {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 0.5rem;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .ds-card-hover:hover {
+    border-color: #0a0a0a;
+  }
+
+  .ds-btn-primary {
+    min-height: 36px;
+    padding: 0 0.875rem;
+    border-radius: 0.375rem;
+    background-color: #0a0a0a;
+    color: #ffffff;
+    border: 1px solid #0a0a0a;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+    cursor: pointer;
+  }
+
+  .ds-btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ds-btn-primary:hover:not(:disabled) {
+    background-color: #262626;
+    border-color: #262626;
+  }
+
+  .ds-btn-secondary {
+    min-height: 36px;
+    padding: 0 0.875rem;
+    border-radius: 0.375rem;
+    background-color: #ffffff;
+    color: #0a0a0a;
+    border: 1px solid #d4d4d4;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+    cursor: pointer;
+  }
+
+  .ds-btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ds-btn-secondary:hover:not(:disabled) {
+    background-color: #f5f5f5;
+    border-color: #a3a3a3;
+  }
+
+  .ds-btn-ghost {
+    min-height: 34px;
+    padding: 0 0.625rem;
+    border-radius: 0.375rem;
+    background-color: transparent;
+    color: #404040;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+    cursor: pointer;
+  }
+
+  .ds-btn-ghost:hover:not(:disabled) {
+    background-color: #f0f0f0;
+    color: #0a0a0a;
+  }
+
+  .ds-input,
+  .ds-select {
+    min-height: 38px;
+    width: 100%;
+    padding: 0 0.75rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 0.375rem;
+    background-color: #ffffff;
+    color: #0a0a0a;
+    font-size: 13.5px;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .ds-textarea {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 0.375rem;
+    background-color: #ffffff;
+    color: #0a0a0a;
+    font-size: 13.5px;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .ds-input::placeholder,
+  .ds-textarea::placeholder {
+    color: #8a8a8a;
+  }
+
+  .ds-input:focus,
+  .ds-select:focus,
+  .ds-textarea:focus {
+    outline: none;
+    border-color: #0a0a0a;
+    box-shadow: 0 0 0 1px #0a0a0a;
+  }
+
+  .ds-input:disabled,
+  .ds-select:disabled,
+  .ds-textarea:disabled {
+    background-color: #f5f5f5;
+    color: #a3a3a3;
+    cursor: not-allowed;
+  }
+
+  .ds-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #262626;
+    margin-bottom: 0.375rem;
+  }
+
+  .ds-code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    background-color: #f5f5f5;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    color: #171717;
+  }
+
+  .ds-kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    background-color: #fafafa;
+    border: 1px solid #d4d4d4;
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    color: #525252;
+  }
+
+  .ds-table {
+    width: 100%;
+    text-align: left;
+    font-size: 13.5px;
+    border-collapse: collapse;
+  }
+
+  .ds-table thead {
+    background-color: #fafafa;
+    border-bottom: 1px solid #e0e0e0;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #525252;
+  }
+
+  .ds-table th {
+    padding: 0.625rem 1rem;
+    white-space: nowrap;
+  }
+
+  .ds-table tbody {
+    border-color: #ededed;
+  }
+
+  .ds-table tbody tr {
+    border-top: 1px solid #ededed;
+    transition: background-color 120ms ease;
+  }
+
+  .ds-table tbody tr:first-child {
+    border-top: none;
+  }
+
+  .ds-table tbody tr:hover {
+    background-color: #fafafa;
+  }
+
+  .ds-table td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+  }
+
+  .ds-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .ds-tab {
+    border-bottom: 2px solid transparent;
+    padding: 0.625rem 0.875rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: #737373;
+    transition:
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .ds-tab:hover {
+    color: #0a0a0a;
+  }
+
+  .ds-tab-active {
+    border-bottom-color: #0a0a0a;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+
+  .ds-segmented {
+    display: inline-flex;
+    align-items: center;
+    background-color: #f2f2f2;
+    border: 1px solid #e0e0e0;
+    border-radius: 0.375rem;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .ds-seg-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 30px;
+    padding: 0 0.625rem;
+    border-radius: 0.25rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: #525252;
+    border: 1px solid transparent;
+    transition: all 120ms ease;
+  }
+
+  .ds-seg-btn:hover {
+    color: #0a0a0a;
+  }
+
+  .ds-seg-btn-active {
+    background-color: #ffffff;
+    color: #0a0a0a;
+    border-color: #d4d4d4;
+    font-weight: 600;
+  }
+
+  .ds-progress-track {
+    height: 6px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: #e5e5e5;
+  }
+
+  .ds-progress-fill {
+    height: 100%;
+    background-color: #0a0a0a;
+    transition: width 200ms ease;
+  }
 }
 
 /* Crisp subtle scrollbars */
@@ -29,16 +343,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f5f5f5;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+  background: #d4d4d4;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a3a3a3;
 }
 
 /* Print-to-PDF Official SMP Negeri 1 Dawe Kudus Report Styles */
@@ -68,7 +382,7 @@ body {
 
   .print-surface {
     box-shadow: none !important;
-    border-color: #cbd5e1 !important;
+    border-color: #d4d4d4 !important;
     background: #ffffff !important;
   }
 }

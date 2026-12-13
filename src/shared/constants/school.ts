@@ -13,67 +13,67 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 export const TASK_STATUS_META = {
   todo: {
     label: "Belum dibuat",
-    dot: "⚪",
-    bgClass: "bg-slate-100 text-slate-700 border-slate-200",
+    dot: "○",
+    bgClass: "bg-[#FAFAFA] text-[#525252] border-[#D4D4D4]",
   },
   in_progress: {
     label: "Sedang dikerjakan",
-    dot: "🔵",
-    bgClass: "bg-blue-50 text-blue-700 border-blue-200",
+    dot: "◐",
+    bgClass: "bg-[#F5F5F5] text-[#0A0A0A] border-[#A3A3A3]",
   },
   in_review: {
     label: "Menunggu review",
-    dot: "🟡",
-    bgClass: "bg-amber-50 text-amber-800 border-amber-200",
+    dot: "◈",
+    bgClass: "bg-white text-[#0A0A0A] border-[#0A0A0A] border-dashed",
   },
   done: {
     label: "Selesai",
-    dot: "🟢",
-    bgClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    dot: "●",
+    bgClass: "bg-[#EFEFEF] text-[#0A0A0A] border-[#BDBDBD]",
   },
   overdue: {
     label: "Terlambat",
-    dot: "🔴",
-    bgClass: "bg-rose-50 text-rose-700 border-rose-200",
+    dot: "!",
+    bgClass: "bg-[#0A0A0A] text-white border-[#0A0A0A]",
   },
   cancelled: {
     label: "Dibatalkan",
-    dot: "⚫",
-    bgClass: "bg-slate-100 text-slate-500 border-slate-200",
+    dot: "×",
+    bgClass: "bg-[#FAFAFA] text-[#8A8A8A] border-[#E5E5E5]",
   },
 } as const;
 
 export const TEMPLATE_STATUS_META: Record<TemplateStatus, { label: string; bgClass: string }> = {
   official: {
     label: "Official",
-    bgClass: "bg-[#0F2942] text-white border-[#0F2942]",
+    bgClass: "bg-[#0A0A0A] text-white border-[#0A0A0A]",
   },
   recommended: {
     label: "Recommended",
-    bgClass: "bg-amber-50 text-amber-800 border-amber-200",
+    bgClass: "bg-white text-[#0A0A0A] border-[#0A0A0A]",
   },
   seasonal: {
     label: "Seasonal",
-    bgClass: "bg-sky-50 text-sky-800 border-sky-200",
+    bgClass: "bg-[#F5F5F5] text-[#404040] border-[#D4D4D4]",
   },
   archived: {
     label: "Archived",
-    bgClass: "bg-slate-100 text-slate-600 border-slate-200",
+    bgClass: "bg-[#FAFAFA] text-[#737373] border-[#E5E5E5]",
   },
 };
 
 export const PRIORITY_META: Record<EventPriority, { label: string; bgClass: string }> = {
   normal: {
     label: "Normal",
-    bgClass: "bg-slate-100 text-slate-700 border-slate-200",
+    bgClass: "bg-[#FAFAFA] text-[#525252] border-[#D4D4D4]",
   },
   important: {
     label: "Penting",
-    bgClass: "bg-amber-50 text-amber-800 border-amber-200",
+    bgClass: "bg-white text-[#0A0A0A] border-[#0A0A0A]",
   },
   urgent: {
     label: "Sangat Penting",
-    bgClass: "bg-rose-50 text-rose-700 border-rose-200",
+    bgClass: "bg-[#0A0A0A] text-white border-[#0A0A0A]",
   },
 };
 

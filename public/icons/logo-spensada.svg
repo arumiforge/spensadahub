@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <title>Logo SPENSADA HUB — SMP Negeri 1 Dawe Kudus</title>
-  <rect width="128" height="128" rx="28" fill="#0F2942"/>
-  <rect x="8" y="8" width="112" height="112" rx="22" stroke="#1E4A75" stroke-width="2"/>
-  <!-- Shield / Academic Crest Frame -->
-  <path d="M64 22L98 34V62C98 83.5 83.2 100.4 64 107C44.8 100.4 30 83.5 30 62V34L64 22Z" fill="#163A5F" stroke="#F59E0B" stroke-width="3"/>
-  <!-- Stylized Design Grid & Pen Nib / Book Motif -->
-  <path d="M48 46H64V62H48V46Z" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>
-  <path d="M68 46H80V58H68V46Z" rx="3" fill="#F59E0B"/>
-  <path d="M48 66H80V74C80 77.3137 77.3137 80 74 80H54C50.6863 80 48 77.3137 48 74V66Z" fill="#E2E8F0"/>
-  <circle cx="74" cy="52" r="2.5" fill="#0F2942"/>
-  <path d="M54 89L64 94L74 89" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="128" height="128" rx="20" fill="#0A0A0A"/>
+  <rect x="6" y="6" width="116" height="116" rx="16" stroke="#262626" stroke-width="1.5"/>
+  <!-- Architectural Monochrome Shield & Console Grid Emblem -->
+  <path d="M64 22L98 34V62C98 83.5 83.2 100.4 64 107C44.8 100.4 30 83.5 30 62V34L64 22Z" fill="#171717" stroke="#FFFFFF" stroke-width="2.5"/>
+  <rect x="47" y="45" width="16" height="16" rx="2" fill="#FFFFFF"/>
+  <rect x="67" y="45" width="14" height="14" rx="2" fill="#D4D4D4"/>
+  <path d="M47 66H81V73C81 76.3137 78.3137 79 75 79H53C49.6863 79 47 76.3137 47 73V66Z" fill="#FFFFFF"/>
+  <circle cx="74" cy="52" r="2.25" fill="#0A0A0A"/>
+  <path d="M54 89L64 94L74 89" stroke="#D4D4D4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

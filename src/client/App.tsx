@@ -26,17 +26,16 @@ import { TemplateDetailPage } from "./pages/TemplateDetailPage";
 function ForbiddenPanel() {
   const { navigate } = useRouter();
   return (
-    <div className="mx-auto max-w-lg rounded-3xl border border-rose-200 bg-white p-8 text-center">
-      <h2 className="text-xl font-extrabold text-slate-900">Akses Terbatas</h2>
-      <p className="mt-2 text-sm text-slate-600">
+    <div className="ds-panel mx-auto max-w-lg p-8 text-center">
+      <p className="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#737373] uppercase">
+        HTTP 403 · AKSES TERBATAS
+      </p>
+      <h2 className="mt-2 text-[18px] font-semibold text-[#0A0A0A]">Izin Tidak Mencukupi</h2>
+      <p className="mt-1.5 text-[13.5px] text-[#525252]">
         Halaman ini hanya tersedia untuk Koordinator Publikasi atau Super Admin SMP Negeri 1 Dawe.
       </p>
-      <button
-        type="button"
-        onClick={() => navigate("/")}
-        className="mt-5 min-h-[42px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
-      >
-        Kembali ke Beranda
+      <button type="button" onClick={() => navigate("/")} className="ds-btn-primary mt-5">
+        Kembali ke Ringkasan
       </button>
     </div>
   );
@@ -117,15 +116,14 @@ function AuthenticatedRoutes() {
     }
 
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-slate-200 bg-white p-8 text-center">
-        <h2 className="text-xl font-extrabold text-slate-900">Halaman Tidak Ditemukan</h2>
-        <p className="mt-2 text-sm text-slate-600">Tautan yang Anda tuju tidak tersedia.</p>
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="mt-5 min-h-[42px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
-        >
-          Ke Beranda
+      <div className="ds-panel mx-auto max-w-lg p-8 text-center">
+        <p className="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#737373] uppercase">
+          HTTP 404 · NOT FOUND
+        </p>
+        <h2 className="mt-2 text-[18px] font-semibold text-[#0A0A0A]">Halaman Tidak Ditemukan</h2>
+        <p className="mt-1.5 text-[13.5px] text-[#525252]">Tautan yang Anda tuju tidak tersedia.</p>
+        <button type="button" onClick={() => navigate("/")} className="ds-btn-primary mt-5">
+          Ke Ringkasan
         </button>
       </div>
     );
@@ -139,13 +137,15 @@ function AppGate() {
 
   if (isLoadingAuth || !authStatus) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-6">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#FAFAFA] p-6">
         <img
           src="/icons/logo-spensada.svg"
           alt="SPENSADA HUB"
-          className="h-14 w-14 animate-pulse rounded-2xl"
+          className="h-12 w-12 animate-pulse rounded-lg border border-[#E0E0E0]"
         />
-        <p className="mt-4 text-sm font-bold text-[#0F2942]">Memuat SPENSADA HUB...</p>
+        <p className="mt-4 font-mono text-[12px] font-semibold tracking-[0.04em] text-[#0A0A0A] uppercase">
+          Memuat SPENSADA HUB...
+        </p>
       </div>
     );
   }

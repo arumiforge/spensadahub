@@ -74,11 +74,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       data.tasks.length > 0);
 
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-start justify-center bg-slate-900/50 p-4 pt-16 backdrop-blur-[2px]">
+    <div className="no-print fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-4 pt-16 backdrop-blur-[1px]">
       <div className="fixed inset-0" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5">
-          <Search className="h-5 w-5 shrink-0 text-slate-400" />
+      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-lg border border-[#BDBDBD] bg-white shadow-2xl">
+        <div className="flex items-center gap-3 border-b border-[#E5E5E5] px-4 py-3">
+          <Search className="h-4 w-4 shrink-0 text-[#737373]" />
           <input
             ref={inputRef}
             type="text"
@@ -89,13 +89,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 goTo(`/templates?q=${encodeURIComponent(query.trim())}`);
               }
             }}
-            placeholder="Cari nama template, kode TPL-DAWE, kegiatan, atau format..."
-            className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            placeholder="Cari resource, kode TPL-DAWE, kegiatan, atau format..."
+            className="w-full bg-transparent text-[14px] text-[#0A0A0A] placeholder:text-[#8A8A8A] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
+            aria-label="Tutup pencarian"
           >
             <X className="h-4 w-4" />
           </button>
@@ -103,9 +104,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
         <div className="max-h-[60vh] overflow-y-auto p-3">
           {!debounced ? (
-            <div className="space-y-3 p-3 text-sm text-slate-600">
-              <p className="font-semibold text-slate-700">Saran Pencarian Cepat</p>
-              <div className="flex flex-wrap gap-2">
+            <div className="space-y-3 p-2.5 text-[13px] text-[#525252]">
+              <p className="font-mono text-[11px] font-semibold tracking-[0.05em] text-[#737373] uppercase">
+                Saran Pencarian Cepat
+              </p>
+              <div className="flex flex-wrap gap-1.5">
                 {[
                   "MPLS",
                   "Hari Guru",
@@ -119,7 +122,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                     key={kw}
                     type="button"
                     onClick={() => setQuery(kw)}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-100"
+                    className="rounded border border-[#E0E0E0] bg-[#FAFAFA] px-2.5 py-1 text-[12px] font-medium text-[#262626] transition-colors hover:border-[#0A0A0A] hover:bg-white"
                   >
                     {kw}
                   </button>
@@ -127,21 +130,21 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               </div>
             </div>
           ) : isFetching && !data ? (
-            <div className="p-6 text-center text-sm text-slate-500">
-              Mencari di arsip SPENSADA HUB...
+            <div className="p-6 text-center text-[13px] text-[#737373]">
+              Mencari di indeks D1 FTS5 SPENSADA HUB...
             </div>
           ) : !hasAny ? (
             <div className="p-6 text-center">
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-[13.5px] font-semibold text-[#0A0A0A]">
                 Hasil untuk "{debounced}" tidak ditemukan.
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-[12px] text-[#525252]">
                 Coba kata kunci lain atau ajukan Request Template Baru ke tim publikasi.
               </p>
               <button
                 type="button"
                 onClick={() => goTo(`/guide?requestTitle=${encodeURIComponent(debounced)}#request`)}
-                className="mt-3 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163A5F]"
+                className="ds-btn-primary mt-3"
               >
                 + Ajukan Request Template "{debounced}"
               </button>
@@ -154,28 +157,26 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 const Icon = grp.icon;
                 return (
                   <div key={grp.key}>
-                    <p className="px-2 pb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">
+                    <p className="px-2 pb-1 font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#737373] uppercase">
                       {grp.label}
                     </p>
-                    <div className="space-y-1">
+                    <div className="space-y-0.5">
                       {list.map((hit) => (
                         <button
                           key={`${hit.entityType}-${hit.entityId}`}
                           type="button"
                           onClick={() => goTo(hit.href)}
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-100"
+                          className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left transition-colors hover:bg-[#F5F5F5]"
                         >
-                          <Icon className="h-4 w-4 shrink-0 text-[#0F2942]" />
+                          <Icon className="h-4 w-4 shrink-0 text-[#0A0A0A]" />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <span className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
-                                {hit.code}
-                              </span>
-                              <span className="truncate text-sm font-semibold text-slate-900">
+                              <span className="ds-code">{hit.code}</span>
+                              <span className="truncate text-[13px] font-semibold text-[#0A0A0A]">
                                 {hit.title}
                               </span>
                             </div>
-                            <p className="truncate text-xs text-slate-500">{hit.subtitle}</p>
+                            <p className="truncate text-[12px] text-[#525252]">{hit.subtitle}</p>
                           </div>
                         </button>
                       ))}
@@ -185,6 +186,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               })}
             </div>
           )}
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#EDEDED] bg-[#FAFAFA] px-4 py-2 text-[11px] text-[#737373]">
+          <span>Tekan Enter untuk membuka hasil pencarian penuh di Katalog</span>
+          <span className="font-mono">ESC untuk tutup</span>
         </div>
       </div>
     </div>

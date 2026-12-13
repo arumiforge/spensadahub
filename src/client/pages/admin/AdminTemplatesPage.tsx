@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { TemplateCardItem } from "../../components/catalog/TemplateCard";
+import { PageHeader } from "../../components/ui/ConsolePrimitives";
 import { Modal } from "../../components/ui/Modal";
 import { TemplateStatusBadge } from "../../components/ui/StatusBadge";
 import { useToast } from "../../components/ui/ToastProvider";
@@ -364,123 +365,111 @@ export function AdminTemplatesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Kelola Template &amp; Pack</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Tambah link Canva, upload preview WebP ke Cloudflare R2, kelola versi tahunan, atau
-            import massal via CSV.
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="CATALOG / TEMPLATE MANAGEMENT"
+        title="Kelola Template & Pack"
+        description="Tambah tautan Canva, upload preview WebP ke Cloudflare R2, kelola versi tahunan, atau import massal via CSV."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setCsvModalOpen(true)}
+              className="ds-btn-secondary"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" /> Import CSV Template
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPackCatId(parentCats[0]?.id ?? "");
+                setPackThemeId(taxonomies?.themes[0]?.id ?? "");
+                setPackItems(
+                  items[0] ? [{ templateId: items[0].id, itemLabel: items[0].formatName }] : [],
+                );
+                setPackModalOpen(true);
+              }}
+              className="ds-btn-secondary"
+            >
+              <Layers className="h-3.5 w-3.5" /> + Template Pack
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                setFormOpen(true);
+              }}
+              className="ds-btn-primary"
+            >
+              <Plus className="h-3.5 w-3.5" /> + Tambah Template
+            </button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setCsvModalOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-          >
-            <FileSpreadsheet className="h-4 w-4" /> Import CSV Template
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPackCatId(parentCats[0]?.id ?? "");
-              setPackThemeId(taxonomies?.themes[0]?.id ?? "");
-              setPackItems(
-                items[0] ? [{ templateId: items[0].id, itemLabel: items[0].formatName }] : [],
-              );
-              setPackModalOpen(true);
-            }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#0F2942] bg-white px-3.5 text-xs font-bold text-[#0F2942] hover:bg-slate-50"
-          >
-            <Layers className="h-4 w-4" /> + Template Pack
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              resetForm();
-              setFormOpen(true);
-            }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
-          >
-            <Plus className="h-4 w-4" /> + Tambah Template
-          </button>
-        </div>
-      </div>
-
-      <div className="flex gap-2 border-b border-slate-200">
+      <div className="ds-tabs">
         <button
           type="button"
           onClick={() => setTab("templates")}
-          className={`border-b-2 px-4 py-2.5 text-sm font-bold ${
-            tab === "templates"
-              ? "border-[#0F2942] text-[#0F2942]"
-              : "border-transparent text-slate-500"
-          }`}
+          className={tab === "templates" ? "ds-tab ds-tab-active" : "ds-tab"}
         >
           Daftar Template ({items.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("packs")}
-          className={`border-b-2 px-4 py-2.5 text-sm font-bold ${
-            tab === "packs"
-              ? "border-[#0F2942] text-[#0F2942]"
-              : "border-transparent text-slate-500"
-          }`}
+          className={tab === "packs" ? "ds-tab ds-tab-active" : "ds-tab"}
         >
           Template Packs ({packs?.length ?? 0})
         </button>
       </div>
 
       {tab === "templates" ? (
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xs">
+        <div className="ds-panel overflow-hidden">
           {isLoading ? (
-            <div className="p-8 text-center text-sm text-slate-500">Memuat template...</div>
+            <div className="p-8 text-center text-[13.5px] text-[#737373]">Memuat template...</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 uppercase">
+              <table className="ds-table">
+                <thead>
                   <tr>
-                    <th className="px-4 py-3">Preview &amp; Kode</th>
-                    <th className="px-4 py-3">Nama Template</th>
-                    <th className="px-4 py-3">Kategori &amp; Format</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Penggunaan</th>
-                    <th className="px-4 py-3 text-right">Aksi</th>
+                    <th>Preview &amp; Kode</th>
+                    <th>Nama Template</th>
+                    <th>Kategori &amp; Format</th>
+                    <th>Status</th>
+                    <th>Penggunaan</th>
+                    <th className="text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {items.map((t) => (
-                    <tr key={t.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3">
+                    <tr key={t.id}>
+                      <td>
                         <div className="flex items-center gap-3">
                           <img
                             src={t.thumbUrl}
                             alt={t.title}
-                            className="h-12 w-16 rounded-lg bg-slate-100 object-contain p-1"
+                            className="h-11 w-14 rounded border border-[#E5E5E5] bg-[#F5F5F5] object-contain p-1"
                           />
-                          <span className="font-mono text-xs font-bold text-slate-700">
-                            {t.code}
-                          </span>
+                          <span className="ds-code">{t.code}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-bold text-slate-900">{t.title}</td>
-                      <td className="px-4 py-3 text-xs text-slate-600">
-                        {t.categoryName} • {t.formatName} ({t.width}×{t.height} {t.unit})
+                      <td className="font-semibold text-[#0A0A0A]">{t.title}</td>
+                      <td className="text-[12.5px] text-[#525252]">
+                        {t.categoryName} • {t.formatName}{" "}
+                        <span className="font-mono text-[11px] text-[#737373]">
+                          ({t.width}×{t.height} {t.unit})
+                        </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
                         <TemplateStatusBadge status={t.status} />
                       </td>
-                      <td className="px-4 py-3 text-xs font-semibold text-slate-600">
-                        {t.useCount}× dibuka
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="font-mono text-[12px] text-[#525252]">{t.useCount}× dibuka</td>
+                      <td className="text-right">
+                        <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => openEdit(t.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
+                            className="flex h-8 w-8 items-center justify-center rounded border border-[#D4D4D4] bg-white text-[#404040] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
                             title="Edit"
                           >
                             <Pencil className="h-3.5 w-3.5" />
@@ -488,7 +477,7 @@ export function AdminTemplatesPage() {
                           <button
                             type="button"
                             onClick={() => duplicateMutation.mutate(t.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
+                            className="flex h-8 w-8 items-center justify-center rounded border border-[#D4D4D4] bg-white text-[#404040] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
                             title="Duplikasi"
                           >
                             <CopyPlus className="h-3.5 w-3.5" />
@@ -496,7 +485,7 @@ export function AdminTemplatesPage() {
                           <button
                             type="button"
                             onClick={() => archiveMutation.mutate(t.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-amber-700 hover:bg-amber-50"
+                            className="flex h-8 w-8 items-center justify-center rounded border border-[#D4D4D4] bg-white text-[#404040] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
                             title="Arsipkan / Aktifkan"
                           >
                             <Archive className="h-3.5 w-3.5" />
@@ -512,7 +501,7 @@ export function AdminTemplatesPage() {
                                 deleteMutation.mutate(t.id);
                               }
                             }}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50"
+                            className="flex h-8 w-8 items-center justify-center rounded border border-[#D4D4D4] bg-white text-[#404040] transition-colors hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white"
                             title="Hapus Permanen"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -529,17 +518,20 @@ export function AdminTemplatesPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {(packs ?? []).map((p) => (
-            <div key={p.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div key={p.id} className="ds-panel p-5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-slate-600">{p.code}</span>
-                <span className="text-xs font-bold text-[#1D4ED8]">{p.itemCount} item</span>
+                <span className="ds-code">{p.code}</span>
+                <span className="font-mono text-[11.5px] font-semibold text-[#525252]">
+                  {p.itemCount} item
+                </span>
               </div>
-              <h3 className="mt-1.5 text-base font-extrabold text-slate-900">{p.title}</h3>
-              <p className="mt-1 text-xs text-slate-600">{p.description}</p>
-              <ul className="mt-3 space-y-1 text-xs text-slate-700">
+              <h3 className="mt-2 text-[15px] font-semibold text-[#0A0A0A]">{p.title}</h3>
+              <p className="mt-1 text-[12.5px] text-[#525252]">{p.description}</p>
+              <ul className="mt-3 space-y-1 border-t border-[#EDEDED] pt-3 text-[12.5px] text-[#404040]">
                 {p.items.map((i) => (
                   <li key={`${i.templateId}-${i.itemLabel}`}>
-                    • <strong>{i.itemLabel}</strong> ({i.templateCode})
+                    • <strong className="text-[#0A0A0A]">{i.itemLabel}</strong>{" "}
+                    <span className="ds-code ml-1">{i.templateCode}</span>
                   </li>
                 ))}
               </ul>
@@ -565,26 +557,26 @@ export function AdminTemplatesPage() {
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700">Nama Template</label>
+              <label className="ds-label">Nama Template</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Banner MPLS SMP 1 Dawe 2026"
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">Kategori</label>
+              <label className="ds-label">Kategori</label>
               <select
                 value={categoryId}
                 onChange={(e) => {
                   setCategoryId(e.target.value);
                   setSubcategoryId("");
                 }}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 {parentCats.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -595,11 +587,11 @@ export function AdminTemplatesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">Subkategori</label>
+              <label className="ds-label">Subkategori</label>
               <select
                 value={subcategoryId}
                 onChange={(e) => setSubcategoryId(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 <option value="">-- Opsional --</option>
                 {childCats.map((sc) => (
@@ -611,13 +603,11 @@ export function AdminTemplatesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">
-                Format Desain (Auto-Fill Ukuran)
-              </label>
+              <label className="ds-label">Format Desain (Auto-Fill Ukuran)</label>
               <select
                 value={formatId}
                 onChange={(e) => handleFormatChange(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm font-semibold"
+                className="ds-select font-medium"
               >
                 {(taxonomies?.formats ?? []).map((f) => (
                   <option key={f.id} value={f.id}>
@@ -628,11 +618,11 @@ export function AdminTemplatesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">Tema Warna</label>
+              <label className="ds-label">Tema Warna</label>
               <select
                 value={themeId}
                 onChange={(e) => setThemeId(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 {(taxonomies?.themes ?? []).map((th) => (
                   <option key={th.id} value={th.id}>
@@ -645,33 +635,33 @@ export function AdminTemplatesPage() {
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
             <div>
-              <label className="block text-[11px] font-bold text-slate-600">Lebar</label>
+              <label className="ds-label">Lebar</label>
               <input
                 type="number"
                 step="0.1"
                 required
                 value={width}
                 onChange={(e) => setWidth(e.target.value)}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-2.5 text-sm"
+                className="ds-input font-mono"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600">Tinggi</label>
+              <label className="ds-label">Tinggi</label>
               <input
                 type="number"
                 step="0.1"
                 required
                 value={height}
                 onChange={(e) => setHeight(e.target.value)}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-2.5 text-sm"
+                className="ds-input font-mono"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600">Unit</label>
+              <label className="ds-label">Unit</label>
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value as "cm" | "px" | "mm")}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-2 text-sm"
+                className="ds-select"
               >
                 <option value="cm">cm</option>
                 <option value="px">px</option>
@@ -679,13 +669,13 @@ export function AdminTemplatesPage() {
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600">Orientasi</label>
+              <label className="ds-label">Orientasi</label>
               <select
                 value={orientation}
                 onChange={(e) =>
                   setOrientation(e.target.value as "landscape" | "portrait" | "square")
                 }
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-2 text-sm"
+                className="ds-select"
               >
                 <option value="landscape">Landscape</option>
                 <option value="portrait">Portrait</option>
@@ -693,43 +683,41 @@ export function AdminTemplatesPage() {
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-600">Rasio</label>
+              <label className="ds-label">Rasio</label>
               <input
                 type="text"
                 required
                 value={ratio}
                 onChange={(e) => setRatio(e.target.value)}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-2.5 text-sm"
+                className="ds-input font-mono"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700">
-              Canva Template URL (https://www.canva.com/...)
-            </label>
+            <label className="ds-label">Canva Template URL (https://www.canva.com/...)</label>
             <input
               type="url"
               required
               placeholder="https://www.canva.com/design/.../view?mode=preview"
               value={canvaUrl}
               onChange={(e) => setCanvaUrl(e.target.value)}
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="ds-input"
             />
           </div>
 
           {/* R2 WebP Cover & Multi-Slide Uploader */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div className="space-y-3 rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-bold text-slate-800">
+                <p className="text-[12.5px] font-semibold text-[#0A0A0A]">
                   Preview Desain (Auto-Kompres WebP ke R2, maks 15 MB)
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11.5px] text-[#737373]">
                   Jika kosong saat disimpan, otomatis memakai preview SVG resmi sekolah.
                 </p>
               </div>
-              <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F2942] px-3.5 text-xs font-bold text-white hover:bg-[#163A5F]">
+              <label className="ds-btn-primary cursor-pointer text-[12px]">
                 <Upload className="h-3.5 w-3.5" />
                 {uploadingImage ? "Mengompres & Mengunggah..." : "Upload Cover WebP/PNG/JPG"}
                 <input
@@ -746,7 +734,7 @@ export function AdminTemplatesPage() {
                 <img
                   src={coverPreviewUrl}
                   alt="Cover preview"
-                  className="h-20 w-28 rounded-lg border border-slate-200 bg-white object-contain p-1"
+                  className="h-20 w-28 rounded border border-[#D4D4D4] bg-white object-contain p-1"
                 />
                 {coverAssetId ? (
                   <button
@@ -755,7 +743,7 @@ export function AdminTemplatesPage() {
                       setCoverAssetId(null);
                       setCoverPreviewUrl(null);
                     }}
-                    className="text-xs font-semibold text-rose-600 hover:underline"
+                    className="text-[12px] font-semibold text-[#0A0A0A] underline"
                   >
                     Hapus Gambar Kustom
                   </button>
@@ -763,12 +751,12 @@ export function AdminTemplatesPage() {
               </div>
             ) : null}
 
-            <div className="border-t border-slate-200 pt-2.5">
+            <div className="border-t border-[#E5E5E5] pt-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700">
+                <span className="text-[12px] font-semibold text-[#262626]">
                   Slide Tambahan Opsional ({slides.length})
                 </span>
-                <label className="cursor-pointer text-xs font-bold text-[#1D4ED8] hover:underline">
+                <label className="cursor-pointer text-[12px] font-semibold text-[#0A0A0A] underline">
                   + Tambah Slide
                   <input
                     type="file"
@@ -783,13 +771,13 @@ export function AdminTemplatesPage() {
                   {slides.map((s, idx) => (
                     <div
                       key={s.assetId}
-                      className="relative rounded-lg border border-slate-200 bg-white p-1"
+                      className="relative rounded border border-[#D4D4D4] bg-white p-1"
                     >
                       <img src={s.thumbUrl} alt={s.caption} className="h-14 w-16 object-contain" />
                       <button
                         type="button"
                         onClick={() => setSlides((prev) => prev.filter((_, i) => i !== idx))}
-                        className="mt-1 block w-full text-center text-[10px] font-bold text-rose-600"
+                        className="mt-1 block w-full text-center text-[10.5px] font-semibold text-[#0A0A0A] underline"
                       >
                         Hapus
                       </button>
@@ -801,37 +789,35 @@ export function AdminTemplatesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700">Deskripsi Singkat</label>
+            <label className="ds-label">Deskripsi Singkat</label>
             <textarea
               rows={2}
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm"
+              className="ds-textarea"
             />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-700">
-                Tags (pisahkan dengan koma)
-              </label>
+              <label className="ds-label">Tags (pisahkan dengan koma)</label>
               <input
                 type="text"
                 placeholder="MPLS, siswa, banner, 2026"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Status Template</label>
+              <label className="ds-label">Status Template</label>
               <select
                 value={status}
                 onChange={(e) =>
                   setStatus(e.target.value as "official" | "recommended" | "seasonal" | "archived")
                 }
-                className="mt-1 min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-select"
               >
                 <option value="official">Official</option>
                 <option value="recommended">Recommended</option>
@@ -843,55 +829,51 @@ export function AdminTemplatesPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-700">
-                Spesifikasi Cetak / Ekspor (Opsional)
-              </label>
+              <label className="ds-label">Spesifikasi Cetak / Ekspor (Opsional)</label>
               <textarea
                 rows={2}
                 value={printSpecs}
                 onChange={(e) => setPrintSpecs(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 text-sm"
+                className="ds-textarea"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">
-                Template Caption Medsos (Opsional)
-              </label>
+              <label className="ds-label">Template Caption Medsos (Opsional)</label>
               <textarea
                 rows={2}
                 value={captionTemplate}
                 onChange={(e) => setCaptionTemplate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 text-sm"
+                className="ds-textarea"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 text-sm">
-            <label className="flex items-center gap-2 font-semibold text-slate-700">
+          <div className="flex flex-wrap gap-4 text-[13px]">
+            <label className="flex items-center gap-2 font-medium text-[#262626]">
               <input
                 type="checkbox"
                 checked={isFeatured}
                 onChange={(e) => setIsFeatured(e.target.checked)}
-                className="h-4 w-4 rounded"
+                className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
               />
-              Featured di Beranda
+              Featured di Ringkasan
             </label>
-            <label className="flex items-center gap-2 font-semibold text-slate-700">
+            <label className="flex items-center gap-2 font-medium text-[#262626]">
               <input
                 type="checkbox"
                 checked={isRecommended}
                 onChange={(e) => setIsRecommended(e.target.checked)}
-                className="h-4 w-4 rounded"
+                className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
               />
               Badge Recommended
             </label>
             {editingId ? (
-              <label className="flex items-center gap-2 font-semibold text-[#1D4ED8]">
+              <label className="flex items-center gap-2 font-semibold text-[#0A0A0A]">
                 <input
                   type="checkbox"
                   checked={createNewVersion}
                   onChange={(e) => setCreateNewVersion(e.target.checked)}
-                  className="h-4 w-4 rounded"
+                  className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
                 />
                 Catat sebagai Versi Baru (arsipkan link lama)
               </label>
@@ -899,36 +881,32 @@ export function AdminTemplatesPage() {
           </div>
 
           {createNewVersion ? (
-            <div className="grid gap-3 rounded-xl border border-blue-200 bg-blue-50/50 p-3 sm:grid-cols-2">
+            <div className="grid gap-3 rounded-md border border-[#BDBDBD] bg-[#FAFAFA] p-3 sm:grid-cols-2">
               <input
                 type="text"
                 placeholder="Label versi (mis. v2.0 — TA 2027/2028)"
                 value={versionLabel}
                 onChange={(e) => setVersionLabel(e.target.value)}
-                className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                className="ds-input"
               />
               <input
                 type="text"
                 placeholder="Catatan perubahan"
                 value={versionChangelog}
                 onChange={(e) => setVersionChangelog(e.target.value)}
-                className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-3 text-sm"
+                className="ds-input"
               />
             </div>
           ) : null}
 
           <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setFormOpen(false)}
-              className="min-h-[42px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
-            >
+            <button type="button" onClick={() => setFormOpen(false)} className="ds-btn-secondary">
               Batal
             </button>
             <button
               type="submit"
               disabled={saveMutation.isPending || uploadingImage}
-              className="min-h-[42px] rounded-xl bg-[#0F2942] px-6 text-sm font-bold text-white disabled:opacity-50"
+              className="ds-btn-primary"
             >
               {saveMutation.isPending ? "Menyimpan..." : "Simpan Template"}
             </button>
@@ -949,7 +927,7 @@ export function AdminTemplatesPage() {
             onClick={() =>
               downloadTextFile("contoh-import-template-spensada.csv", SAMPLE_TEMPLATE_CSV)
             }
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:underline"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A0A0A] underline"
           >
             <Download className="h-3.5 w-3.5" /> Unduh Contoh Format CSV Template
           </button>
@@ -958,13 +936,13 @@ export function AdminTemplatesPage() {
             placeholder={SAMPLE_TEMPLATE_CSV}
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 p-3 font-mono text-xs"
+            className="ds-textarea font-mono text-[12px]"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setCsvModalOpen(false)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
+              className="ds-btn-secondary"
             >
               Batal
             </button>
@@ -972,7 +950,7 @@ export function AdminTemplatesPage() {
               type="button"
               disabled={!csvText.trim() || csvImportMutation.isPending}
               onClick={() => csvImportMutation.mutate()}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
+              className="ds-btn-primary"
             >
               {csvImportMutation.isPending ? "Mengimpor..." : "Import Sekarang"}
             </button>
@@ -993,49 +971,61 @@ export function AdminTemplatesPage() {
           }}
           className="space-y-3.5"
         >
-          <input
-            type="text"
-            required
-            placeholder="Nama Pack (mis. Paket Kelulusan 2027)"
-            value={packTitle}
-            onChange={(e) => setPackTitle(e.target.value)}
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
-          <textarea
-            rows={2}
-            placeholder="Deskripsi singkat paket desain..."
-            value={packDesc}
-            onChange={(e) => setPackDesc(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 p-3 text-sm"
-          />
+          <div>
+            <label className="ds-label">Nama Pack</label>
+            <input
+              type="text"
+              required
+              placeholder="Mis. Paket Kelulusan 2027"
+              value={packTitle}
+              onChange={(e) => setPackTitle(e.target.value)}
+              className="ds-input"
+            />
+          </div>
+          <div>
+            <label className="ds-label">Deskripsi Singkat</label>
+            <textarea
+              rows={2}
+              placeholder="Deskripsi singkat paket desain..."
+              value={packDesc}
+              onChange={(e) => setPackDesc(e.target.value)}
+              className="ds-textarea"
+            />
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <select
-              value={packCatId}
-              onChange={(e) => setPackCatId(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-3 text-sm"
-            >
-              {parentCats.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={packThemeId}
-              onChange={(e) => setPackThemeId(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-3 text-sm"
-            >
-              {(taxonomies?.themes ?? []).map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+            <div>
+              <label className="ds-label">Kategori</label>
+              <select
+                value={packCatId}
+                onChange={(e) => setPackCatId(e.target.value)}
+                className="ds-select"
+              >
+                {parentCats.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="ds-label">Tema Warna</label>
+              <select
+                value={packThemeId}
+                onChange={(e) => setPackThemeId(e.target.value)}
+                className="ds-select"
+              >
+                {(taxonomies?.themes ?? []).map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div className="space-y-2 rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">
+              <span className="text-[12px] font-semibold text-[#0A0A0A]">
                 Isi Template ({packItems.length})
               </span>
               <button
@@ -1048,7 +1038,7 @@ export function AdminTemplatesPage() {
                     ]);
                   }
                 }}
-                className="text-xs font-bold text-[#1D4ED8]"
+                className="text-[12px] font-semibold text-[#0A0A0A] underline"
               >
                 + Tambah Item
               </button>
@@ -1062,7 +1052,7 @@ export function AdminTemplatesPage() {
                       prev.map((x, i) => (i === idx ? { ...x, templateId: e.target.value } : x)),
                     )
                   }
-                  className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                  className="ds-select min-h-[34px] text-[12px]"
                 >
                   {items.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -1079,7 +1069,7 @@ export function AdminTemplatesPage() {
                     )
                   }
                   placeholder="Label kebutuhan (mis. Banner Utama)"
-                  className="min-h-[38px] rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                  className="ds-input min-h-[34px] text-[12px]"
                 />
               </div>
             ))}
@@ -1089,14 +1079,14 @@ export function AdminTemplatesPage() {
             <button
               type="button"
               onClick={() => setPackModalOpen(false)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
+              className="ds-btn-secondary"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={createPackMutation.isPending || packItems.length === 0}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
+              className="ds-btn-primary"
             >
               Simpan Pack
             </button>

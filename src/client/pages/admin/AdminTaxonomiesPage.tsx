@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, CopyPlus, FolderTree, Palette, Plus, Ruler } from "lucide-react";
 import { useState } from "react";
+import { PageHeader } from "../../components/ui/ConsolePrimitives";
 import { Modal } from "../../components/ui/Modal";
 import { useToast } from "../../components/ui/ToastProvider";
 import { apiRequest, queryClient } from "../../lib/api";
@@ -24,9 +25,9 @@ export function AdminTaxonomiesPage() {
 
   const [newThemeOpen, setNewThemeOpen] = useState(false);
   const [themeName, setThemeName] = useState("");
-  const [primaryHex, setPrimaryHex] = useState("#0F2942");
-  const [secondaryHex, setSecondaryHex] = useState("#1D4ED8");
-  const [accentHex, setAccentHex] = useState("#F59E0B");
+  const [primaryHex, setPrimaryHex] = useState("#0A0A0A");
+  const [secondaryHex, setSecondaryHex] = useState("#404040");
+  const [accentHex, setAccentHex] = useState("#737373");
   const [usageHint, setUsageHint] = useState("");
 
   const [newFormatOpen, setNewFormatOpen] = useState(false);
@@ -107,7 +108,7 @@ export function AdminTaxonomiesPage() {
           primaryHex,
           secondaryHex,
           accentHex,
-          bgSoftHex: "#F8FAFC",
+          bgSoftHex: "#FAFAFA",
           usageHint,
         }),
       }),
@@ -115,7 +116,7 @@ export function AdminTaxonomiesPage() {
       await reloadTaxonomies();
       setNewThemeOpen(false);
       setThemeName("");
-      toast("success", "Tema warna baru ditambahkan.");
+      toast("success", "Tema baru ditambahkan.");
     },
   });
 
@@ -145,15 +146,13 @@ export function AdminTaxonomiesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Master Data &amp; Tahun Ajaran</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Kelola Tahun Ajaran (dengan fitur Duplikasi Kalender 1-Klik), 15 Kategori, 10 Tema Warna,
-          dan 14 Preset Format Ukuran.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="SYSTEM / TAXONOMIES & ACADEMIC YEARS"
+        title="Master Data & Tahun Ajaran"
+        description="Kelola Tahun Ajaran (termasuk Duplikasi Kalender 1-Klik), 15 Kategori, 10 Tema Warna, dan 14 Preset Format Ukuran."
+      />
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200">
+      <div className="ds-tabs">
         {[
           { key: "years", label: "Tahun Ajaran" },
           { key: "categories", label: `Kategori (${parentCats.length})` },
@@ -164,11 +163,7 @@ export function AdminTaxonomiesPage() {
             key={t.key}
             type="button"
             onClick={() => setTab(t.key as typeof tab)}
-            className={`border-b-2 px-4 py-2.5 text-sm font-bold ${
-              tab === t.key
-                ? "border-[#0F2942] text-[#0F2942]"
-                : "border-transparent text-slate-500"
-            }`}
+            className={tab === t.key ? "ds-tab ds-tab-active" : "ds-tab"}
           >
             {t.label}
           </button>
@@ -178,29 +173,26 @@ export function AdminTaxonomiesPage() {
       {tab === "years" ? (
         <div className="grid gap-4 md:grid-cols-2">
           {(taxonomies?.academicYears ?? []).map((y) => (
-            <div
-              key={y.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
-            >
+            <div key={y.id} className="ds-panel flex flex-col justify-between p-5">
               <div>
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-extrabold text-slate-900">TA {y.name}</h2>
+                  <h2 className="text-[18px] font-semibold text-[#0A0A0A]">TA {y.name}</h2>
                   {y.isActive ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Aktif
+                    <span className="inline-flex items-center gap-1 rounded border border-[#0A0A0A] bg-[#0A0A0A] px-2.5 py-0.5 font-mono text-[11px] font-medium text-white uppercase">
+                      <CheckCircle2 className="h-3 w-3" /> Aktif
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 font-mono text-[12.5px] text-[#525252]">
                   Periode: {y.startDate} s.d. {y.endDate}
                 </p>
               </div>
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-[#EDEDED] pt-4">
                 {!y.isActive ? (
                   <button
                     type="button"
                     onClick={() => activateYearMutation.mutate(y.id)}
-                    className="min-h-[38px] rounded-xl border border-slate-200 px-3.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                    className="ds-btn-secondary"
                   >
                     Jadikan Aktif
                   </button>
@@ -208,7 +200,7 @@ export function AdminTaxonomiesPage() {
                 <button
                   type="button"
                   onClick={() => setDupModalYearId(y.id)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white hover:bg-[#163A5F]"
+                  className="ds-btn-primary"
                 >
                   <CopyPlus className="h-3.5 w-3.5" /> Duplikasi Kerangka Kalender ke TA Baru
                 </button>
@@ -219,31 +211,25 @@ export function AdminTaxonomiesPage() {
       ) : tab === "categories" ? (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setNewCatOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white"
-            >
-              <Plus className="h-4 w-4" /> Tambah Kategori / Subkategori
+            <button type="button" onClick={() => setNewCatOpen(true)} className="ds-btn-primary">
+              <Plus className="h-3.5 w-3.5" /> Tambah Kategori / Subkategori
             </button>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {parentCats.map((cat) => {
               const children = (taxonomies?.categories ?? []).filter((c) => c.parentId === cat.id);
               return (
-                <div key={cat.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+                <div key={cat.id} className="ds-panel p-4">
                   <div className="flex items-center gap-2">
-                    <FolderTree className="h-4 w-4 text-[#0F2942]" />
-                    <span className="font-mono text-xs font-bold text-slate-500">
-                      {cat.codeNum}
-                    </span>
-                    <h3 className="text-sm font-extrabold text-slate-900">{cat.name}</h3>
+                    <FolderTree className="h-4 w-4 text-[#0A0A0A]" />
+                    <span className="ds-code">{cat.codeNum}</span>
+                    <h3 className="text-[14px] font-semibold text-[#0A0A0A]">{cat.name}</h3>
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {children.map((sc) => (
                       <span
                         key={sc.id}
-                        className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
+                        className="rounded border border-[#E5E5E5] bg-[#FAFAFA] px-2 py-0.5 text-[11.5px] text-[#404040]"
                       >
                         {sc.name}
                       </span>
@@ -257,73 +243,77 @@ export function AdminTaxonomiesPage() {
       ) : tab === "themes" ? (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setNewThemeOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white"
-            >
-              <Palette className="h-4 w-4" /> + Tambah Tema Warna
+            <button type="button" onClick={() => setNewThemeOpen(true)} className="ds-btn-primary">
+              <Palette className="h-3.5 w-3.5" /> + Tambah Tema Warna
             </button>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(taxonomies?.themes ?? []).map((th) => (
-              <div key={th.id} className="rounded-2xl border border-slate-200 bg-white p-4">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-5 w-5 rounded-full"
-                    style={{ backgroundColor: th.primaryHex }}
-                  />
-                  <span
-                    className="h-5 w-5 rounded-full"
-                    style={{ backgroundColor: th.secondaryHex }}
-                  />
-                  <span
-                    className="h-5 w-5 rounded-full"
-                    style={{ backgroundColor: th.accentHex }}
-                  />
-                  <h3 className="ml-1 text-sm font-extrabold text-slate-900">{th.name}</h3>
-                </div>
-                <p className="mt-1.5 text-xs text-slate-600">{th.usageHint}</p>
-              </div>
-            ))}
+          <div className="ds-panel overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="ds-table">
+                <thead>
+                  <tr>
+                    <th>Nama Tema</th>
+                    <th>Panduan Penggunaan</th>
+                    <th>Primer HEX</th>
+                    <th>Sekunder HEX</th>
+                    <th>Aksen HEX</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(taxonomies?.themes ?? []).map((th) => (
+                    <tr key={th.id}>
+                      <td className="font-semibold text-[#0A0A0A]">{th.name}</td>
+                      <td className="text-[12.5px] text-[#525252]">{th.usageHint}</td>
+                      <td>
+                        <span className="ds-code">{th.primaryHex}</span>
+                      </td>
+                      <td>
+                        <span className="ds-code">{th.secondaryHex}</span>
+                      </td>
+                      <td>
+                        <span className="ds-code">{th.accentHex}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       ) : (
         <div className="space-y-4">
           <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setNewFormatOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 text-xs font-bold text-white"
-            >
-              <Ruler className="h-4 w-4" /> + Tambah Preset Format
+            <button type="button" onClick={() => setNewFormatOpen(true)} className="ds-btn-primary">
+              <Ruler className="h-3.5 w-3.5" /> + Tambah Preset Format
             </button>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 uppercase">
-                <tr>
-                  <th className="px-4 py-3">Format</th>
-                  <th className="px-4 py-3">Ukuran Default</th>
-                  <th className="px-4 py-3">Orientasi &amp; Rasio</th>
-                  <th className="px-4 py-3">Panduan Cetak / Ekspor</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(taxonomies?.formats ?? []).map((f) => (
-                  <tr key={f.id}>
-                    <td className="px-4 py-3 font-bold text-slate-900">{f.name}</td>
-                    <td className="px-4 py-3 font-mono text-xs">
-                      {f.defaultWidth} × {f.defaultHeight} {f.defaultUnit}
-                    </td>
-                    <td className="px-4 py-3 text-xs capitalize">
-                      {f.defaultOrientation} ({f.defaultRatio})
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">{f.printGuideline}</td>
+          <div className="ds-panel overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="ds-table">
+                <thead>
+                  <tr>
+                    <th>Format</th>
+                    <th>Ukuran Default</th>
+                    <th>Orientasi &amp; Rasio</th>
+                    <th>Panduan Cetak / Ekspor</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {(taxonomies?.formats ?? []).map((f) => (
+                    <tr key={f.id}>
+                      <td className="font-semibold text-[#0A0A0A]">{f.name}</td>
+                      <td className="font-mono text-[12px]">
+                        {f.defaultWidth} × {f.defaultHeight} {f.defaultUnit}
+                      </td>
+                      <td className="text-[12.5px] capitalize">
+                        {f.defaultOrientation} ({f.defaultRatio})
+                      </td>
+                      <td className="text-[12.5px] text-[#525252]">{f.printGuideline}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -343,43 +333,43 @@ export function AdminTaxonomiesPage() {
           className="space-y-3.5"
         >
           <div>
-            <label className="block text-xs font-bold text-slate-700">Nama Tahun Ajaran Baru</label>
+            <label className="ds-label">Nama Tahun Ajaran Baru</label>
             <input
               type="text"
               required
               value={targetName}
               onChange={(e) => setTargetName(e.target.value)}
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+              className="ds-input"
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-slate-700">Tanggal Mulai</label>
+              <label className="ds-label">Tanggal Mulai</label>
               <input
                 type="date"
                 required
                 value={targetStart}
                 onChange={(e) => setTargetStart(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700">Tanggal Selesai</label>
+              <label className="ds-label">Tanggal Selesai</label>
               <input
                 type="date"
                 required
                 value={targetEnd}
                 onChange={(e) => setTargetEnd(e.target.value)}
-                className="mt-1 min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
+                className="ds-input"
               />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <label className="flex items-center gap-2 text-[13px] font-medium text-[#262626]">
             <input
               type="checkbox"
               checked={activateTarget}
               onChange={(e) => setActivateTarget(e.target.checked)}
-              className="h-4 w-4 rounded"
+              className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
             />
             Langsung jadikan sebagai Tahun Ajaran Aktif
           </label>
@@ -387,14 +377,14 @@ export function AdminTaxonomiesPage() {
             <button
               type="button"
               onClick={() => setDupModalYearId(null)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-sm font-semibold"
+              className="ds-btn-secondary"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={duplicateCalendarMutation.isPending}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
+              className="ds-btn-primary"
             >
               {duplicateCalendarMutation.isPending ? "Menyalin..." : "Duplikasi Kalender"}
             </button>
@@ -411,38 +401,44 @@ export function AdminTaxonomiesPage() {
           }}
           className="space-y-3"
         >
-          <select
-            value={catParentId}
-            onChange={(e) => setCatParentId(e.target.value)}
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          >
-            <option value="">-- Kategori Utama --</option>
-            {parentCats.map((c) => (
-              <option key={c.id} value={c.id}>
-                Subkategori di bawah: {c.name}
-              </option>
-            ))}
-          </select>
-          <input
-            type="text"
-            value={catCode}
-            onChange={(e) => setCatCode(e.target.value)}
-            placeholder="Nomor Kode (mis. 16)"
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
-          <input
-            type="text"
-            required
-            value={catName}
-            onChange={(e) => setCatName(e.target.value)}
-            placeholder="Nama Kategori / Subkategori"
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
-          <div className="flex justify-end gap-2">
-            <button
-              type="submit"
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
+          <div>
+            <label className="ds-label">Induk Kategori</label>
+            <select
+              value={catParentId}
+              onChange={(e) => setCatParentId(e.target.value)}
+              className="ds-select"
             >
+              <option value="">-- Kategori Utama --</option>
+              {parentCats.map((c) => (
+                <option key={c.id} value={c.id}>
+                  Subkategori di bawah: {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="ds-label">Nomor Kode</label>
+            <input
+              type="text"
+              value={catCode}
+              onChange={(e) => setCatCode(e.target.value)}
+              placeholder="Nomor Kode (mis. 16)"
+              className="ds-input font-mono"
+            />
+          </div>
+          <div>
+            <label className="ds-label">Nama Kategori / Subkategori</label>
+            <input
+              type="text"
+              required
+              value={catName}
+              onChange={(e) => setCatName(e.target.value)}
+              placeholder="Nama Kategori / Subkategori"
+              className="ds-input"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="submit" className="ds-btn-primary">
               Simpan
             </button>
           </div>
@@ -458,55 +454,61 @@ export function AdminTaxonomiesPage() {
           }}
           className="space-y-3"
         >
-          <input
-            type="text"
-            required
-            value={themeName}
-            onChange={(e) => setThemeName(e.target.value)}
-            placeholder="Nama Tema Warna"
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
+          <div>
+            <label className="ds-label">Nama Tema</label>
+            <input
+              type="text"
+              required
+              value={themeName}
+              onChange={(e) => setThemeName(e.target.value)}
+              placeholder="Nama Tema Warna"
+              className="ds-input"
+            />
+          </div>
           <div className="grid grid-cols-3 gap-2">
-            <label className="text-xs font-bold">
-              Primer
+            <div>
+              <label className="ds-label">Primer HEX</label>
               <input
-                type="color"
+                type="text"
                 value={primaryHex}
                 onChange={(e) => setPrimaryHex(e.target.value)}
-                className="mt-1 h-10 w-full rounded"
+                placeholder="#0A0A0A"
+                className="ds-input font-mono text-[12px]"
               />
-            </label>
-            <label className="text-xs font-bold">
-              Sekunder
+            </div>
+            <div>
+              <label className="ds-label">Sekunder HEX</label>
               <input
-                type="color"
+                type="text"
                 value={secondaryHex}
                 onChange={(e) => setSecondaryHex(e.target.value)}
-                className="mt-1 h-10 w-full rounded"
+                placeholder="#404040"
+                className="ds-input font-mono text-[12px]"
               />
-            </label>
-            <label className="text-xs font-bold">
-              Aksen
+            </div>
+            <div>
+              <label className="ds-label">Aksen HEX</label>
               <input
-                type="color"
+                type="text"
                 value={accentHex}
                 onChange={(e) => setAccentHex(e.target.value)}
-                className="mt-1 h-10 w-full rounded"
+                placeholder="#737373"
+                className="ds-input font-mono text-[12px]"
               />
-            </label>
+            </div>
           </div>
-          <input
-            type="text"
-            value={usageHint}
-            onChange={(e) => setUsageHint(e.target.value)}
-            placeholder="Keterangan penggunaan"
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
+          <div>
+            <label className="ds-label">Keterangan Penggunaan</label>
+            <input
+              type="text"
+              value={usageHint}
+              onChange={(e) => setUsageHint(e.target.value)}
+              placeholder="Keterangan penggunaan"
+              className="ds-input"
+            />
+          </div>
           <div className="flex justify-end">
-            <button
-              type="submit"
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
-            >
+            <button type="submit" className="ds-btn-primary">
               Simpan Tema
             </button>
           </div>
@@ -526,39 +528,45 @@ export function AdminTaxonomiesPage() {
           }}
           className="space-y-3"
         >
-          <input
-            type="text"
-            required
-            value={fmtName}
-            onChange={(e) => setFmtName(e.target.value)}
-            placeholder="Nama Format (mis. Kartu Ucapan)"
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
-          <input
-            type="text"
-            required
-            value={fmtMedia}
-            onChange={(e) => setFmtMedia(e.target.value)}
-            placeholder="Jenis Media"
-            className="min-h-[42px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          />
+          <div>
+            <label className="ds-label">Nama Format</label>
+            <input
+              type="text"
+              required
+              value={fmtName}
+              onChange={(e) => setFmtName(e.target.value)}
+              placeholder="Nama Format (mis. Kartu Ucapan)"
+              className="ds-input"
+            />
+          </div>
+          <div>
+            <label className="ds-label">Jenis Media</label>
+            <input
+              type="text"
+              required
+              value={fmtMedia}
+              onChange={(e) => setFmtMedia(e.target.value)}
+              placeholder="Jenis Media"
+              className="ds-input"
+            />
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <input
               type="number"
               value={fmtWidth}
               onChange={(e) => setFmtWidth(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-2.5 text-sm"
+              className="ds-input font-mono"
             />
             <input
               type="number"
               value={fmtHeight}
               onChange={(e) => setFmtHeight(e.target.value)}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-2.5 text-sm"
+              className="ds-input font-mono"
             />
             <select
               value={fmtUnit}
               onChange={(e) => setFmtUnit(e.target.value as "px" | "cm" | "mm")}
-              className="min-h-[40px] rounded-xl border border-slate-200 px-2 text-sm"
+              className="ds-select"
             >
               <option value="px">px</option>
               <option value="cm">cm</option>
@@ -569,23 +577,23 @@ export function AdminTaxonomiesPage() {
               value={fmtRatio}
               onChange={(e) => setFmtRatio(e.target.value)}
               placeholder="Rasio"
-              className="min-h-[40px] rounded-xl border border-slate-200 px-2.5 text-sm"
+              className="ds-input font-mono"
             />
           </div>
-          <select
-            value={fmtOrient}
-            onChange={(e) => setFmtOrient(e.target.value as "square" | "landscape" | "portrait")}
-            className="min-h-[40px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-          >
-            <option value="square">Square</option>
-            <option value="landscape">Landscape</option>
-            <option value="portrait">Portrait</option>
-          </select>
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-5 text-sm font-bold text-white"
+          <div>
+            <label className="ds-label">Orientasi</label>
+            <select
+              value={fmtOrient}
+              onChange={(e) => setFmtOrient(e.target.value as "square" | "landscape" | "portrait")}
+              className="ds-select"
             >
+              <option value="square">Square</option>
+              <option value="landscape">Landscape</option>
+              <option value="portrait">Portrait</option>
+            </select>
+          </div>
+          <div className="flex justify-end">
+            <button type="submit" className="ds-btn-primary">
               Simpan Format
             </button>
           </div>

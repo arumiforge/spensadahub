@@ -1,7 +1,8 @@
-import { ExternalLink, Heart, Maximize2, Ruler, Sparkles } from "lucide-react";
+import { ExternalLink, Heart, Maximize2, Ruler } from "lucide-react";
 import { useState } from "react";
 import { apiRequest } from "../../lib/api";
 import { useRouter } from "../../lib/router";
+import { Callout } from "../ui/ConsolePrimitives";
 import { Modal } from "../ui/Modal";
 import { TemplateStatusBadge } from "../ui/StatusBadge";
 
@@ -72,38 +73,31 @@ export function CanvaConfirmModal({
       subtitle={templateTitle}
     >
       <div className="space-y-4">
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-          <p className="font-bold">Penting: Buat Salinan Terlebih Dahulu</p>
-          <p className="mt-1 leading-relaxed text-amber-900">
-            Template akan dibuka di Canva pada tab baru. Gunakan tombol{" "}
-            <span className="font-semibold">Use template / Buat Salinan (Make a Copy)</span> sebelum
-            mengubah teks atau foto agar desain master SMP Negeri 1 Dawe tidak tertimpa.
-          </p>
-        </div>
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+        <Callout title="Penting: Buat Salinan Terlebih Dahulu">
+          Template akan dibuka di Canva pada tab baru. Gunakan tombol{" "}
+          <strong className="text-[#0A0A0A]">Use template / Buat Salinan (Make a Copy)</strong>{" "}
+          sebelum mengubah teks atau foto agar desain master SMP Negeri 1 Dawe tidak tertimpa.
+        </Callout>
+        <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#404040]">
           <input
             type="checkbox"
             checked={dontAskAgain}
             onChange={(e) => setDontAskAgain(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-[#0F2942]"
+            className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
           />
           Jangan tampilkan pengingat pop-up ini lagi di perangkat ini
         </label>
-        <div className="flex flex-wrap justify-end gap-2.5 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[42px] rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <button type="button" onClick={onClose} className="ds-btn-secondary">
             Batal
           </button>
           <button
             type="button"
             disabled={opening}
             onClick={handleConfirm}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0F2942] px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#163A5F] disabled:opacity-60"
+            className="ds-btn-primary"
           >
-            <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="h-3.5 w-3.5" />
             {opening ? "Membuka Canva..." : "Buka Template di Canva"}
           </button>
         </div>
@@ -143,11 +137,11 @@ export function LightboxModal({
 }) {
   return (
     <Modal open={open} onClose={onClose} title={title} subtitle={caption} maxWidthClass="max-w-5xl">
-      <div className="flex flex-col items-center justify-center rounded-xl bg-slate-100 p-4">
+      <div className="flex flex-col items-center justify-center rounded-md border border-[#E5E5E5] bg-[#F5F5F5] p-4">
         <img
           src={imageUrl}
           alt={title}
-          className="max-h-[72vh] w-auto max-w-full rounded-lg object-contain shadow-md"
+          className="max-h-[72vh] w-auto max-w-full rounded border border-[#E0E0E0] object-contain shadow-sm"
         />
       </div>
     </Modal>
@@ -168,40 +162,41 @@ export function TemplateCard({
 
   if (viewMode === "list") {
     return (
-      <div className="group flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-slate-300 hover:shadow-sm sm:flex-row sm:items-center">
+      <div className="ds-card-hover group flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center">
         <button
           type="button"
           onClick={() => navigate(`/templates/${item.slug}`)}
-          className="flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 p-2 sm:w-40"
+          className="flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded border border-[#E5E5E5] bg-[#F5F5F5] p-2 sm:w-40"
         >
           <img
             src={item.thumbUrl}
             alt={item.title}
             loading="lazy"
-            className="max-h-full max-w-full object-contain transition group-hover:scale-[1.02]"
+            className="max-h-full max-w-full object-contain transition-transform duration-150 group-hover:scale-[1.02]"
           />
         </button>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">
-              {item.code}
-            </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="ds-code">{item.code}</span>
             <TemplateStatusBadge status={item.status} />
             {item.isRecommended ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
-                <Sparkles className="h-3 w-3" /> Pilihan
+              <span className="rounded border border-[#0A0A0A] bg-white px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[#0A0A0A] uppercase">
+                Pilihan
               </span>
             ) : null}
           </div>
           <button
             type="button"
             onClick={() => navigate(`/templates/${item.slug}`)}
-            className="mt-1 block text-left text-base font-bold text-slate-900 hover:text-[#1D4ED8]"
+            className="mt-1 block text-left text-[15px] font-semibold text-[#0A0A0A] hover:underline"
           >
             {item.title}
           </button>
-          <p className="mt-0.5 text-sm text-slate-600">
-            {item.categoryName} • {item.formatName} ({item.width} × {item.height} {item.unit})
+          <p className="mt-0.5 text-[12.5px] text-[#525252]">
+            {item.categoryName} • {item.formatName}{" "}
+            <span className="font-mono text-[11.5px] text-[#737373]">
+              ({item.width}×{item.height} {item.unit})
+            </span>
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -209,10 +204,10 @@ export function TemplateCard({
             <button
               type="button"
               onClick={() => onToggleFavorite(item.id)}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
+              className={`flex h-9 w-9 items-center justify-center rounded-md border transition-colors ${
                 item.isFavorited
-                  ? "border-rose-200 bg-rose-50 text-rose-600"
-                  : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                  ? "border-[#0A0A0A] bg-[#0A0A0A] text-white"
+                  : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
               }`}
               aria-label="Simpan ke favorit"
             >
@@ -222,7 +217,7 @@ export function TemplateCard({
           <button
             type="button"
             onClick={() => navigate(`/templates/${item.slug}`)}
-            className="min-h-[40px] rounded-xl bg-[#0F2942] px-4 py-2 text-sm font-semibold text-white hover:bg-[#163A5F]"
+            className="ds-btn-primary"
           >
             Lihat Detail
           </button>
@@ -233,9 +228,9 @@ export function TemplateCard({
 
   return (
     <>
-      <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+      <article className="ds-card-hover group flex flex-col overflow-hidden">
         <div
-          className={`relative flex items-center justify-center overflow-hidden bg-slate-100 p-3 ${
+          className={`relative flex items-center justify-center overflow-hidden border-b border-[#EDEDED] bg-[#F5F5F5] p-3 ${
             viewMode === "framed" ? "aspect-[4/3]" : ""
           }`}
         >
@@ -248,7 +243,7 @@ export function TemplateCard({
               src={item.thumbUrl}
               alt={item.title}
               loading="lazy"
-              className={`rounded-lg shadow-xs transition duration-200 group-hover:scale-[1.02] ${
+              className={`rounded border border-[#E5E5E5] transition-transform duration-150 group-hover:scale-[1.02] ${
                 viewMode === "framed"
                   ? "max-h-full max-w-full object-contain"
                   : "h-auto w-full object-contain"
@@ -256,79 +251,75 @@ export function TemplateCard({
             />
           </button>
 
-          <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+          <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
             <TemplateStatusBadge status={item.status} />
           </div>
 
-          <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+          <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
             <button
               type="button"
               onClick={() => setZoomOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200/80 bg-white/95 text-slate-600 shadow-xs transition hover:bg-white hover:text-[#0F2942]"
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D4D4] bg-white text-[#262626] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
               title="Perbesar preview"
               aria-label="Perbesar preview"
             >
-              <Maximize2 className="h-4 w-4" />
+              <Maximize2 className="h-3.5 w-3.5" />
             </button>
             {onToggleFavorite ? (
               <button
                 type="button"
                 onClick={() => onToggleFavorite(item.id)}
-                className={`flex h-9 w-9 items-center justify-center rounded-lg border shadow-xs transition ${
+                className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
                   item.isFavorited
-                    ? "border-rose-200 bg-rose-50 text-rose-600"
-                    : "border-slate-200/80 bg-white/95 text-slate-600 hover:bg-white hover:text-rose-600"
+                    ? "border-[#0A0A0A] bg-[#0A0A0A] text-white"
+                    : "border-[#D4D4D4] bg-white text-[#262626] hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
                 }`}
                 title="Simpan ke Favorit"
                 aria-label="Simpan ke Favorit"
               >
-                <Heart className={`h-4 w-4 ${item.isFavorited ? "fill-current" : ""}`} />
+                <Heart className={`h-3.5 w-3.5 ${item.isFavorited ? "fill-current" : ""}`} />
               </button>
             ) : null}
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col p-4">
-          <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-            <span className="font-mono font-semibold text-slate-600">{item.code}</span>
-            <span className="truncate font-medium text-slate-600">{item.formatName}</span>
+        <div className="flex flex-1 flex-col p-3.5">
+          <div className="flex items-center justify-between gap-2 text-[11.5px] text-[#737373]">
+            <span className="font-mono font-medium text-[#404040]">{item.code}</span>
+            <span className="truncate font-medium text-[#525252]">{item.formatName}</span>
           </div>
 
           <button
             type="button"
             onClick={() => navigate(`/templates/${item.slug}`)}
-            className="mt-1.5 line-clamp-2 text-left text-base font-bold text-slate-900 hover:text-[#1D4ED8]"
+            className="mt-1.5 line-clamp-2 text-left text-[14.5px] leading-snug font-semibold text-[#0A0A0A] hover:underline"
           >
             {item.title}
           </button>
 
-          <p className="mt-1 truncate text-xs font-medium text-slate-500">
+          <p className="mt-1 truncate text-[12px] text-[#737373]">
             {item.categoryName}
-            {item.subcategoryName ? ` → ${item.subcategoryName}` : ""}
+            {item.subcategoryName ? ` / ${item.subcategoryName}` : ""}
           </p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2 py-1 font-medium">
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: item.themePrimaryHex }}
-              />
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#404040]">
+            <span className="rounded border border-[#E5E5E5] bg-[#FAFAFA] px-2 py-0.5 font-medium">
               {item.themeName}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 font-medium">
-              <Ruler className="h-3 w-3 text-slate-500" />
-              {item.width} × {item.height} {item.unit}
+            <span className="inline-flex items-center gap-1 rounded border border-[#E5E5E5] bg-[#FAFAFA] px-2 py-0.5 font-mono text-[11px]">
+              <Ruler className="h-3 w-3 text-[#737373]" />
+              {item.width}×{item.height} {item.unit}
             </span>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <span className="text-xs text-slate-500">{item.useCount}× dibuka</span>
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EDEDED] pt-3">
+            <span className="font-mono text-[11px] text-[#737373]">{item.useCount}× dibuka</span>
             <button
               type="button"
               onClick={() => navigate(`/templates/${item.slug}`)}
-              className="min-h-[40px] rounded-xl bg-[#0F2942] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#163A5F]"
+              className="ds-btn-secondary min-h-[32px] px-3 text-[12px] font-semibold"
             >
-              Lihat Detail
+              Detail
             </button>
           </div>
         </div>
