@@ -131,12 +131,7 @@ export const resolveSession = createMiddleware<AppEnv>(async (c, next) => {
 export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
   const user = c.get("user");
   if (!user) {
-    return fail(
-      c,
-      401,
-      "UNAUTHORIZED",
-      "Silakan masuk terlebih dahulu untuk mengakses SPENSADA HUB.",
-    );
+    return fail(c, 401, "UNAUTHORIZED", "Please sign in to access SPENSADA HUB.");
   }
   return next();
 });
@@ -145,10 +140,10 @@ export function requireRole(...allowedRoles: UserRole[]) {
   return createMiddleware<AppEnv>(async (c, next) => {
     const user = c.get("user");
     if (!user) {
-      return fail(c, 401, "UNAUTHORIZED", "Silakan masuk terlebih dahulu.");
+      return fail(c, 401, "UNAUTHORIZED", "Authentication required.");
     }
     if (!allowedRoles.includes(user.role)) {
-      return fail(c, 403, "FORBIDDEN", "Anda tidak memiliki izin untuk aksi ini.");
+      return fail(c, 403, "FORBIDDEN", "You do not have permission to perform this action.");
     }
     return next();
   });

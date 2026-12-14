@@ -71,7 +71,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name: "Admin Utama Spensada",
+        name: "SPENSADA Main Admin",
         email: "admin@smp1dawekudus.sch.id",
         whatsapp: "081234567890",
         password: "PasswordAdmin2026!",
@@ -81,6 +81,19 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
     expect(resp.status).toBe(201);
     adminCookie = extractSessionCookie(resp);
     expect(adminCookie).toContain("spensada_session=");
+
+    const statusAfterSetup = await apiJson<{
+      initialized: boolean;
+      brand: { motto: string; address: string; brandRules: string[] };
+    }>("/api/auth/status");
+    expect(statusAfterSetup.status).toBe(200);
+    expect(statusAfterSetup.body.data?.initialized).toBe(true);
+    expect(statusAfterSetup.body.data?.brand.motto).toContain("PRIMA");
+    expect(statusAfterSetup.body.data?.brand.motto).not.toContain("Pintar,");
+    expect(statusAfterSetup.body.data?.brand.brandRules[0]).toContain(
+      "official SMP Negeri 1 Dawe Kudus emblem",
+    );
+    expect(statusAfterSetup.body.data?.brand.brandRules.join(" ")).toContain("Make a copy");
 
     const secondSetup = await apiJson("/api/setup", {
       method: "POST",
@@ -95,7 +108,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
     expect(secondSetup.body.error?.code).toBe("SETUP_LOCKED");
 
     const homeRes = await apiJson<{
-      categories: unknown[];
+      categories: Array<{ name: string; slug: string }>;
       themes: unknown[];
       quickFormats: unknown[];
       featuredTemplates: unknown[];
@@ -103,6 +116,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
     }>("/api/templates/home", { cookie: adminCookie });
     expect(homeRes.status).toBe(200);
     expect(homeRes.body.data?.categories.length).toBe(15);
+    expect(homeRes.body.data?.categories.some((c) => c.name === "Academic & Learning")).toBe(true);
     expect(homeRes.body.data?.themes.length).toBe(10);
     expect(homeRes.body.data?.quickFormats.length).toBe(10);
     expect(homeRes.body.data?.featuredTemplates.length).toBeGreaterThan(0);
@@ -119,18 +133,18 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       body: JSON.stringify({
         rows: [
           {
-            name: "Koordinator Humas",
+            name: "PR Coordinator",
             email: "humas@smp1dawekudus.sch.id",
             whatsapp: "081222333444",
-            nipOrUnit: "Humas",
+            nipOrUnit: "Public Relations",
             role: "coordinator",
             password: "CoordPassword2026!",
           },
           {
-            name: "Guru Pembina OSIS",
+            name: "OSIS Advisor Teacher",
             email: "osis@guru.smp.belajar.id",
             whatsapp: "085666777888",
-            nipOrUnit: "Kesiswaan",
+            nipOrUnit: "Student Affairs",
             role: "teacher",
             password: "GuruPassword2026!",
           },
@@ -207,7 +221,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       method: "POST",
       cookie: coordinatorCookie,
       body: JSON.stringify({
-        filename: "poster-uji.webp",
+        filename: "test-poster.webp",
         mimeType: "image/webp",
         sizeBytes: 120,
         purpose: "template_preview",
@@ -309,7 +323,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       cookie: adminCookie,
       body: JSON.stringify({
         category: "logo",
-        title: "Logo Uji Sanitized",
+        title: "Sanitized Test Logo",
         assetId: uploadedBrandAssetId,
         downloadable: true,
       }),
@@ -350,7 +364,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       method: "POST",
       cookie: coordinatorCookie,
       body: JSON.stringify({
-        title: "Banner Uji Otomatis",
+        title: "Automated Test Banner",
         categoryId: catId,
         formatId: fmtId,
         themeId,
@@ -362,8 +376,8 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
         mediaLabel: "Banner",
         canvaUrl: "https://www.canva.com/design/DAGtestBanner/view?mode=preview",
         coverAssetId: uploadedTemplateAssetId,
-        description: "Template uji integrasi Cloudflare Workers",
-        tags: ["Uji", "Banner"],
+        description: "Cloudflare Workers integration test template",
+        tags: ["Test", "Banner"],
         status: "official",
       }),
     });
@@ -378,7 +392,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
         method: "PATCH",
         cookie: coordinatorCookie,
         body: JSON.stringify({
-          title: "Banner Uji Otomatis v2",
+          title: "Automated Test Banner v2",
           categoryId: catId,
           formatId: fmtId,
           themeId,
@@ -390,8 +404,8 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
           mediaLabel: "Banner",
           canvaUrl: "https://www.canva.com/design/DAGtestBannerV2/view?mode=preview",
           coverAssetId: uploadedTemplateAssetId,
-          description: "Versi 2 diperbarui",
-          tags: ["Uji", "Banner"],
+          description: "Version 2 updated",
+          tags: ["Test", "Banner"],
           status: "official",
           createNewVersion: true,
           versionLabel: "v2.0",
@@ -449,7 +463,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       body: JSON.stringify({
         academicYearId: yearId,
         categoryId: catId,
-        title: "Gebyar Literasi Spensada",
+        title: "SPENSADA Literacy Festival",
         startDate: "2026-12-20",
         endDate: "2026-12-21",
         priority: "important",
@@ -478,7 +492,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       body: JSON.stringify({
         status: "in_review",
         submissionCanvaUrl: "https://www.canva.com/design/DAGhasilGuru/edit",
-        comment: "Mohon dicek Bapak/Ibu Koordinator",
+        comment: "Please review, Coordinator",
       }),
     });
     expect(submitProgress.status).toBe(200);
@@ -490,7 +504,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       cookie: coordinatorCookie,
       body: JSON.stringify({
         decision: "request_revision",
-        reviewNotes: "Mohon perbesar ukuran tanggal pelaksanaan.",
+        reviewNotes: "Please enlarge the event date font size.",
       }),
     });
     expect(revReq.body.data?.status).toBe("in_progress");
@@ -500,7 +514,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       cookie: coordinatorCookie,
       body: JSON.stringify({
         decision: "approve",
-        reviewNotes: "Sudah sangat bagus dan siap tayang.",
+        reviewNotes: "Looks great and ready to publish.",
       }),
     });
     expect(approveRes.body.data?.status).toBe("done");
@@ -511,7 +525,7 @@ describe("SPENSADA HUB Full-Stack Workers Integration Suite", () => {
       cookie: teacherCookie,
       body: JSON.stringify({
         publishedUrl: "https://smp1dawekudus.sch.id/literasi",
-        printStatusNotes: "Sudah dicetak 2 lembar flexi",
+        printStatusNotes: "Printed 2 flexi sheets",
       }),
     });
     expect(pubRes.status).toBe(200);

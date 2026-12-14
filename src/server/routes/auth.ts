@@ -82,7 +82,7 @@ export const authRoutes = new Hono<AppEnv>()
         id: adminId,
         email,
         username: email.split("@")[0]?.replace(/[^a-z0-9._-]/g, "") ?? "admin",
-        name: "Admin Utama SPENSADA",
+        name: "SPENSADA Main Admin",
         role: "super_admin",
         passwordHash: pwHash,
         isActive: true,
@@ -113,7 +113,7 @@ export const authRoutes = new Hono<AppEnv>()
         c,
         403,
         "SETUP_LOCKED",
-        "Portal sudah memiliki Super Admin aktif. Halaman setup awal telah dikunci permanen.",
+        "The portal already has an active Super Admin. Initial setup is permanently locked.",
       );
     }
 
@@ -135,7 +135,7 @@ export const authRoutes = new Hono<AppEnv>()
       email: body.email,
       username,
       name: body.name,
-      nipOrUnit: "Tim Publikasi & IT SMP 1 Dawe",
+      nipOrUnit: "Publication & IT Team — SMP 1 Dawe",
       whatsapp: body.whatsapp?.trim() || null,
       role: "super_admin",
       passwordHash,
@@ -157,7 +157,7 @@ export const authRoutes = new Hono<AppEnv>()
       action: "setup.bootstrap",
       entityType: "user",
       entityId: adminId,
-      summary: `Super Admin pertama (${body.email}) menginisialisasi SPENSADA HUB`,
+      summary: `First Super Admin (${body.email}) initialized SPENSADA HUB`,
       ipAddress: c.get("clientIp"),
     });
 
@@ -169,7 +169,7 @@ export const authRoutes = new Hono<AppEnv>()
           email: body.email,
           username,
           name: body.name,
-          nipOrUnit: "Tim Publikasi & IT SMP 1 Dawe",
+          nipOrUnit: "Publication & IT Team — SMP 1 Dawe",
           whatsapp: body.whatsapp?.trim() || null,
           role: "super_admin" as const,
           avatarUrl: null,
@@ -193,7 +193,7 @@ export const authRoutes = new Hono<AppEnv>()
         c,
         429,
         "TOO_MANY_ATTEMPTS",
-        `Terlalu banyak percobaan login gagal. Coba kembali dalam ${limit.retryAfterMinutes} menit.`,
+        `Too many failed login attempts. Try again in ${limit.retryAfterMinutes} minutes.`,
       );
     }
 
@@ -209,7 +209,7 @@ export const authRoutes = new Hono<AppEnv>()
           c,
           400,
           "TURNSTILE_FAILED",
-          "Verifikasi keamanan Turnstile gagal. Silakan coba lagi.",
+          "Turnstile security verification failed. Please try again.",
         );
       }
     }
@@ -228,7 +228,7 @@ export const authRoutes = new Hono<AppEnv>()
         c,
         401,
         "INVALID_CREDENTIALS",
-        "Email/username atau password salah, atau akun belum aktif.",
+        "Invalid email/username or password, or your account is inactive.",
       );
     }
 
@@ -238,14 +238,14 @@ export const authRoutes = new Hono<AppEnv>()
         c,
         401,
         "GOOGLE_ONLY_ACCOUNT",
-        "Akun ini menggunakan Login Google. Klik tombol Masuk dengan Google atau minta Super Admin membuatkan password.",
+        "This account uses Google Sign-In. Click Sign in with Google or ask a Super Admin to set a password.",
       );
     }
 
     const passwordOk = await verifyPassword(body.password, userRow.passwordHash);
     if (!passwordOk) {
       await recordLoginAttempt(db, clientIp, identifier, false);
-      return fail(c, 401, "INVALID_CREDENTIALS", "Email/username atau password salah.");
+      return fail(c, 401, "INVALID_CREDENTIALS", "Invalid email/username or password.");
     }
 
     await recordLoginAttempt(db, clientIp, identifier, true);
@@ -261,7 +261,7 @@ export const authRoutes = new Hono<AppEnv>()
       action: "auth.login",
       entityType: "user",
       entityId: userRow.id,
-      summary: `${userRow.name} masuk ke portal`,
+      summary: `${userRow.name} signed in to the portal`,
       ipAddress: clientIp,
     });
 
@@ -292,15 +292,15 @@ export const authRoutes = new Hono<AppEnv>()
 
     const rows = await db.select().from(users).where(eq(users.id, currentUser.id)).limit(1);
     const userRow = rows[0];
-    if (!userRow) return fail(c, 404, "NOT_FOUND", "Pengguna tidak ditemukan.");
+    if (!userRow) return fail(c, 404, "NOT_FOUND", "User not found.");
 
     if (userRow.passwordHash) {
       if (!body.currentPassword) {
-        return fail(c, 400, "CURRENT_PASSWORD_REQUIRED", "Masukkan password lama terlebih dahulu.");
+        return fail(c, 400, "CURRENT_PASSWORD_REQUIRED", "Enter your current password first.");
       }
       const validOld = await verifyPassword(body.currentPassword, userRow.passwordHash);
       if (!validOld) {
-        return fail(c, 400, "INVALID_OLD_PASSWORD", "Password lama tidak sesuai.");
+        return fail(c, 400, "INVALID_OLD_PASSWORD", "Current password is incorrect.");
       }
     }
 
@@ -315,7 +315,7 @@ export const authRoutes = new Hono<AppEnv>()
       action: "auth.change_password",
       entityType: "user",
       entityId: currentUser.id,
-      summary: `${currentUser.name} memperbarui password akun`,
+      summary: `${currentUser.name} updated their account password`,
       ipAddress: c.get("clientIp"),
     });
 
@@ -460,7 +460,7 @@ export const authRoutes = new Hono<AppEnv>()
       action: "auth.google_login",
       entityType: "user",
       entityId: targetUser.id,
-      summary: `${targetUser.name} masuk melalui Google OAuth`,
+      summary: `${targetUser.name} signed in via Google OAuth`,
       ipAddress: c.get("clientIp"),
     });
 

@@ -121,9 +121,9 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
       setCreateEventOpen(false);
       setEvTitle("");
       setEvDesc("");
-      toast("success", "Kegiatan baru ditambahkan.");
+      toast("success", "New event added.");
     },
-    onError: (err: Error) => toast("error", "Gagal membuat kegiatan", err.message),
+    onError: (err: Error) => toast("error", "Failed to create event", err.message),
   });
 
   const createTaskMutation = useMutation({
@@ -146,9 +146,9 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
       setCreateTaskOpen(false);
       setTaskTitle("");
       setTaskNotes("");
-      toast("success", "Tugas desain baru ditambahkan & PIC diberitahu.");
+      toast("success", "New design task added & PIC notified.");
     },
-    onError: (err: Error) => toast("error", "Gagal menambah tugas", err.message),
+    onError: (err: Error) => toast("error", "Failed to add task", err.message),
   });
 
   const kanbanColumns: Array<{
@@ -156,21 +156,21 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
     title: string;
     match: (t: TaskListItem) => boolean;
   }> = [
-    { key: "todo", title: "○ Belum Dibuat", match: (t) => t.status === "todo" },
-    { key: "in_progress", title: "◐ Sedang Dikerjakan", match: (t) => t.status === "in_progress" },
-    { key: "in_review", title: "◈ Menunggu Review", match: (t) => t.status === "in_review" },
-    { key: "done", title: "● Selesai", match: (t) => t.status === "done" },
+    { key: "todo", title: "○ Not Started", match: (t) => t.status === "todo" },
+    { key: "in_progress", title: "◐ In Progress", match: (t) => t.status === "in_progress" },
+    { key: "in_review", title: "◈ In Review", match: (t) => t.status === "in_review" },
+    { key: "done", title: "● Done", match: (t) => t.status === "done" },
   ];
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow={isAdminMode ? "OPERATIONS / TASK CONTROL" : "WORKSPACE / MY TASKS"}
-        title={isAdminMode ? "Kelola Kegiatan & Tugas Publikasi" : "Tugas Desain Saya (PIC)"}
+        title={isAdminMode ? "Manage Events & Publication Tasks" : "My Design Tasks (PIC)"}
         description={
           isAdminMode
-            ? "Monitor seluruh progres checklist desain, review hasil Canva guru, dan kelola kegiatan sekolah."
-            : "Daftar desain kegiatan yang ditugaskan kepada Anda. Klik tugas untuk submit tautan Canva."
+            ? "Monitor all design checklist progress, review teacher Canva submissions, and manage school events."
+            : "Design tasks assigned to you. Click a task to submit your Canva design link."
         }
         actions={
           <>
@@ -184,7 +184,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                   }}
                   className="ds-btn-secondary"
                 >
-                  <CalendarPlus className="h-3.5 w-3.5" /> + Kegiatan
+                  <CalendarPlus className="h-3.5 w-3.5" /> + Event
                 </button>
                 <button
                   type="button"
@@ -194,7 +194,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                   }}
                   className="ds-btn-primary"
                 >
-                  <Plus className="h-3.5 w-3.5" /> + Tugas Desain
+                  <Plus className="h-3.5 w-3.5" /> + Design Task
                 </button>
               </>
             ) : null}
@@ -205,7 +205,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                 onClick={() => setViewMode("table")}
                 className={viewMode === "table" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
               >
-                <List className="h-3.5 w-3.5" /> Tabel
+                <List className="h-3.5 w-3.5" /> Table
               </button>
               <button
                 type="button"
@@ -222,12 +222,12 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
       {/* Monochrome Filter Strip */}
       <div className="flex flex-wrap items-center gap-1.5">
         {[
-          { value: "", label: "Semua Status" },
-          { value: "todo", label: "○ Belum Dibuat" },
-          { value: "in_progress", label: "◐ Sedang Dikerjakan" },
-          { value: "in_review", label: "◈ Menunggu Review" },
-          { value: "done", label: "● Selesai" },
-          { value: "overdue", label: "! Terlambat" },
+          { value: "", label: "All Statuses" },
+          { value: "todo", label: "○ Not Started" },
+          { value: "in_progress", label: "◐ In Progress" },
+          { value: "in_review", label: "◈ In Review" },
+          { value: "done", label: "● Done" },
+          { value: "overdue", label: "! Overdue" },
         ].map((f) => (
           <button
             key={f.value}
@@ -249,8 +249,8 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
       ) : !tasks?.length ? (
         <div className="rounded-lg border border-dashed border-[#BDBDBD] bg-white p-10 text-center text-[13.5px] text-[#525252]">
           {isAdminMode
-            ? "Tidak ada tugas sesuai filter ini."
-            : "Belum ada tugas desain yang ditugaskan kepada Anda."}
+            ? "No tasks match this filter."
+            : "No design tasks are currently assigned to you."}
         </div>
       ) : viewMode === "kanban" ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -286,7 +286,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                       <p className="mt-1.5 text-[13.5px] font-semibold text-[#0A0A0A]">{t.title}</p>
                       <p className="mt-0.5 truncate text-[12px] text-[#737373]">{t.eventTitle}</p>
                       <div className="mt-3 flex items-center justify-between border-t border-[#EDEDED] pt-2 text-[11.5px] text-[#525252]">
-                        <span>{t.picName ?? "Tanpa PIC"}</span>
+                        <span>{t.picName ?? "No PIC"}</span>
                         <span
                           className={`font-mono ${
                             t.effectiveStatus === "overdue"
@@ -310,12 +310,12 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
             <table className="ds-table">
               <thead>
                 <tr>
-                  <th>Tugas Desain</th>
-                  <th>Kegiatan</th>
+                  <th>Design Task</th>
+                  <th>Event</th>
                   <th>PIC</th>
                   <th>Deadline</th>
                   <th>Status</th>
-                  <th className="text-right">Aksi</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -345,9 +345,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                         {t.eventTitle}
                       </button>
                     </td>
-                    <td className="font-medium text-[#262626]">
-                      {t.picName ?? "Belum ditetapkan"}
-                    </td>
+                    <td className="font-medium text-[#262626]">{t.picName ?? "Unassigned"}</td>
                     <td className="font-mono text-[12px] text-[#262626]">
                       {formatWibDate(t.deadlineDate, "short")}
                       <span className="block font-sans text-[11px] text-[#737373]">
@@ -366,7 +364,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                             rel="noopener noreferrer"
                             className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
                           >
-                            <ExternalLink className="h-3 w-3" /> Hasil
+                            <ExternalLink className="h-3 w-3" /> Submission
                           </a>
                         ) : null}
                         {isAdminMode && t.whatsappReminderUrl ? (
@@ -384,7 +382,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                           onClick={() => setSelectedTaskId(t.id)}
                           className="ds-btn-primary min-h-[30px] px-3 text-[12px]"
                         >
-                          Buka
+                          Open
                         </button>
                       </div>
                     </td>
@@ -402,7 +400,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
       <Modal
         open={createEventOpen}
         onClose={() => setCreateEventOpen(false)}
-        title="Tambah Kegiatan Sekolah"
+        title="Add School Event"
       >
         <form
           onSubmit={(e) => {
@@ -412,19 +410,19 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
           className="space-y-3.5"
         >
           <div>
-            <label className="ds-label">Nama Kegiatan</label>
+            <label className="ds-label">Event Name</label>
             <input
               type="text"
               required
               value={evTitle}
               onChange={(e) => setEvTitle(e.target.value)}
-              placeholder="Contoh: Class Meeting Semester 2"
+              placeholder="Example: Semester 2 Class Meeting"
               className="ds-input"
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Kategori</label>
+              <label className="ds-label">Category</label>
               <select
                 value={evCategoryId}
                 onChange={(e) => setEvCategoryId(e.target.value)}
@@ -438,21 +436,21 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
               </select>
             </div>
             <div>
-              <label className="ds-label">Prioritas</label>
+              <label className="ds-label">Priority</label>
               <select
                 value={evPriority}
                 onChange={(e) => setEvPriority(e.target.value as "normal" | "important" | "urgent")}
                 className="ds-select"
               >
                 <option value="normal">Normal</option>
-                <option value="important">Penting</option>
-                <option value="urgent">Sangat Penting</option>
+                <option value="important">Important</option>
+                <option value="urgent">Urgent</option>
               </select>
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Tanggal Mulai</label>
+              <label className="ds-label">Start Date</label>
               <input
                 type="date"
                 required
@@ -462,7 +460,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
               />
             </div>
             <div>
-              <label className="ds-label">Tanggal Selesai</label>
+              <label className="ds-label">End Date</label>
               <input
                 type="date"
                 required
@@ -473,7 +471,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
             </div>
           </div>
           <div>
-            <label className="ds-label">Lokasi</label>
+            <label className="ds-label">Location</label>
             <input
               type="text"
               value={evLocation}
@@ -482,7 +480,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
             />
           </div>
           <div>
-            <label className="ds-label">Deskripsi</label>
+            <label className="ds-label">Description</label>
             <textarea
               rows={2}
               value={evDesc}
@@ -496,25 +494,21 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
               onClick={() => setCreateEventOpen(false)}
               className="ds-btn-secondary"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
               disabled={createEventMutation.isPending}
               className="ds-btn-primary"
             >
-              Simpan Kegiatan
+              Save Event
             </button>
           </div>
         </form>
       </Modal>
 
       {/* Admin Create Task Modal */}
-      <Modal
-        open={createTaskOpen}
-        onClose={() => setCreateTaskOpen(false)}
-        title="Tambah Tugas Kebutuhan Desain"
-      >
+      <Modal open={createTaskOpen} onClose={() => setCreateTaskOpen(false)} title="Add Design Task">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -523,14 +517,14 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
           className="space-y-3.5"
         >
           <div>
-            <label className="ds-label">Kegiatan</label>
+            <label className="ds-label">Event</label>
             <select
               required
               value={taskEventId}
               onChange={(e) => setTaskEventId(e.target.value)}
               className="ds-select"
             >
-              <option value="">-- Pilih Kegiatan --</option>
+              <option value="">-- Select Event --</option>
               {(events ?? []).map((ev) => (
                 <option key={ev.id} value={ev.id}>
                   {ev.code} — {ev.title}
@@ -539,13 +533,13 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
             </select>
           </div>
           <div>
-            <label className="ds-label">Nama Desain</label>
+            <label className="ds-label">Design Task Name</label>
             <input
               type="text"
               required
               value={taskTitle}
               onChange={(e) => setTaskTitle(e.target.value)}
-              placeholder="Contoh: Banner Gerbang Utama"
+              placeholder="Example: Main Gate Street Banner"
               className="ds-input"
             />
           </div>
@@ -557,7 +551,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
                 onChange={(e) => setTaskFormatId(e.target.value)}
                 className="ds-select"
               >
-                <option value="">-- Opsional --</option>
+                <option value="">-- Optional --</option>
                 {(taxonomies?.formats ?? []).map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.name}
@@ -566,13 +560,13 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
               </select>
             </div>
             <div>
-              <label className="ds-label">Template Rujukan</label>
+              <label className="ds-label">Reference Template</label>
               <select
                 value={taskTemplateId}
                 onChange={(e) => setTaskTemplateId(e.target.value)}
                 className="ds-select"
               >
-                <option value="">-- Opsional --</option>
+                <option value="">-- Optional --</option>
                 {(templatesList ?? []).map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.code} — {t.title}
@@ -583,13 +577,13 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">PIC (Penanggung Jawab)</label>
+              <label className="ds-label">PIC (Person in Charge)</label>
               <select
                 value={taskPicId}
                 onChange={(e) => setTaskPicId(e.target.value)}
                 className="ds-select"
               >
-                <option value="">-- Pilih Guru/Staf --</option>
+                <option value="">-- Select Teacher / Staff --</option>
                 {(directory ?? []).map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name}
@@ -609,7 +603,7 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
             </div>
           </div>
           <div>
-            <label className="ds-label">Catatan</label>
+            <label className="ds-label">Notes</label>
             <textarea
               rows={2}
               value={taskNotes}
@@ -623,14 +617,14 @@ export function TasksWorkspacePage({ mode }: { mode: "mine" | "admin" }) {
               onClick={() => setCreateTaskOpen(false)}
               className="ds-btn-secondary"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
               disabled={createTaskMutation.isPending}
               className="ds-btn-primary"
             >
-              Simpan Tugas
+              Save Task
             </button>
           </div>
         </form>

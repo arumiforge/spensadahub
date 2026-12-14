@@ -114,7 +114,7 @@ export const dashboardRoutes = new Hono<AppEnv>()
 
       if (t.status !== "done") {
         const pic = t.picUserId ? userMap.get(t.picUserId) : undefined;
-        const waMsg = `Assalamu'alaikum Bapak/Ibu ${pic?.name ?? ""}, pengingat tugas desain *${t.title}* untuk kegiatan *${ev.title}* (Deadline: ${formatWibDate(t.deadlineDate, "long")} — ${urgency.urgencyLabel}).`;
+        const waMsg = `Hello ${pic?.name ?? ""}, reminder for design task *${t.title}* for event *${ev.title}* (Deadline: ${formatWibDate(t.deadlineDate, "long")} — ${urgency.urgencyLabel}).`;
         upcomingDeadlines.push({
           taskId: t.id,
           title: t.title,
@@ -122,7 +122,7 @@ export const dashboardRoutes = new Hono<AppEnv>()
           eventTitle: ev.title,
           eventSlug: ev.slug,
           picId: t.picUserId,
-          picName: pic?.name ?? "Belum ditugaskan",
+          picName: pic?.name ?? "Unassigned",
           deadlineDate: t.deadlineDate,
           status: t.status,
           effectiveStatus: urgency.effectiveStatus,
@@ -149,7 +149,7 @@ export const dashboardRoutes = new Hono<AppEnv>()
           title: ev.title,
           slug: ev.slug,
           startDate: ev.startDate,
-          categoryName: catMap.get(ev.categoryId)?.name ?? "Kegiatan",
+          categoryName: catMap.get(ev.categoryId)?.name ?? "Event",
           totalTasks: tasks.length,
           doneTasks: done,
           overdueTasks: overdue,
@@ -274,7 +274,7 @@ export const dashboardRoutes = new Hono<AppEnv>()
         title: ev.title,
         startDate: ev.startDate,
         endDate: ev.endDate,
-        categoryName: catMap.get(ev.categoryId)?.name ?? "Kegiatan",
+        categoryName: catMap.get(ev.categoryId)?.name ?? "Event",
         picName: ev.picUserId ? (userMap.get(ev.picUserId)?.name ?? "-") : "-",
         totalTasks: tasks.length,
         doneTasks: done,
@@ -359,7 +359,7 @@ export const dashboardRoutes = new Hono<AppEnv>()
 
     if (type === "events") {
       lines.push(
-        "Kode,Nama Kegiatan,Kategori,Tanggal Mulai,Tanggal Selesai,PIC Utama,Total Tugas,Selesai,Progres (%)",
+        "Code,Event Title,Category,Start Date,End Date,Lead PIC,Total Tasks,Completed,Progress (%)",
       );
       for (const ev of yearEvents) {
         const tasks = allTasks.filter((t) => t.eventId === ev.id && t.status !== "cancelled");
@@ -383,7 +383,7 @@ export const dashboardRoutes = new Hono<AppEnv>()
       }
     } else {
       lines.push(
-        "Kode Kegiatan,Kegiatan,Nama Tugas Desain,PIC,Deadline,Status,Link Canva PIC,Link Tayang,Catatan Cetak",
+        "Event Code,Event,Design Task,PIC,Deadline,Status,PIC Canva Link,Published URL,Print Notes",
       );
       for (const t of allTasks) {
         const ev = eventMap.get(t.eventId);
@@ -412,7 +412,7 @@ export const dashboardRoutes = new Hono<AppEnv>()
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="spensada-hub-laporan-${type}.csv"`,
+        "Content-Disposition": `attachment; filename="spensada-hub-report-${type}.csv"`,
       },
     });
   });

@@ -17,11 +17,11 @@ declare global {
 }
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
-  google_not_configured: "Login Google belum diaktifkan pada server Cloudflare Workers.",
+  google_not_configured: "Google sign-in is not yet enabled on this Cloudflare Workers server.",
   not_whitelisted:
-    "Email Google Anda belum terdaftar dalam whitelist SMP Negeri 1 Dawe. Hubungi Super Admin/Tim Publikasi.",
-  oauth_state_invalid: "Sesi login Google kedaluwarsa. Silakan ulangi kembali.",
-  google_email_unverified: "Email Google belum terverifikasi.",
+    "Your Google email is not registered on the SMP Negeri 1 Dawe whitelist. Contact the Super Admin or Publication Team.",
+  oauth_state_invalid: "Google login session expired. Please try again.",
+  google_email_unverified: "Your Google email is not verified.",
 };
 
 export function LoginPage() {
@@ -33,7 +33,7 @@ export function LoginPage() {
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(() => {
     const errCode = searchParams.get("error");
-    return errCode ? (OAUTH_ERROR_MESSAGES[errCode] ?? "Gagal masuk dengan Google.") : null;
+    return errCode ? (OAUTH_ERROR_MESSAGES[errCode] ?? "Failed to sign in with Google.") : null;
   });
 
   const turnstileRef = useRef<HTMLDivElement | null>(null);
@@ -97,7 +97,7 @@ export function LoginPage() {
             <div className="flex items-center gap-3 border-b border-[#262626] pb-5">
               <img
                 src={logoSrc}
-                alt="Logo SMP Negeri 1 Dawe"
+                alt="SMP Negeri 1 Dawe Logo"
                 className="h-10 w-10 rounded-md border border-[#262626] bg-[#171717] object-contain p-1"
               />
               <div className="min-w-0">
@@ -111,14 +111,15 @@ export function LoginPage() {
             </div>
 
             <p className="mt-6 font-mono text-[10.5px] tracking-[0.08em] text-[#A3A3A3] uppercase">
-              PORTAL INTERNAL · SMPN 1 DAWE KUDUS
+              INTERNAL PORTAL · SMPN 1 DAWE KUDUS
             </p>
             <h1 className="mt-2 text-[22px] leading-snug font-semibold tracking-tight text-white">
-              Pusat Desain &amp; Publikasi Resmi {brand?.schoolName ?? "SMP Negeri 1 Dawe Kudus"}
+              Official Design &amp; Publication Hub of{" "}
+              {brand?.schoolName ?? "SMP Negeri 1 Dawe Kudus"}
             </h1>
             <p className="mt-3 text-[13px] leading-relaxed text-[#D4D4D4]">
-              Akses terpusat untuk katalog template Canva resmi, spesifikasi Brand Guidelines,
-              kalender agenda tahunan, dan monitoring publikasi PIC.
+              Centralized access to official Canva template catalogs, Brand Guidelines
+              specifications, annual agenda calendar, and PIC publication monitoring.
             </p>
           </div>
 
@@ -128,10 +129,10 @@ export function LoginPage() {
             </p>
             <div className="rounded-md border border-[#262626] bg-[#141414] p-3">
               <p className="font-mono text-[10.5px] font-semibold text-white uppercase">
-                Motto PRIMA
+                PRIMA Motto
               </p>
               <p className="mt-0.5 text-[12px] text-[#D4D4D4]">
-                {brand?.motto ?? "Pintar, Religius, Inovatif, Maju, dan Asri"}
+                {brand?.motto ?? "Smart, Religious, Innovative, Progressive, and Serene (PRIMA)"}
               </p>
             </div>
           </div>
@@ -140,13 +141,13 @@ export function LoginPage() {
         {/* Right Login Form */}
         <div className="flex flex-col justify-center p-7 md:col-span-7 md:p-10">
           <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#737373] uppercase">
-            <Lock className="h-3.5 w-3.5 text-[#0A0A0A]" /> Autentikasi Portal Privat
+            <Lock className="h-3.5 w-3.5 text-[#0A0A0A]" /> Private Portal Authentication
           </div>
           <h2 className="mt-1.5 text-[20px] font-semibold tracking-tight text-[#0A0A0A]">
-            Masuk ke SPENSADA HUB
+            Sign in to SPENSADA HUB
           </h2>
           <p className="mt-1 text-[13px] text-[#525252]">
-            Gunakan email sekolah atau pribadi yang terdaftar di whitelist Admin.
+            Use your school or personal email registered on the Admin whitelist.
           </p>
 
           {errorMsg ? (
@@ -165,12 +166,12 @@ export function LoginPage() {
             className="mt-6 space-y-4"
           >
             <div>
-              <label className="ds-label">Email atau Username</label>
+              <label className="ds-label">Email or Username</label>
               <input
                 type="text"
                 required
                 autoComplete="username"
-                placeholder="nama@smp.belajar.id atau username"
+                placeholder="name@smp.belajar.id or username"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 className="ds-input min-h-[40px]"
@@ -183,7 +184,7 @@ export function LoginPage() {
                 type="password"
                 required
                 autoComplete="current-password"
-                placeholder="Masukkan password Anda"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="ds-input min-h-[40px]"
@@ -198,7 +199,7 @@ export function LoginPage() {
               className="ds-btn-primary min-h-[40px] w-full"
             >
               <LogIn className="h-4 w-4" />
-              {loginMutation.isPending ? "Memverifikasi..." : "Masuk ke Portal"}
+              {loginMutation.isPending ? "Verifying..." : "Sign in to Portal"}
             </button>
           </form>
 
@@ -207,7 +208,7 @@ export function LoginPage() {
               <div className="relative my-4 flex items-center justify-center">
                 <span className="h-px w-full bg-[#E5E5E5]" />
                 <span className="bg-white px-3 font-mono text-[11px] font-medium text-[#737373]">
-                  ATAU
+                  OR
                 </span>
                 <span className="h-px w-full bg-[#E5E5E5]" />
               </div>
@@ -221,15 +222,15 @@ export function LoginPage() {
                     d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"
                   />
                 </svg>
-                Masuk dengan Akun Google (@belajar.id / Gmail)
+                Sign in with Google (@belajar.id / Gmail)
               </a>
             </div>
           ) : null}
 
           <p className="mt-6 text-center text-[12px] text-[#737373]">
-            Lupa password atau belum memiliki akses? Hubungi{" "}
+            Forgot your password or need access? Contact{" "}
             <strong className="font-semibold text-[#0A0A0A]">
-              Admin Publikasi / Tim IT SMP 1 Dawe
+              Publication Admin / SMP 1 Dawe IT Team
             </strong>
             .
           </p>

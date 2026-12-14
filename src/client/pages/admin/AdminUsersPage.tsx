@@ -37,8 +37,8 @@ interface AdminUserRow {
 }
 
 const SAMPLE_TEACHERS_CSV = `name,email,whatsapp,nipOrUnit,role
-Budi Santoso S.Pd,budi.santoso@guru.smp.belajar.id,081234567890,Informatika & Publikasi,coordinator
-Siti Aminah S.Pd,siti.aminah@guru.smp.belajar.id,085612345678,OSIS & Kesiswaan,teacher`;
+Budi Santoso S.Pd,budi.santoso@guru.smp.belajar.id,081234567890,Informatics & Publication,coordinator
+Siti Aminah S.Pd,siti.aminah@guru.smp.belajar.id,085612345678,OSIS & Student Affairs,teacher`;
 
 export function AdminUsersPage() {
   const { toast } = useToast();
@@ -85,9 +85,9 @@ export function AdminUsersPage() {
       setWhatsapp("");
       setNipOrUnit("");
       setPassword("");
-      toast("success", "Pengguna didaftarkan ke whitelist SMP 1 Dawe.");
+      toast("success", "User added to the SMP 1 Dawe whitelist.");
     },
-    onError: (err: Error) => toast("error", "Gagal mendaftarkan pengguna", err.message),
+    onError: (err: Error) => toast("error", "Failed to register user", err.message),
   });
 
   const updateRoleOrStatus = useMutation({
@@ -98,9 +98,9 @@ export function AdminUsersPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-      toast("success", "Data pengguna diperbarui.");
+      toast("success", "User details updated.");
     },
-    onError: (err: Error) => toast("error", "Gagal memperbarui", err.message),
+    onError: (err: Error) => toast("error", "Failed to update user", err.message),
   });
 
   const resetPwMutation = useMutation({
@@ -115,7 +115,7 @@ export function AdminUsersPage() {
       setResetResult(res);
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
-    onError: (err: Error) => toast("error", "Gagal reset password", err.message),
+    onError: (err: Error) => toast("error", "Failed to reset password", err.message),
   });
 
   const csvImportMutation = useMutation({
@@ -144,33 +144,33 @@ export function AdminUsersPage() {
       setCsvText("");
       if (res.credentials.length > 0) {
         const csvCreds = [
-          "Nama,Email,Password Sementara",
+          "Name,Email,Temporary Password",
           ...res.credentials.map((c) => `"${c.name}",${c.email},${c.tempPassword}`),
         ].join("\n");
-        downloadTextFile("kredensial-awal-guru-spensada.csv", csvCreds);
+        downloadTextFile("spensada-teacher-credentials.csv", csvCreds);
       }
       toast(
         "success",
-        `${res.createdCount} akun guru diimpor (${res.skippedCount} duplikat dilewati)`,
-        "Daftar password sementara otomatis diunduh sebagai CSV.",
+        `${res.createdCount} teacher accounts imported (${res.skippedCount} duplicates skipped)`,
+        "Temporary passwords have been downloaded automatically as a CSV file.",
       );
     },
-    onError: (err: Error) => toast("error", "Gagal import CSV guru", err.message),
+    onError: (err: Error) => toast("error", "Failed to import teacher CSV", err.message),
   });
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="IAM / USERS & WHITELIST"
-        title="Manajemen Pengguna & Whitelist Guru"
-        description="Hanya email yang terdaftar di halaman ini yang dapat masuk (via password atau Google OAuth)."
+        title="User & Teacher Whitelist Management"
+        description="Only emails registered on this page can sign in (via password or Google OAuth)."
         actions={
           <>
             <button type="button" onClick={() => setCsvOpen(true)} className="ds-btn-secondary">
-              <FileSpreadsheet className="h-3.5 w-3.5" /> Import CSV Guru
+              <FileSpreadsheet className="h-3.5 w-3.5" /> Import Teachers CSV
             </button>
             <button type="button" onClick={() => setCreateOpen(true)} className="ds-btn-primary">
-              <UserPlus className="h-3.5 w-3.5" /> + Tambah Pengguna
+              <UserPlus className="h-3.5 w-3.5" /> + Add User
             </button>
           </>
         }
@@ -178,18 +178,18 @@ export function AdminUsersPage() {
 
       <div className="ds-panel overflow-hidden">
         {isLoading ? (
-          <div className="p-8 text-center text-[13.5px] text-[#737373]">Memuat daftar guru...</div>
+          <div className="p-8 text-center text-[13.5px] text-[#737373]">Loading user list...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="ds-table">
               <thead>
                 <tr>
-                  <th>Nama &amp; Unit</th>
+                  <th>Name &amp; Unit</th>
                   <th>Email &amp; WhatsApp</th>
                   <th>Role</th>
-                  <th>Beban Tugas</th>
+                  <th>Workload</th>
                   <th>Status</th>
-                  <th className="text-right">Aksi</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -197,7 +197,9 @@ export function AdminUsersPage() {
                   <tr key={u.id}>
                     <td>
                       <p className="font-semibold text-[#0A0A0A]">{u.name}</p>
-                      <p className="text-[12px] text-[#737373]">{u.nipOrUnit || "Guru / Staf"}</p>
+                      <p className="text-[12px] text-[#737373]">
+                        {u.nipOrUnit || "Teacher / Staff"}
+                      </p>
                     </td>
                     <td className="text-[12px]">
                       <p className="font-mono font-medium text-[#0A0A0A]">{u.email}</p>
@@ -207,7 +209,7 @@ export function AdminUsersPage() {
                       <div className="flex flex-col items-start gap-1.5">
                         <RoleBadge role={u.role} />
                         <select
-                          aria-label={`Ubah role ${u.name}`}
+                          aria-label={`Change role for ${u.name}`}
                           value={u.role}
                           onChange={(e) =>
                             updateRoleOrStatus.mutate({
@@ -217,18 +219,18 @@ export function AdminUsersPage() {
                           }
                           className="ds-select min-h-[28px] w-auto px-2 text-[11.5px]"
                         >
-                          <option value="teacher">Guru &amp; Staf</option>
-                          <option value="coordinator">Koordinator Publikasi</option>
+                          <option value="teacher">Teacher &amp; Staff</option>
+                          <option value="coordinator">Publication Coordinator</option>
                           <option value="super_admin">Super Admin</option>
                         </select>
                       </div>
                     </td>
                     <td className="font-mono text-[12px]">
                       <span className="font-semibold text-[#0A0A0A]">
-                        {u.workload.active} aktif
+                        {u.workload.active} active
                       </span>{" "}
                       <span className="text-[#A3A3A3]">•</span>{" "}
-                      <span className="text-[#525252]">{u.workload.done} selesai</span>
+                      <span className="text-[#525252]">{u.workload.done} done</span>
                     </td>
                     <td>
                       <button
@@ -245,7 +247,7 @@ export function AdminUsersPage() {
                             : "border-[#D4D4D4] bg-[#FAFAFA] text-[#737373]"
                         }`}
                       >
-                        {u.isActive ? "Aktif" : "Nonaktif"}
+                        {u.isActive ? "Active" : "Inactive"}
                       </button>
                     </td>
                     <td className="text-right">
@@ -254,7 +256,7 @@ export function AdminUsersPage() {
                         onClick={() => resetPwMutation.mutate(u.id)}
                         className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
                       >
-                        <KeyRound className="h-3 w-3" /> Reset Sandi
+                        <KeyRound className="h-3 w-3" /> Reset Password
                       </button>
                     </td>
                   </tr>
@@ -269,7 +271,7 @@ export function AdminUsersPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Daftarkan Akun Guru / Staf"
+        title="Register Teacher / Staff Account"
       >
         <form
           onSubmit={(e) => {
@@ -279,22 +281,22 @@ export function AdminUsersPage() {
           className="space-y-3.5"
         >
           <div>
-            <label className="ds-label">Nama Lengkap &amp; Gelar</label>
+            <label className="ds-label">Full Name &amp; Title</label>
             <input
               type="text"
               required
-              placeholder="Contoh: Budi Santoso, S.Pd"
+              placeholder="Example: Budi Santoso, S.Pd"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="ds-input"
             />
           </div>
           <div>
-            <label className="ds-label">Email Whitelist</label>
+            <label className="ds-label">Whitelist Email</label>
             <input
               type="email"
               required
-              placeholder="nama@guru.smp.belajar.id atau @gmail.com"
+              placeholder="name@guru.smp.belajar.id or @gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="ds-input"
@@ -302,7 +304,7 @@ export function AdminUsersPage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Nomor WhatsApp</label>
+              <label className="ds-label">WhatsApp Number</label>
               <input
                 type="tel"
                 placeholder="08xxx"
@@ -312,10 +314,10 @@ export function AdminUsersPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Mapel / Unit</label>
+              <label className="ds-label">Subject / Unit</label>
               <input
                 type="text"
-                placeholder="Mis. Bahasa Indonesia"
+                placeholder="e.g., Indonesian Language"
                 value={nipOrUnit}
                 onChange={(e) => setNipOrUnit(e.target.value)}
                 className="ds-input"
@@ -324,23 +326,23 @@ export function AdminUsersPage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Role Akses</label>
+              <label className="ds-label">Access Role</label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
                 className="ds-select"
               >
-                <option value="teacher">Guru &amp; Staf</option>
-                <option value="coordinator">Koordinator Publikasi</option>
+                <option value="teacher">Teacher &amp; Staff</option>
+                <option value="coordinator">Publication Coordinator</option>
                 <option value="super_admin">Super Admin</option>
               </select>
             </div>
             <div>
-              <label className="ds-label">Password Awal (Opsional)</label>
+              <label className="ds-label">Initial Password (Optional)</label>
               <input
                 type="password"
                 minLength={8}
-                placeholder="Min. 8 karakter"
+                placeholder="Min. 8 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="ds-input"
@@ -349,10 +351,10 @@ export function AdminUsersPage() {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setCreateOpen(false)} className="ds-btn-secondary">
-              Batal
+              Cancel
             </button>
             <button type="submit" disabled={createMutation.isPending} className="ds-btn-primary">
-              Simpan Akun
+              Save Account
             </button>
           </div>
         </form>
@@ -362,16 +364,18 @@ export function AdminUsersPage() {
       <Modal
         open={csvOpen}
         onClose={() => setCsvOpen(false)}
-        title="Import Massal Guru & Staf via CSV"
-        subtitle="Password sementara dibuat otomatis dan diunduh sebagai file CSV setelah import selesai."
+        title="Bulk Import Teachers & Staff via CSV"
+        subtitle="Temporary passwords are generated automatically and downloaded as a CSV file upon completion."
       >
         <div className="space-y-4">
           <button
             type="button"
-            onClick={() => downloadTextFile("contoh-import-guru-spensada.csv", SAMPLE_TEACHERS_CSV)}
+            onClick={() =>
+              downloadTextFile("spensada-teacher-import-sample.csv", SAMPLE_TEACHERS_CSV)
+            }
             className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A0A0A] underline"
           >
-            <Download className="h-3.5 w-3.5" /> Unduh Contoh Format CSV Guru
+            <Download className="h-3.5 w-3.5" /> Download Sample Teacher CSV Template
           </button>
           <textarea
             rows={7}
@@ -382,7 +386,7 @@ export function AdminUsersPage() {
           />
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setCsvOpen(false)} className="ds-btn-secondary">
-              Batal
+              Cancel
             </button>
             <button
               type="button"
@@ -390,7 +394,7 @@ export function AdminUsersPage() {
               onClick={() => csvImportMutation.mutate()}
               className="ds-btn-primary"
             >
-              {csvImportMutation.isPending ? "Mengimpor..." : "Import Daftar Guru"}
+              {csvImportMutation.isPending ? "Importing..." : "Import Teacher List"}
             </button>
           </div>
         </div>
@@ -400,7 +404,7 @@ export function AdminUsersPage() {
       <Modal
         open={Boolean(resetResult)}
         onClose={() => setResetResult(null)}
-        title="Password Sementara Baru Dibuat"
+        title="New Temporary Password Generated"
         subtitle={resetResult?.email}
       >
         {resetResult ? (
@@ -408,7 +412,7 @@ export function AdminUsersPage() {
             <div className="flex items-center justify-between rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-4">
               <div>
                 <p className="font-mono text-[11px] font-semibold text-[#737373] uppercase">
-                  Password Sementara
+                  Temporary Password
                 </p>
                 <p className="mt-0.5 font-mono text-[20px] font-semibold text-[#0A0A0A]">
                   {resetResult.tempPassword}
@@ -424,7 +428,7 @@ export function AdminUsersPage() {
                 className="ds-btn-secondary"
               >
                 {copiedPw ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                Salin
+                Copy
               </button>
             </div>
 
@@ -435,12 +439,12 @@ export function AdminUsersPage() {
                 rel="noopener noreferrer"
                 className="ds-btn-primary min-h-[40px] w-full"
               >
-                <MessageCircle className="h-4 w-4" /> Kirim Password Langsung ke WhatsApp Guru
+                <MessageCircle className="h-4 w-4" /> Send Password Directly via WhatsApp
               </a>
             ) : (
               <p className="text-[12px] text-[#737373]">
-                Nomor WhatsApp guru belum diisi; salin dan kirimkan password sementara di atas
-                secara manual.
+                No WhatsApp number is set for this teacher; copy and send the temporary password
+                above manually.
               </p>
             )}
           </div>

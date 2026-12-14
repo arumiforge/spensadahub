@@ -72,24 +72,24 @@ export function AdminReportsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="REPORTS / PORTFOLIO"
-        title="Laporan Publikasi & Portofolio Resmi"
-        description={`Rekap kinerja publikasi sekolah Tahun Ajaran ${data.academicYear?.name ?? ""} — siap cetak PDF atau unduh CSV.`}
+        title="Official Publication Report & Portfolio"
+        description={`School publication performance recap for Academic Year ${data.academicYear?.name ?? ""} — print-ready PDF or CSV download.`}
         actions={
           <>
             <a
               href={`/api/admin/reports/export.csv?type=events&academicYearId=${encodeURIComponent(selectedYearId)}`}
               className="ds-btn-secondary"
             >
-              <Download className="h-3.5 w-3.5" /> Export CSV Kegiatan
+              <Download className="h-3.5 w-3.5" /> Export Events CSV
             </a>
             <a
               href={`/api/admin/reports/export.csv?type=tasks&academicYearId=${encodeURIComponent(selectedYearId)}`}
               className="ds-btn-secondary"
             >
-              <Download className="h-3.5 w-3.5" /> Export CSV Tugas &amp; Portofolio
+              <Download className="h-3.5 w-3.5" /> Export Tasks &amp; Portfolio CSV
             </a>
             <button type="button" onClick={() => window.print()} className="ds-btn-primary">
-              <Printer className="h-3.5 w-3.5" /> Cetak Laporan Resmi (PDF)
+              <Printer className="h-3.5 w-3.5" /> Print Official Report (PDF)
             </button>
           </>
         }
@@ -98,36 +98,36 @@ export function AdminReportsPage() {
       {/* Print-Only Official School Letterhead */}
       <div className="print-only border-b-2 border-[#0A0A0A] pb-4 text-center">
         <p className="text-xs font-semibold tracking-widest uppercase">
-          PEMERINTAH KABUPATEN KUDUS • DINAS PENDIDIKAN, KEPEMUDAAN DAN OLAHRAGA
+          KUDUS REGENCY GOVERNMENT • DEPARTMENT OF EDUCATION, YOUTH AND SPORTS
         </p>
         <h2 className="mt-1 text-xl font-bold uppercase">
           {brand?.schoolName ?? "SMP NEGERI 1 DAWE KUDUS"}
         </h2>
         <p className="text-xs text-[#404040]">
-          {brand?.address ?? "Jl. Raya Kudus - Colo, Kec. Dawe, Kab. Kudus, Jawa Tengah"}
+          {brand?.address ?? "Jl. Raya Kudus - Colo, Dawe District, Kudus Regency, Central Java"}
         </p>
         <p className="mt-2 text-sm font-bold uppercase">
-          LAPORAN REKAPITULASI DESAIN &amp; PUBLIKASI SEKOLAH — TA {data.academicYear?.name}
+          SCHOOL DESIGN &amp; PUBLICATION RECAP REPORT — AY {data.academicYear?.name}
         </p>
-        <p className="text-xs text-[#525252]">Dicetak pada: {data.generatedAtWib}</p>
+        <p className="text-xs text-[#525252]">Printed on: {data.generatedAtWib}</p>
       </div>
 
       {/* 1. Event Recap */}
       <section className="print-surface print-break-inside-avoid ds-panel overflow-hidden">
         <div className="border-b border-[#E5E5E5] px-5 py-3.5">
           <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-            1. Rekapitulasi Publikasi per Kegiatan ({data.eventRecap.length} Kegiatan)
+            1. Publication Summary by Event ({data.eventRecap.length} Events)
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="ds-table">
             <thead>
               <tr>
-                <th>Kode</th>
-                <th>Nama Kegiatan</th>
-                <th>Tanggal</th>
-                <th>PIC Utama</th>
-                <th>Progres</th>
+                <th>Code</th>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Lead PIC</th>
+                <th>Progress</th>
               </tr>
             </thead>
             <tbody>
@@ -155,19 +155,19 @@ export function AdminReportsPage() {
       <section className="print-surface print-break-inside-avoid ds-panel overflow-hidden">
         <div className="border-b border-[#E5E5E5] px-5 py-3.5">
           <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-            2. Rekap Beban Kerja &amp; Kinerja PIC Desain
+            2. Design PIC Workload &amp; Performance Summary
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="ds-table">
             <thead>
               <tr>
-                <th>Nama Guru / Staf</th>
-                <th>Unit / Mapel</th>
-                <th>Total Tugas</th>
-                <th>Selesai</th>
-                <th>Aktif</th>
-                <th>Terlambat</th>
+                <th>Teacher / Staff Name</th>
+                <th>Unit / Subject</th>
+                <th>Total Tasks</th>
+                <th>Done</th>
+                <th>Active</th>
+                <th>Overdue</th>
               </tr>
             </thead>
             <tbody>
@@ -200,18 +200,18 @@ export function AdminReportsPage() {
       <section className="print-surface ds-panel overflow-hidden">
         <div className="border-b border-[#E5E5E5] px-5 py-3.5">
           <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-            3. Portofolio Publikasi Selesai &amp; Tayang ({data.portfolio.length})
+            3. Completed &amp; Published Portfolio ({data.portfolio.length})
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="ds-table">
             <thead>
               <tr>
-                <th>Kegiatan</th>
-                <th>Desain</th>
+                <th>Event</th>
+                <th>Design Item</th>
                 <th>PIC</th>
-                <th>Status Cetak / Tayang</th>
-                <th className="no-print text-right">Tautan</th>
+                <th>Print / Publish Status</th>
+                <th className="no-print text-right">Links</th>
               </tr>
             </thead>
             <tbody>
@@ -224,7 +224,7 @@ export function AdminReportsPage() {
                   <td className="font-semibold text-[#0A0A0A]">{item.taskTitle}</td>
                   <td className="text-[12.5px] text-[#404040]">{item.picName}</td>
                   <td className="text-[12.5px] text-[#525252]">
-                    {item.printStatusNotes || "Selesai di Canva"}
+                    {item.printStatusNotes || "Completed in Canva"}
                   </td>
                   <td className="no-print text-right">
                     <div className="inline-flex gap-1.5">
@@ -235,7 +235,7 @@ export function AdminReportsPage() {
                           rel="noopener noreferrer"
                           className="ds-btn-secondary min-h-[28px] px-2.5 text-[12px]"
                         >
-                          <ExternalLink className="h-3 w-3" /> Tayang
+                          <ExternalLink className="h-3 w-3" /> Published
                         </a>
                       ) : null}
                       {item.submissionCanvaUrl ? (
@@ -260,15 +260,15 @@ export function AdminReportsPage() {
       {/* Print-only Signature Block */}
       <div className="print-only mt-10 grid grid-cols-2 gap-12 pt-6 text-center text-sm">
         <div>
-          <p>Mengetahui,</p>
-          <p className="font-bold">Kepala {brand?.schoolName ?? "SMP Negeri 1 Dawe Kudus"}</p>
+          <p>Acknowledged by,</p>
+          <p className="font-bold">Principal, {brand?.schoolName ?? "SMP Negeri 1 Dawe Kudus"}</p>
           <div className="h-20" />
           <p className="font-bold underline">...........................................</p>
           <p className="text-xs">NIP. ...........................................</p>
         </div>
         <div>
           <p>Kudus, ........................... 2026</p>
-          <p className="font-bold">Koordinator Tim Publikasi Sekolah</p>
+          <p className="font-bold">School Publication Team Coordinator</p>
           <div className="h-20" />
           <p className="font-bold underline">...........................................</p>
           <p className="text-xs">NIP. ...........................................</p>

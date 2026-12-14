@@ -60,9 +60,9 @@ export function AdminRequestsPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-requests"] });
       queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
       setSelected(null);
-      toast("success", "Status request guru diperbarui & pengaju diberitahu.");
+      toast("success", "Teacher request status updated & requester notified.");
     },
-    onError: (err: Error) => toast("error", "Gagal memproses request", err.message),
+    onError: (err: Error) => toast("error", "Failed to process request", err.message),
   });
 
   const openModal = (r: AdminRequestRow) => {
@@ -76,29 +76,29 @@ export function AdminRequestsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="OPERATIONS / REQUEST QUEUE"
-        title="Antrean Request Template Guru"
-        description="Kelola permintaan template baru dari guru/staf SMP Negeri 1 Dawe agar semua usulan terlayani terstruktur."
+        title="Teacher Template Request Queue"
+        description="Manage new template requests from SMP Negeri 1 Dawe teachers and staff in a structured review workflow."
       />
 
       <div className="ds-panel overflow-hidden">
         {isLoading ? (
           <div className="p-8 text-center text-[13.5px] text-[#737373]">
-            Memuat antrean request...
+            Loading request queue...
           </div>
         ) : !requests?.length ? (
           <div className="p-10 text-center text-[13.5px] text-[#737373]">
-            Belum ada request template dari guru.
+            No teacher template requests yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="ds-table">
               <thead>
                 <tr>
-                  <th>Kode &amp; Kebutuhan</th>
-                  <th>Pengaju</th>
-                  <th>Target Tanggal</th>
+                  <th>Code &amp; Request</th>
+                  <th>Requester</th>
+                  <th>Target Date</th>
                   <th>Status</th>
-                  <th className="text-right">Aksi</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -122,7 +122,7 @@ export function AdminRequestsPage() {
                         onClick={() => openModal(r)}
                         className="ds-btn-primary min-h-[32px] px-3 text-[12px]"
                       >
-                        Proses
+                        Process
                       </button>
                     </td>
                   </tr>
@@ -136,7 +136,7 @@ export function AdminRequestsPage() {
       <Modal
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
-        title={`Proses Request ${selected?.code ?? ""}`}
+        title={`Process Request ${selected?.code ?? ""}`}
         subtitle={selected?.title}
       >
         <form
@@ -147,26 +147,26 @@ export function AdminRequestsPage() {
           className="space-y-4"
         >
           <div>
-            <label className="ds-label">Status Request</label>
+            <label className="ds-label">Request Status</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as AdminRequestRow["status"])}
               className="ds-select"
             >
-              <option value="pending">Menunggu</option>
-              <option value="in_progress">Sedang Dibuat Admin</option>
-              <option value="fulfilled">Sudah Tersedia di Katalog</option>
-              <option value="declined">Ditolak / Dialihkan</option>
+              <option value="pending">Pending</option>
+              <option value="in_progress">In Progress by Admin</option>
+              <option value="fulfilled">Available in Catalog</option>
+              <option value="declined">Declined / Redirected</option>
             </select>
           </div>
           <div>
-            <label className="ds-label">Tautkan Template Hasil (jika Sudah Tersedia)</label>
+            <label className="ds-label">Link Fulfilled Template (if Available)</label>
             <select
               value={fulfilledTemplateId}
               onChange={(e) => setFulfilledTemplateId(e.target.value)}
               className="ds-select"
             >
-              <option value="">-- Opsional --</option>
+              <option value="">-- Optional --</option>
               {(templatesRes?.data ?? []).map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.code} — {t.title}
@@ -175,7 +175,7 @@ export function AdminRequestsPage() {
             </select>
           </div>
           <div>
-            <label className="ds-label">Catatan untuk Guru</label>
+            <label className="ds-label">Notes for Teacher</label>
             <textarea
               rows={3}
               value={adminNotes}
@@ -185,10 +185,10 @@ export function AdminRequestsPage() {
           </div>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setSelected(null)} className="ds-btn-secondary">
-              Batal
+              Cancel
             </button>
             <button type="submit" disabled={resolveMutation.isPending} className="ds-btn-primary">
-              Simpan Status
+              Save Status
             </button>
           </div>
         </form>

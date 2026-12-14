@@ -49,7 +49,7 @@ export function AdminTaxonomiesPage() {
       apiRequest(`/api/taxonomies/academic-years/${id}/activate`, { method: "PATCH" }),
     onSuccess: async () => {
       await reloadTaxonomies();
-      toast("success", "Tahun ajaran aktif diperbarui.");
+      toast("success", "Active academic year updated.");
     },
   });
 
@@ -74,11 +74,11 @@ export function AdminTaxonomiesPage() {
       setDupModalYearId(null);
       toast(
         "success",
-        `Tahun Ajaran ${targetName} dibuat!`,
-        `${res.copiedEvents} kegiatan & ${res.copiedTasks} checklist desain disalin otomatis.`,
+        `Academic Year ${targetName} created!`,
+        `${res.copiedEvents} events & ${res.copiedTasks} design checklists copied automatically.`,
       );
     },
-    onError: (err: Error) => toast("error", "Gagal menduplikasi kalender", err.message),
+    onError: (err: Error) => toast("error", "Failed to duplicate calendar", err.message),
   });
 
   const createCatMutation = useMutation({
@@ -95,7 +95,7 @@ export function AdminTaxonomiesPage() {
       await reloadTaxonomies();
       setNewCatOpen(false);
       setCatName("");
-      toast("success", "Kategori baru disimpan.");
+      toast("success", "New category saved.");
     },
   });
 
@@ -116,7 +116,7 @@ export function AdminTaxonomiesPage() {
       await reloadTaxonomies();
       setNewThemeOpen(false);
       setThemeName("");
-      toast("success", "Tema baru ditambahkan.");
+      toast("success", "New theme added.");
     },
   });
 
@@ -138,7 +138,7 @@ export function AdminTaxonomiesPage() {
       await reloadTaxonomies();
       setNewFormatOpen(false);
       setFmtName("");
-      toast("success", "Preset format desain ditambahkan.");
+      toast("success", "Design format preset added.");
     },
   });
 
@@ -148,16 +148,16 @@ export function AdminTaxonomiesPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="SYSTEM / TAXONOMIES & ACADEMIC YEARS"
-        title="Master Data & Tahun Ajaran"
-        description="Kelola Tahun Ajaran (termasuk Duplikasi Kalender 1-Klik), 15 Kategori, 10 Tema Warna, dan 14 Preset Format Ukuran."
+        title="Taxonomies & Academic Years"
+        description="Manage Academic Years (including 1-Click Calendar Duplication), 15 Categories, 10 Color Themes, and 14 Dimension Format Presets."
       />
 
       <div className="ds-tabs">
         {[
-          { key: "years", label: "Tahun Ajaran" },
-          { key: "categories", label: `Kategori (${parentCats.length})` },
-          { key: "themes", label: `Tema Warna (${taxonomies?.themes.length ?? 0})` },
-          { key: "formats", label: `Preset Format (${taxonomies?.formats.length ?? 0})` },
+          { key: "years", label: "Academic Years" },
+          { key: "categories", label: `Categories (${parentCats.length})` },
+          { key: "themes", label: `Color Themes (${taxonomies?.themes.length ?? 0})` },
+          { key: "formats", label: `Format Presets (${taxonomies?.formats.length ?? 0})` },
         ].map((t) => (
           <button
             key={t.key}
@@ -176,15 +176,15 @@ export function AdminTaxonomiesPage() {
             <div key={y.id} className="ds-panel flex flex-col justify-between p-5">
               <div>
                 <div className="flex items-center justify-between">
-                  <h2 className="text-[18px] font-semibold text-[#0A0A0A]">TA {y.name}</h2>
+                  <h2 className="text-[18px] font-semibold text-[#0A0A0A]">AY {y.name}</h2>
                   {y.isActive ? (
                     <span className="inline-flex items-center gap-1 rounded border border-[#0A0A0A] bg-[#0A0A0A] px-2.5 py-0.5 font-mono text-[11px] font-medium text-white uppercase">
-                      <CheckCircle2 className="h-3 w-3" /> Aktif
+                      <CheckCircle2 className="h-3 w-3" /> Active
                     </span>
                   ) : null}
                 </div>
                 <p className="mt-1 font-mono text-[12.5px] text-[#525252]">
-                  Periode: {y.startDate} s.d. {y.endDate}
+                  Period: {y.startDate} to {y.endDate}
                 </p>
               </div>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-[#EDEDED] pt-4">
@@ -194,7 +194,7 @@ export function AdminTaxonomiesPage() {
                     onClick={() => activateYearMutation.mutate(y.id)}
                     className="ds-btn-secondary"
                   >
-                    Jadikan Aktif
+                    Set as Active
                   </button>
                 ) : null}
                 <button
@@ -202,7 +202,7 @@ export function AdminTaxonomiesPage() {
                   onClick={() => setDupModalYearId(y.id)}
                   className="ds-btn-primary"
                 >
-                  <CopyPlus className="h-3.5 w-3.5" /> Duplikasi Kerangka Kalender ke TA Baru
+                  <CopyPlus className="h-3.5 w-3.5" /> Duplicate Calendar Framework to New AY
                 </button>
               </div>
             </div>
@@ -212,7 +212,7 @@ export function AdminTaxonomiesPage() {
         <div className="space-y-4">
           <div className="flex justify-end">
             <button type="button" onClick={() => setNewCatOpen(true)} className="ds-btn-primary">
-              <Plus className="h-3.5 w-3.5" /> Tambah Kategori / Subkategori
+              <Plus className="h-3.5 w-3.5" /> Add Category / Subcategory
             </button>
           </div>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -244,7 +244,7 @@ export function AdminTaxonomiesPage() {
         <div className="space-y-4">
           <div className="flex justify-end">
             <button type="button" onClick={() => setNewThemeOpen(true)} className="ds-btn-primary">
-              <Palette className="h-3.5 w-3.5" /> + Tambah Tema Warna
+              <Palette className="h-3.5 w-3.5" /> + Add Color Theme
             </button>
           </div>
           <div className="ds-panel overflow-hidden">
@@ -252,11 +252,11 @@ export function AdminTaxonomiesPage() {
               <table className="ds-table">
                 <thead>
                   <tr>
-                    <th>Nama Tema</th>
-                    <th>Panduan Penggunaan</th>
-                    <th>Primer HEX</th>
-                    <th>Sekunder HEX</th>
-                    <th>Aksen HEX</th>
+                    <th>Theme Name</th>
+                    <th>Usage Hint</th>
+                    <th>Primary HEX</th>
+                    <th>Secondary HEX</th>
+                    <th>Accent HEX</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -284,7 +284,7 @@ export function AdminTaxonomiesPage() {
         <div className="space-y-4">
           <div className="flex justify-end">
             <button type="button" onClick={() => setNewFormatOpen(true)} className="ds-btn-primary">
-              <Ruler className="h-3.5 w-3.5" /> + Tambah Preset Format
+              <Ruler className="h-3.5 w-3.5" /> + Add Format Preset
             </button>
           </div>
           <div className="ds-panel overflow-hidden">
@@ -293,9 +293,9 @@ export function AdminTaxonomiesPage() {
                 <thead>
                   <tr>
                     <th>Format</th>
-                    <th>Ukuran Default</th>
-                    <th>Orientasi &amp; Rasio</th>
-                    <th>Panduan Cetak / Ekspor</th>
+                    <th>Default Dimensions</th>
+                    <th>Orientation &amp; Ratio</th>
+                    <th>Print / Export Guideline</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -322,8 +322,8 @@ export function AdminTaxonomiesPage() {
       <Modal
         open={Boolean(dupModalYearId)}
         onClose={() => setDupModalYearId(null)}
-        title="Duplikasi Kerangka Kalender ke Tahun Ajaran Baru"
-        subtitle="Menyalin seluruh agenda kegiatan dan checklist kebutuhan desain dengan tahun digeser otomatis (+1 tahun)."
+        title="Duplicate Calendar Framework to New Academic Year"
+        subtitle="Copies all event schedules and design checklist blueprints automatically shifted by +1 year."
       >
         <form
           onSubmit={(e) => {
@@ -333,7 +333,7 @@ export function AdminTaxonomiesPage() {
           className="space-y-3.5"
         >
           <div>
-            <label className="ds-label">Nama Tahun Ajaran Baru</label>
+            <label className="ds-label">New Academic Year Name</label>
             <input
               type="text"
               required
@@ -344,7 +344,7 @@ export function AdminTaxonomiesPage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Tanggal Mulai</label>
+              <label className="ds-label">Start Date</label>
               <input
                 type="date"
                 required
@@ -354,7 +354,7 @@ export function AdminTaxonomiesPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Tanggal Selesai</label>
+              <label className="ds-label">End Date</label>
               <input
                 type="date"
                 required
@@ -371,7 +371,7 @@ export function AdminTaxonomiesPage() {
               onChange={(e) => setActivateTarget(e.target.checked)}
               className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
             />
-            Langsung jadikan sebagai Tahun Ajaran Aktif
+            Activate immediately as the current Academic Year
           </label>
           <div className="flex justify-end gap-2 pt-2">
             <button
@@ -379,21 +379,21 @@ export function AdminTaxonomiesPage() {
               onClick={() => setDupModalYearId(null)}
               className="ds-btn-secondary"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
               disabled={duplicateCalendarMutation.isPending}
               className="ds-btn-primary"
             >
-              {duplicateCalendarMutation.isPending ? "Menyalin..." : "Duplikasi Kalender"}
+              {duplicateCalendarMutation.isPending ? "Copying..." : "Duplicate Calendar"}
             </button>
           </div>
         </form>
       </Modal>
 
       {/* New Category Modal */}
-      <Modal open={newCatOpen} onClose={() => setNewCatOpen(false)} title="Tambah Kategori">
+      <Modal open={newCatOpen} onClose={() => setNewCatOpen(false)} title="Add Category">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -402,51 +402,51 @@ export function AdminTaxonomiesPage() {
           className="space-y-3"
         >
           <div>
-            <label className="ds-label">Induk Kategori</label>
+            <label className="ds-label">Parent Category</label>
             <select
               value={catParentId}
               onChange={(e) => setCatParentId(e.target.value)}
               className="ds-select"
             >
-              <option value="">-- Kategori Utama --</option>
+              <option value="">-- Top-Level Category --</option>
               {parentCats.map((c) => (
                 <option key={c.id} value={c.id}>
-                  Subkategori di bawah: {c.name}
+                  Subcategory under: {c.name}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="ds-label">Nomor Kode</label>
+            <label className="ds-label">Code Number</label>
             <input
               type="text"
               value={catCode}
               onChange={(e) => setCatCode(e.target.value)}
-              placeholder="Nomor Kode (mis. 16)"
+              placeholder="Code number (e.g., 16)"
               className="ds-input font-mono"
             />
           </div>
           <div>
-            <label className="ds-label">Nama Kategori / Subkategori</label>
+            <label className="ds-label">Category / Subcategory Name</label>
             <input
               type="text"
               required
               value={catName}
               onChange={(e) => setCatName(e.target.value)}
-              placeholder="Nama Kategori / Subkategori"
+              placeholder="Category or Subcategory Name"
               className="ds-input"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button type="submit" className="ds-btn-primary">
-              Simpan
+              Save
             </button>
           </div>
         </form>
       </Modal>
 
       {/* New Theme Modal */}
-      <Modal open={newThemeOpen} onClose={() => setNewThemeOpen(false)} title="Tambah Tema Warna">
+      <Modal open={newThemeOpen} onClose={() => setNewThemeOpen(false)} title="Add Color Theme">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -455,19 +455,19 @@ export function AdminTaxonomiesPage() {
           className="space-y-3"
         >
           <div>
-            <label className="ds-label">Nama Tema</label>
+            <label className="ds-label">Theme Name</label>
             <input
               type="text"
               required
               value={themeName}
               onChange={(e) => setThemeName(e.target.value)}
-              placeholder="Nama Tema Warna"
+              placeholder="Color Theme Name"
               className="ds-input"
             />
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="ds-label">Primer HEX</label>
+              <label className="ds-label">Primary HEX</label>
               <input
                 type="text"
                 value={primaryHex}
@@ -477,7 +477,7 @@ export function AdminTaxonomiesPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Sekunder HEX</label>
+              <label className="ds-label">Secondary HEX</label>
               <input
                 type="text"
                 value={secondaryHex}
@@ -487,7 +487,7 @@ export function AdminTaxonomiesPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Aksen HEX</label>
+              <label className="ds-label">Accent HEX</label>
               <input
                 type="text"
                 value={accentHex}
@@ -498,29 +498,25 @@ export function AdminTaxonomiesPage() {
             </div>
           </div>
           <div>
-            <label className="ds-label">Keterangan Penggunaan</label>
+            <label className="ds-label">Usage Notes</label>
             <input
               type="text"
               value={usageHint}
               onChange={(e) => setUsageHint(e.target.value)}
-              placeholder="Keterangan penggunaan"
+              placeholder="Usage hint"
               className="ds-input"
             />
           </div>
           <div className="flex justify-end">
             <button type="submit" className="ds-btn-primary">
-              Simpan Tema
+              Save Theme
             </button>
           </div>
         </form>
       </Modal>
 
       {/* New Format Modal */}
-      <Modal
-        open={newFormatOpen}
-        onClose={() => setNewFormatOpen(false)}
-        title="Tambah Preset Format"
-      >
+      <Modal open={newFormatOpen} onClose={() => setNewFormatOpen(false)} title="Add Format Preset">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -529,24 +525,24 @@ export function AdminTaxonomiesPage() {
           className="space-y-3"
         >
           <div>
-            <label className="ds-label">Nama Format</label>
+            <label className="ds-label">Format Name</label>
             <input
               type="text"
               required
               value={fmtName}
               onChange={(e) => setFmtName(e.target.value)}
-              placeholder="Nama Format (mis. Kartu Ucapan)"
+              placeholder="Format Name (e.g., Greeting Card)"
               className="ds-input"
             />
           </div>
           <div>
-            <label className="ds-label">Jenis Media</label>
+            <label className="ds-label">Media Type</label>
             <input
               type="text"
               required
               value={fmtMedia}
               onChange={(e) => setFmtMedia(e.target.value)}
-              placeholder="Jenis Media"
+              placeholder="Media Type"
               className="ds-input"
             />
           </div>
@@ -576,12 +572,12 @@ export function AdminTaxonomiesPage() {
               type="text"
               value={fmtRatio}
               onChange={(e) => setFmtRatio(e.target.value)}
-              placeholder="Rasio"
+              placeholder="Ratio"
               className="ds-input font-mono"
             />
           </div>
           <div>
-            <label className="ds-label">Orientasi</label>
+            <label className="ds-label">Orientation</label>
             <select
               value={fmtOrient}
               onChange={(e) => setFmtOrient(e.target.value as "square" | "landscape" | "portrait")}
@@ -594,7 +590,7 @@ export function AdminTaxonomiesPage() {
           </div>
           <div className="flex justify-end">
             <button type="submit" className="ds-btn-primary">
-              Simpan Format
+              Save Format
             </button>
           </div>
         </form>

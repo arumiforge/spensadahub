@@ -54,7 +54,7 @@ export const csrfOriginGuard = createMiddleware<AppEnv>(async (c, next) => {
     originHost = new URL(origin).host.toLowerCase();
   } catch {
     return c.json(
-      { ok: false, error: { code: "INVALID_ORIGIN", message: "Origin header tidak valid." } },
+      { ok: false, error: { code: "INVALID_ORIGIN", message: "Invalid Origin header." } },
       403,
     );
   }
@@ -81,7 +81,7 @@ export const csrfOriginGuard = createMiddleware<AppEnv>(async (c, next) => {
       ok: false,
       error: {
         code: "CSRF_ORIGIN_MISMATCH",
-        message: "Permintaan ditolak karena origin tidak diizinkan.",
+        message: "Request rejected: origin is not allowed.",
       },
     },
     403,

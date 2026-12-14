@@ -43,26 +43,26 @@ export const assetsRoutes = new Hono<AppEnv>()
             c,
             400,
             "UNSUPPORTED_MIME",
-            "Preview template hanya menerima JPG, PNG, atau WebP.",
+            "Template previews only accept JPG, PNG, or WebP images.",
           );
         }
         if (body.sizeBytes > 15_728_640) {
-          return fail(c, 400, "FILE_TOO_LARGE", "Ukuran file preview maksimal 15 MB.");
+          return fail(c, 400, "FILE_TOO_LARGE", "Preview file size must not exceed 15 MB.");
         }
       } else {
         if (body.purpose === "school_logo" && user.role !== "super_admin") {
-          return fail(c, 403, "FORBIDDEN", "Hanya Super Admin yang dapat mengubah logo sekolah.");
+          return fail(c, 403, "FORBIDDEN", "Only Super Admin can update the school logo.");
         }
         if (!ALLOWED_BRAND_MIMES.has(body.mimeType)) {
           return fail(
             c,
             400,
             "UNSUPPORTED_MIME",
-            "Aset Brand Kit hanya menerima SVG, PNG, JPG, WebP, PDF, atau ZIP.",
+            "Brand Kit assets only accept SVG, PNG, JPG, WebP, PDF, or ZIP files.",
           );
         }
         if (body.sizeBytes > 26_214_400) {
-          return fail(c, 400, "FILE_TOO_LARGE", "Ukuran file Brand Kit maksimal 25 MB.");
+          return fail(c, 400, "FILE_TOO_LARGE", "Brand Kit file size must not exceed 25 MB.");
         }
       }
 
@@ -128,21 +128,26 @@ export const assetsRoutes = new Hono<AppEnv>()
     const rows = await db.select().from(mediaAssets).where(eq(mediaAssets.id, assetId)).limit(1);
     const asset = rows[0];
     if (!asset) {
-      return fail(c, 404, "ASSET_NOT_FOUND", "Metadata aset tidak ditemukan.");
+      return fail(c, 404, "ASSET_NOT_FOUND", "Asset metadata not found.");
     }
 
     const targetKey = variant === "thumb" ? asset.thumbR2Key : asset.r2Key;
     if (!targetKey) {
-      return fail(c, 400, "VARIANT_NOT_CONFIGURED", "Varian thumbnail tidak aktif untuk aset ini.");
+      return fail(
+        c,
+        400,
+        "VARIANT_NOT_CONFIGURED",
+        "Thumbnail variant is not configured for this asset.",
+      );
     }
 
     const rawBytes = await c.req.arrayBuffer();
     if (rawBytes.byteLength === 0) {
-      return fail(c, 400, "EMPTY_FILE", "File upload tidak boleh kosong.");
+      return fail(c, 400, "EMPTY_FILE", "Uploaded file cannot be empty.");
     }
     const maxBytes = asset.purpose === "template_preview" ? 15_728_640 : 26_214_400;
     if (rawBytes.byteLength > maxBytes) {
-      return fail(c, 400, "FILE_TOO_LARGE", "Ukuran file melebihi batas yang diizinkan.");
+      return fail(c, 400, "FILE_TOO_LARGE", "File size exceeds the allowed limit.");
     }
 
     let bodyToWrite: ArrayBuffer | string = rawBytes;
@@ -183,12 +188,12 @@ export const assetsRoutes = new Hono<AppEnv>()
         .limit(1);
       const asset = rows[0];
       if (!asset) {
-        return fail(c, 404, "ASSET_NOT_FOUND", "Aset tidak ditemukan.");
+        return fail(c, 404, "ASSET_NOT_FOUND", "Asset not found.");
       }
 
       const headObj = await c.env.BUCKET.head(asset.r2Key);
       if (!headObj) {
-        return fail(c, 400, "R2_OBJECT_MISSING", "File belum selesai diunggah ke R2.");
+        return fail(c, 400, "R2_OBJECT_MISSING", "File upload to R2 has not completed yet.");
       }
 
       await db
@@ -254,7 +259,7 @@ export const assetsRoutes = new Hono<AppEnv>()
 
     const row = rows[0];
     if (!row) {
-      return fail(c, 404, "TEMPLATE_NOT_FOUND", "Artwork template tidak ditemukan.");
+      return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template artwork not found.");
     }
 
     const scaleBase = 900;
@@ -303,12 +308,17 @@ export const assetsRoutes = new Hono<AppEnv>()
     const rows = await db.select().from(mediaAssets).where(eq(mediaAssets.id, assetId)).limit(1);
     const asset = rows[0];
     if (!asset) {
-      return fail(c, 404, "ASSET_NOT_FOUND", "Aset tidak ditemukan.");
+      return fail(c, 404, "ASSET_NOT_FOUND", "Asset not found.");
     }
 
     // Only school_logo is public (for login page); everything else strictly requires authenticated session
     if (asset.purpose !== "school_logo" && !c.get("user")) {
-      return fail(c, 401, "UNAUTHORIZED", "Akses aset memerlukan login internal SMP 1 Dawe.");
+      return fail(
+        c,
+        401,
+        "UNAUTHORIZED",
+        "Asset access requires an active SMP Negeri 1 Dawe internal session.",
+      );
     }
 
     // Strict business rule: Template previews may NEVER be downloaded as files
@@ -318,7 +328,7 @@ export const assetsRoutes = new Hono<AppEnv>()
           c,
           403,
           "DOWNLOAD_FORBIDDEN",
-          "Template tidak untuk diunduh. Gunakan tombol Edit di Canva.",
+          "Templates cannot be downloaded as files. Use the Edit in Canva button instead.",
         );
       }
       if (asset.purpose === "brand_asset") {
@@ -328,7 +338,7 @@ export const assetsRoutes = new Hono<AppEnv>()
           .where(eq(brandAssets.assetId, asset.id))
           .limit(1);
         if (linkedBrand[0] && !linkedBrand[0].downloadable) {
-          return fail(c, 403, "DOWNLOAD_FORBIDDEN", "Aset Brand Kit ini hanya untuk pratinjau.");
+          return fail(c, 403, "DOWNLOAD_FORBIDDEN", "This Brand Kit asset is preview-only.");
         }
       }
     }
@@ -338,7 +348,7 @@ export const assetsRoutes = new Hono<AppEnv>()
 
     const obj = await c.env.BUCKET.get(r2Key);
     if (!obj) {
-      return fail(c, 404, "R2_OBJECT_NOT_FOUND", "Objek file tidak ditemukan di penyimpanan R2.");
+      return fail(c, 404, "R2_OBJECT_NOT_FOUND", "File object not found in R2 storage.");
     }
 
     if (ifNoneMatch && obj.httpEtag && ifNoneMatch === obj.httpEtag) {

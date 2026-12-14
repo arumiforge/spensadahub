@@ -78,7 +78,7 @@ export const taxonomiesRoutes = new Hono<AppEnv>()
     const exists = await db.query.academicYears.findFirst({
       where: (t, { eq: eqCol }) => eqCol(t.id, id),
     });
-    if (!exists) return fail(c, 404, "NOT_FOUND", "Tahun ajaran tidak ditemukan.");
+    if (!exists) return fail(c, 404, "NOT_FOUND", "Academic year not found.");
 
     await db.update(academicYears).set({ isActive: false });
     await db.update(academicYears).set({ isActive: true }).where(eq(academicYears.id, id));
@@ -98,7 +98,7 @@ export const taxonomiesRoutes = new Hono<AppEnv>()
         where: (t, { eq: eqCol }) => eqCol(t.id, sourceYearId),
       });
       if (!sourceYear) {
-        return fail(c, 404, "NOT_FOUND", "Tahun ajaran sumber tidak ditemukan.");
+        return fail(c, 404, "NOT_FOUND", "Source academic year not found.");
       }
 
       if (body.activateTarget) {
@@ -186,7 +186,7 @@ export const taxonomiesRoutes = new Hono<AppEnv>()
         action: "academic_year.duplicate_calendar",
         entityType: "academic_year",
         entityId: targetYearId,
-        summary: `Menduplikasi kerangka kalender ${sourceYear.name} ke ${body.targetName} (${copiedEvents} kegiatan, ${copiedTasks} tugas)`,
+        summary: `Duplicated calendar framework from ${sourceYear.name} to ${body.targetName} (${copiedEvents} events, ${copiedTasks} tasks)`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -253,7 +253,7 @@ export const taxonomiesRoutes = new Hono<AppEnv>()
         c,
         409,
         "CATEGORY_IN_USE",
-        "Kategori masih dipakai oleh template atau kegiatan. Nonaktifkan saja jika tidak lagi digunakan.",
+        "Category is still in use by templates or events. Deactivate it instead.",
       );
     }
   })
@@ -290,7 +290,7 @@ export const taxonomiesRoutes = new Hono<AppEnv>()
       await db.delete(themes).where(eq(themes.id, id));
       return ok(c, { deleted: true });
     } catch {
-      return fail(c, 409, "THEME_IN_USE", "Tema warna masih digunakan oleh template.");
+      return fail(c, 409, "THEME_IN_USE", "Color theme is still used by templates.");
     }
   })
   // Formats
@@ -326,6 +326,6 @@ export const taxonomiesRoutes = new Hono<AppEnv>()
       await db.delete(formats).where(eq(formats.id, id));
       return ok(c, { deleted: true });
     } catch {
-      return fail(c, 409, "FORMAT_IN_USE", "Format ukuran masih digunakan oleh template.");
+      return fail(c, 409, "FORMAT_IN_USE", "Size format is still used by templates.");
     }
   });

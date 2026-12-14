@@ -47,7 +47,7 @@ export const requestsRoutes = new Hono<AppEnv>()
         const tpl = r.fulfilledTemplateId ? tplMap.get(r.fulfilledTemplateId) : undefined;
         return {
           ...r,
-          requesterName: reqUser?.name ?? "Guru",
+          requesterName: reqUser?.name ?? "Teacher",
           categoryName: r.categoryId ? (catMap.get(r.categoryId)?.name ?? null) : null,
           formatName: r.formatId ? (fmtMap.get(r.formatId)?.name ?? null) : null,
           fulfilledTemplateCode: tpl?.code ?? null,
@@ -92,8 +92,8 @@ export const requestsRoutes = new Hono<AppEnv>()
       await pushNotification(db, {
         userId: m.id,
         type: "template_request",
-        title: `Request Template Baru (${code})`,
-        body: `${user.name} mengajukan permintaan template: "${body.title}".`,
+        title: `New Template Request (${code})`,
+        body: `${user.name} submitted a template request: "${body.title}".`,
         linkPath: "/admin/requests",
       });
     }
@@ -103,7 +103,7 @@ export const requestsRoutes = new Hono<AppEnv>()
       action: "request.create",
       entityType: "template_request",
       entityId: id,
-      summary: `Mengajukan request template ${code}: ${body.title}`,
+      summary: `Submitted template request ${code}: ${body.title}`,
       ipAddress: c.get("clientIp"),
     });
 
@@ -122,7 +122,7 @@ export const requestsRoutes = new Hono<AppEnv>()
       const existing = await db.query.templateRequests.findFirst({
         where: (r, { eq: eqCol }) => eqCol(r.id, id),
       });
-      if (!existing) return fail(c, 404, "NOT_FOUND", "Permintaan template tidak ditemukan.");
+      if (!existing) return fail(c, 404, "NOT_FOUND", "Template request not found.");
 
       await db
         .update(templateRequests)
@@ -138,20 +138,19 @@ export const requestsRoutes = new Hono<AppEnv>()
       if (existing.requesterUserId !== user.id) {
         const statusLabel =
           body.status === "fulfilled"
-            ? "Sudah Tersedia"
+            ? "Available"
             : body.status === "in_progress"
-              ? "Sedang Dibuat"
+              ? "In Progress"
               : body.status === "declined"
-                ? "Ditolak"
-                : "Menunggu";
+                ? "Declined"
+                : "Pending";
 
         await pushNotification(db, {
           userId: existing.requesterUserId,
           type: "template_request",
-          title: `Update Request ${existing.code}: ${statusLabel}`,
+          title: `Request ${existing.code} Updated: ${statusLabel}`,
           body:
-            body.adminNotes ||
-            `Status pengajuan "${existing.title}" diperbarui menjadi ${statusLabel}.`,
+            body.adminNotes || `Request status for "${existing.title}" changed to ${statusLabel}.`,
           linkPath: body.fulfilledTemplateId ? "/templates" : "/guide",
         });
       }

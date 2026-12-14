@@ -48,10 +48,10 @@ jobs:
         if: env.HAS_CF_TOKEN != 'true' || env.HAS_CF_ACCOUNT != 'true'
         run: |
           cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          ### Cloudflare Deployment Dilewati (Secrets Belum Diisi)
-          Semua pengujian CI lulus, tetapi `CLOUDFLARE_API_TOKEN` atau `CLOUDFLARE_ACCOUNT_ID` belum ditambahkan di **Settings -> Secrets and variables -> Actions**.
+          ### Cloudflare Deployment Skipped (Missing Secrets)
+          All CI checks passed, but `CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` has not been configured in **Settings -> Secrets and variables -> Actions**.
 
-          Setelah menambahkan kedua secret tersebut melalui browser, buka tab **Actions -> Deploy to Cloudflare Workers -> Run workflow** untuk auto-provision D1, R2, migrasi database, dan deploy otomatis tanpa perlu terminal lokal.
+          After adding both secrets in your browser, go to **Actions -> Deploy to Cloudflare Workers -> Run workflow** to auto-provision D1, R2, apply database migrations, and deploy automatically without any local terminal commands.
           EOF
 
       - name: Install dependencies

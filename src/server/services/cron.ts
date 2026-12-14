@@ -58,16 +58,16 @@ export async function runDailyMaintenance(
 
     if (daysRemaining < 0) {
       notifType = "overdue";
-      headline = `Terlambat ${Math.abs(daysRemaining)} hari: ${task.title}`;
+      const lateDays = Math.abs(daysRemaining);
+      headline =
+        lateDays === 1 ? `1 day overdue: ${task.title}` : `${lateDays} days overdue: ${task.title}`;
     } else if (daysRemaining === 0 || daysRemaining === 1) {
       notifType = "deadline_h1";
       headline =
-        daysRemaining === 0
-          ? `Deadline Hari Ini: ${task.title}`
-          : `Deadline Besok (H-1): ${task.title}`;
+        daysRemaining === 0 ? `Due Today: ${task.title}` : `Due Tomorrow (D-1): ${task.title}`;
     } else if (daysRemaining === 3) {
       notifType = "deadline_h3";
-      headline = `Pengingat H-3: ${task.title}`;
+      headline = `D-3 Reminder: ${task.title}`;
     }
 
     if (!notifType) continue;
@@ -88,7 +88,7 @@ export async function runDailyMaintenance(
           userId: recipientId,
           type: notifType,
           title: headline,
-          body: `Kegiatan "${task.eventTitle}" — batas waktu ${formatWibDate(task.deadlineDate, "long")}.`,
+          body: `Event "${task.eventTitle}" — due ${formatWibDate(task.deadlineDate, "long")}.`,
           linkPath: `/events/${task.eventSlug}?task=${task.id}`,
           dedupeKey,
         });
@@ -131,7 +131,7 @@ export async function runDailyMaintenance(
         body: JSON.stringify({
           app: "SPENSADA HUB",
           dateWib: todayWib,
-          summary: `Ringkasan Deadline Desain SPENSADA HUB (${todayWib})`,
+          summary: `SPENSADA HUB Design Deadline Digest (${todayWib})`,
           items: alertLines,
         }),
       });

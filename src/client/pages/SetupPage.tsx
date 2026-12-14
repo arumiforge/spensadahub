@@ -9,7 +9,7 @@ export function SetupPage() {
   const { authStatus, refreshAuth } = useAppSession();
   const { navigate } = useRouter();
 
-  const [name, setName] = useState("Admin Publikasi SMP 1 Dawe");
+  const [name, setName] = useState("SMP 1 Dawe Publication Admin");
   const [email, setEmail] = useState(
     authStatus?.initialAdminEmailHint || "admin@smp1dawekudus.sch.id",
   );
@@ -47,7 +47,7 @@ export function SetupPage() {
         <div className="flex items-center gap-3 border-b border-[#E5E5E5] pb-4">
           <img
             src="/icons/logo-spensada.svg"
-            alt="Logo SPENSADA HUB"
+            alt="SPENSADA HUB Logo"
             className="h-10 w-10 rounded-md border border-[#E0E0E0] object-contain"
           />
           <div>
@@ -55,15 +55,15 @@ export function SetupPage() {
               <ShieldCheck className="h-3 w-3" /> System Bootstrap / D1 Init
             </span>
             <h1 className="mt-1 text-[19px] font-semibold tracking-tight text-[#0A0A0A]">
-              Aktivasi {brand?.appTitle ?? "SPENSADA HUB"}
+              Activate {brand?.appTitle ?? "SPENSADA HUB"}
             </h1>
           </div>
         </div>
 
         <p className="mt-3 text-[13px] leading-relaxed text-[#525252]">
-          Database D1 masih kosong. Buat akun{" "}
-          <strong className="text-[#0A0A0A]">Super Admin</strong> pertama untuk SMP Negeri 1 Dawe
-          Kudus. Halaman ini akan terkunci otomatis setelah Super Admin aktif.
+          The D1 database is still empty. Create the first{" "}
+          <strong className="text-[#0A0A0A]">Super Admin</strong> account for SMP Negeri 1 Dawe
+          Kudus. This setup page will lock automatically once the Super Admin is active.
         </p>
 
         {errorMsg ? (
@@ -81,7 +81,7 @@ export function SetupPage() {
           className="mt-5 space-y-4"
         >
           <div>
-            <label className="ds-label">Nama Lengkap Admin</label>
+            <label className="ds-label">Admin Full Name</label>
             <input
               type="text"
               required
@@ -92,7 +92,7 @@ export function SetupPage() {
           </div>
 
           <div>
-            <label className="ds-label">Email Resmi Admin (Whitelisted)</label>
+            <label className="ds-label">Official Admin Email (Whitelisted)</label>
             <input
               type="email"
               required
@@ -103,7 +103,7 @@ export function SetupPage() {
           </div>
 
           <div>
-            <label className="ds-label">Nomor WhatsApp (Opsional)</label>
+            <label className="ds-label">WhatsApp Number (Optional)</label>
             <input
               type="tel"
               placeholder="0812xxxxxxxx"
@@ -114,14 +114,14 @@ export function SetupPage() {
           </div>
 
           <div>
-            <label className="ds-label">Password Super Admin (min. 8 karakter)</label>
+            <label className="ds-label">Super Admin Password (min. 8 characters)</label>
             <input
               type="password"
               required
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimal 8 karakter"
+              placeholder="Minimum 8 characters"
               className="ds-input"
             />
           </div>
@@ -135,11 +135,11 @@ export function SetupPage() {
             />
             <span className="text-[13px] text-[#404040]">
               <strong className="block font-semibold text-[#0A0A0A]">
-                Muat Data Awal &amp; Kerangka Kalender SMP 1 Dawe 2026/2027
+                Load Initial Seed &amp; SMP 1 Dawe 2026/2027 Calendar Framework
               </strong>
               <span className="text-[12px] text-[#737373]">
-                Otomatis mengisi 15 Kategori, 10 Tema Warna, 14 Preset Format, 16 Contoh Template, 4
-                Template Pack, dan Kalender Kegiatan Juli–Juni.
+                Automatically populates 15 Categories, 10 Color Themes, 14 Format Presets, 16 Sample
+                Templates, 4 Template Packs, and the July–June Academic Event Calendar.
               </span>
             </span>
           </label>
@@ -150,9 +150,7 @@ export function SetupPage() {
             className="ds-btn-primary min-h-[40px] w-full"
           >
             <CheckCircle2 className="h-4 w-4" />
-            {setupMutation.isPending
-              ? "Menginisialisasi Database D1..."
-              : "Aktifkan SPENSADA HUB Sekarang"}
+            {setupMutation.isPending ? "Initializing D1 Database..." : "Activate SPENSADA HUB Now"}
           </button>
         </form>
       </div>

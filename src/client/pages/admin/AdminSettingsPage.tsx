@@ -53,7 +53,7 @@ export function AdminSettingsPage() {
 
   const saveBrandMutation = useMutation({
     mutationFn: () => {
-      if (!form) throw new Error("Data belum dimuat.");
+      if (!form) throw new Error("Data has not loaded yet.");
       return apiRequest("/api/brand/settings", {
         method: "PUT",
         body: JSON.stringify({
@@ -68,9 +68,9 @@ export function AdminSettingsPage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["brand-kit"] });
       await refreshAuth();
-      toast("success", "Pengaturan identitas sekolah berhasil disimpan.");
+      toast("success", "School identity settings saved successfully.");
     },
-    onError: (err: Error) => toast("error", "Gagal menyimpan pengaturan", err.message),
+    onError: (err: Error) => toast("error", "Failed to save settings", err.message),
   });
 
   const handleLogoUpload = async (file: File | undefined) => {
@@ -79,9 +79,9 @@ export function AdminSettingsPage() {
     try {
       const res = await uploadBrandKitFile(file, "school_logo");
       setForm({ ...form, logoAssetId: res.assetId });
-      toast("success", "Logo sekolah berhasil diunggah ke R2. Klik Simpan Identitas Sekolah.");
+      toast("success", "School logo uploaded to R2. Click Save School Identity.");
     } catch (err) {
-      toast("error", "Gagal mengunggah logo", (err as Error).message);
+      toast("error", "Failed to upload logo", (err as Error).message);
     } finally {
       setUploading(false);
     }
@@ -89,7 +89,7 @@ export function AdminSettingsPage() {
 
   const handleNewBrandAssetUpload = async (file: File | undefined) => {
     if (!file || !newAssetTitle.trim()) {
-      toast("error", "Isi judul aset Brand Kit terlebih dahulu.");
+      toast("error", "Please enter a Brand Kit asset title first.");
       return;
     }
     setUploading(true);
@@ -108,9 +108,9 @@ export function AdminSettingsPage() {
       setNewAssetTitle("");
       setNewAssetDesc("");
       queryClient.invalidateQueries({ queryKey: ["brand-kit"] });
-      toast("success", "Aset Brand Kit baru ditambahkan ke R2.");
+      toast("success", "New Brand Kit asset added to R2.");
     } catch (err) {
-      toast("error", "Gagal mengunggah aset Brand Kit", (err as Error).message);
+      toast("error", "Failed to upload Brand Kit asset", (err as Error).message);
     } finally {
       setUploading(false);
     }
@@ -120,7 +120,7 @@ export function AdminSettingsPage() {
     mutationFn: (id: string) => apiRequest(`/api/brand/assets/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["brand-kit"] });
-      toast("success", "Aset Brand Kit dihapus dari D1 & R2.");
+      toast("success", "Brand Kit asset deleted from D1 & R2.");
     },
   });
 
@@ -135,9 +135,9 @@ export function AdminSettingsPage() {
       });
       queryClient.invalidateQueries();
       await refreshAuth();
-      toast("success", `Restore berhasil! ${res.restoredCounts} entitas diproses.`);
+      toast("success", `Restore completed! ${res.restoredCounts} entities processed.`);
     } catch (err) {
-      toast("error", "Gagal merestore snapshot JSON", (err as Error).message);
+      toast("error", "Failed to restore JSON snapshot", (err as Error).message);
     }
   };
 
@@ -153,8 +153,8 @@ export function AdminSettingsPage() {
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
       toast(
         "success",
-        "Pemeliharaan Cron selesai",
-        `${res.notificationsCreated} pengingat dibuat, ${res.orphanAssetsRemoved} objek R2 dibersihkan.`,
+        "Cron maintenance finished",
+        `${res.notificationsCreated} reminders created, ${res.orphanAssetsRemoved} R2 objects cleaned up.`,
       );
     },
   });
@@ -163,18 +163,18 @@ export function AdminSettingsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="SYSTEM / SETTINGS & BACKUP"
-        title="Pengaturan Sekolah, Brand Kit & Backup Data"
-        description="Atur identitas visual SMP Negeri 1 Dawe Kudus, kelola file Brand Kit di R2, serta unduh atau restore snapshot backup JSON."
+        title="School Settings, Brand Kit & Data Backup"
+        description="Configure SMP Negeri 1 Dawe Kudus visual identity, manage Brand Kit files in R2, and download or restore JSON backup snapshots."
       />
 
       {/* School Identity Form */}
       {form ? (
         <section className="ds-panel space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDEDED] pb-3">
-            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Identitas Visual Sekolah</h2>
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">School Visual Identity</h2>
             <label className="ds-btn-secondary cursor-pointer">
               <Upload className="h-3.5 w-3.5" />
-              {uploading ? "Mengunggah..." : "Ganti Logo Resmi Sekolah"}
+              {uploading ? "Uploading..." : "Replace Official School Logo"}
               <input
                 type="file"
                 accept="image/svg+xml,image/png,image/webp"
@@ -186,7 +186,7 @@ export function AdminSettingsPage() {
 
           <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Nama Sekolah</label>
+              <label className="ds-label">School Name</label>
               <input
                 type="text"
                 value={form.schoolName}
@@ -195,7 +195,7 @@ export function AdminSettingsPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Nama Aplikasi</label>
+              <label className="ds-label">Application Title</label>
               <input
                 type="text"
                 value={form.appTitle}
@@ -213,7 +213,7 @@ export function AdminSettingsPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Motto Sekolah</label>
+              <label className="ds-label">School Motto</label>
               <input
                 type="text"
                 value={form.motto}
@@ -222,7 +222,7 @@ export function AdminSettingsPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Website Resmi</label>
+              <label className="ds-label">Official Website</label>
               <input
                 type="url"
                 placeholder="https://smp1dawekudus.sch.id"
@@ -232,7 +232,7 @@ export function AdminSettingsPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Handle Instagram Resmi</label>
+              <label className="ds-label">Official Instagram Handle</label>
               <input
                 type="text"
                 placeholder="@smp1dawe"
@@ -242,7 +242,7 @@ export function AdminSettingsPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="ds-label">URL Instagram Resmi</label>
+              <label className="ds-label">Official Instagram URL</label>
               <input
                 type="url"
                 placeholder="https://www.instagram.com/smp1dawe/"
@@ -252,7 +252,7 @@ export function AdminSettingsPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="ds-label">Hashtag Resmi</label>
+              <label className="ds-label">Official Hashtags</label>
               <input
                 type="text"
                 value={form.officialHashtags}
@@ -261,7 +261,7 @@ export function AdminSettingsPage() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="ds-label">Aturan Penggunaan Brand (1 baris per aturan)</label>
+              <label className="ds-label">Brand Usage Rules (1 line per rule)</label>
               <textarea
                 rows={4}
                 value={rulesText}
@@ -278,7 +278,7 @@ export function AdminSettingsPage() {
               onClick={() => saveBrandMutation.mutate()}
               className="ds-btn-primary"
             >
-              <Save className="h-3.5 w-3.5" /> Simpan Identitas Sekolah
+              <Save className="h-3.5 w-3.5" /> Save School Identity
             </button>
           </div>
         </section>
@@ -288,7 +288,7 @@ export function AdminSettingsPage() {
       <section className="ds-panel space-y-4 p-5">
         <div className="border-b border-[#EDEDED] pb-3">
           <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-            Kelola Aset Unduhan Brand Kit (R2)
+            Manage Brand Kit Download Assets (R2)
           </h2>
         </div>
         <div className="grid gap-2.5 rounded-md border border-[#E5E5E5] bg-[#FAFAFA] p-3.5 sm:grid-cols-4">
@@ -301,20 +301,20 @@ export function AdminSettingsPage() {
             }
             className="ds-select"
           >
-            <option value="logo">Logo Resmi</option>
-            <option value="graphic_element">Elemen Grafis / Pattern</option>
-            <option value="guideline_doc">Dokumen Pedoman (PDF)</option>
+            <option value="logo">Official Logo</option>
+            <option value="graphic_element">Graphic Element / Pattern</option>
+            <option value="guideline_doc">Guideline Document (PDF)</option>
           </select>
           <input
             type="text"
-            placeholder="Judul Aset (mis. Logo PNG)"
+            placeholder="Asset Title (e.g., PNG Logo)"
             value={newAssetTitle}
             onChange={(e) => setNewAssetTitle(e.target.value)}
             className="ds-input"
           />
           <input
             type="text"
-            placeholder="Keterangan singkat"
+            placeholder="Short description"
             value={newAssetDesc}
             onChange={(e) => setNewAssetDesc(e.target.value)}
             className="ds-input"
@@ -341,7 +341,7 @@ export function AdminSettingsPage() {
                 type="button"
                 onClick={() => deleteBrandAssetMutation.mutate(a.id)}
                 className="flex h-7 w-7 items-center justify-center rounded text-[#737373] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
-                title="Hapus aset"
+                title="Delete asset"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -356,19 +356,19 @@ export function AdminSettingsPage() {
           <div className="flex items-center gap-2">
             <DatabaseBackup className="h-4 w-4 text-[#0A0A0A]" />
             <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-              Snapshot Backup &amp; Restore JSON
+              Snapshot Backup &amp; JSON Restore
             </h2>
           </div>
           <p className="text-[13px] text-[#525252]">
-            Unduh cadangan lengkap seluruh template, pack, kegiatan, tugas, dan daftar guru dalam 1
-            file JSON untuk disimpan ke Google Drive sekolah.
+            Download a complete backup of all templates, packs, events, tasks, and teacher accounts
+            in 1 JSON file for safe storage in the school Google Drive.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <a href="/api/system/backup.json" className="ds-btn-primary">
-              <DatabaseBackup className="h-3.5 w-3.5" /> Unduh Snapshot JSON
+              <DatabaseBackup className="h-3.5 w-3.5" /> Download JSON Snapshot
             </a>
             <label className="ds-btn-secondary cursor-pointer">
-              <RefreshCw className="h-3.5 w-3.5" /> Restore dari File JSON
+              <RefreshCw className="h-3.5 w-3.5" /> Restore from JSON File
               <input
                 type="file"
                 accept=".json,application/json"
@@ -381,11 +381,11 @@ export function AdminSettingsPage() {
 
         <div className="ds-panel space-y-3 p-5">
           <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-            Pemeliharaan Otomatis (Cron 07:00 WIB)
+            Automated Maintenance (Cron 07:00 WIB)
           </h2>
           <p className="text-[13px] text-[#525252]">
-            Berjalan otomatis setiap hari pukul 07.00 WIB untuk mengirim pengingat
-            H-3/H-1/Terlambat, membersihkan upload R2 gantung, dan merotasi log &gt;365 hari.
+            Runs automatically every day at 07:00 WIB to send H-3/H-1/Overdue reminders, clean up
+            dangling R2 uploads, and rotate audit logs older than 365 days.
           </p>
           <button
             type="button"
@@ -393,7 +393,7 @@ export function AdminSettingsPage() {
             onClick={() => runCronMutation.mutate()}
             className="ds-btn-secondary"
           >
-            <Play className="h-3.5 w-3.5" /> Jalankan Cek Pemeliharaan Sekarang
+            <Play className="h-3.5 w-3.5" /> Run Maintenance Check Now
           </button>
         </div>
       </section>
@@ -402,7 +402,7 @@ export function AdminSettingsPage() {
       <section className="ds-panel overflow-hidden">
         <div className="flex items-center gap-2 border-b border-[#E5E5E5] px-5 py-3.5">
           <History className="h-4 w-4 text-[#0A0A0A]" />
-          <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Log Aktivitas Terbaru</h2>
+          <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Recent Activity Logs</h2>
         </div>
         <div className="max-h-80 divide-y divide-[#EDEDED] overflow-y-auto px-5 text-[13px]">
           {(logs ?? []).map((log) => (

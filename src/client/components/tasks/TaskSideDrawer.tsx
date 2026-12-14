@@ -110,9 +110,9 @@ export function TaskSideDrawer({
       }),
     onSuccess: () => {
       invalidateAll();
-      toast("success", "Progres tugas desain disimpan.");
+      toast("success", "Design task progress saved.");
     },
-    onError: (err: Error) => toast("error", "Gagal menyimpan progres", err.message),
+    onError: (err: Error) => toast("error", "Failed to save progress", err.message),
   });
 
   const reviewMutation = useMutation({
@@ -126,10 +126,10 @@ export function TaskSideDrawer({
       setReviewNotes("");
       toast(
         "success",
-        decision === "approve" ? "Tugas disetujui (Selesai)!" : "Catatan revisi dikirim ke PIC.",
+        decision === "approve" ? "Task approved (Done)!" : "Revision notes sent to PIC.",
       );
     },
-    onError: (err: Error) => toast("error", "Gagal memproses review", err.message),
+    onError: (err: Error) => toast("error", "Failed to process review", err.message),
   });
 
   const pubMutation = useMutation({
@@ -143,9 +143,9 @@ export function TaskSideDrawer({
       }),
     onSuccess: () => {
       invalidateAll();
-      toast("success", "Portofolio hasil tayang / cetak tersimpan.");
+      toast("success", "Publication / print portfolio saved.");
     },
-    onError: (err: Error) => toast("error", "Gagal menyimpan portofolio", err.message),
+    onError: (err: Error) => toast("error", "Failed to save portfolio", err.message),
   });
 
   const commentMutation = useMutation({
@@ -158,7 +158,7 @@ export function TaskSideDrawer({
       setCommentText("");
       queryClient.invalidateQueries({ queryKey: ["task-detail", taskId] });
     },
-    onError: (err: Error) => toast("error", "Gagal mengirim komentar", err.message),
+    onError: (err: Error) => toast("error", "Failed to post comment", err.message),
   });
 
   const task = data?.task;
@@ -169,7 +169,7 @@ export function TaskSideDrawer({
     <SideDrawer
       open={Boolean(taskId)}
       onClose={onClose}
-      title={task ? task.title : "Detail Tugas Desain"}
+      title={task ? task.title : "Design Task Details"}
       subtitle={task ? `${task.eventCode} — ${task.eventTitle}` : undefined}
     >
       {isLoading || !task ? (
@@ -189,8 +189,7 @@ export function TaskSideDrawer({
                 </span>
               </div>
               <p className="text-[13px] text-[#404040]">
-                PIC:{" "}
-                <strong className="text-[#0A0A0A]">{task.picName ?? "Belum ditugaskan"}</strong>
+                PIC: <strong className="text-[#0A0A0A]">{task.picName ?? "Unassigned"}</strong>
                 {task.formatName ? ` • Format: ${task.formatName}` : ""}
               </p>
             </div>
@@ -202,7 +201,7 @@ export function TaskSideDrawer({
                 rel="noopener noreferrer"
                 className="ds-btn-secondary"
               >
-                <MessageCircle className="h-3.5 w-3.5" /> Pengingat WA PIC
+                <MessageCircle className="h-3.5 w-3.5" /> PIC WA Reminder
               </a>
             ) : null}
           </div>
@@ -220,7 +219,7 @@ export function TaskSideDrawer({
                 ) : null}
                 <div className="min-w-0">
                   <p className="font-mono text-[11px] font-medium text-[#737373]">
-                    Template Rujukan ({task.templateCode})
+                    Reference Template ({task.templateCode})
                   </p>
                   <button
                     type="button"
@@ -242,7 +241,7 @@ export function TaskSideDrawer({
                   rel="noopener noreferrer"
                   className="ds-btn-primary min-h-[34px] text-[12px]"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" /> Buka Master Canva
+                  <ExternalLink className="h-3.5 w-3.5" /> Open Canva Master
                 </a>
               ) : null}
             </div>
@@ -250,18 +249,18 @@ export function TaskSideDrawer({
 
           {/* Review Feedback Banner */}
           {task.reviewNotes ? (
-            <Callout title="Catatan Review Terakhir">{task.reviewNotes}</Callout>
+            <Callout title="Latest Review Notes">{task.reviewNotes}</Callout>
           ) : null}
 
           {/* PIC Submission & Progress Form */}
           {canEditProgress && task.status !== "done" && task.status !== "cancelled" ? (
             <div className="ds-panel space-y-3 p-4">
               <h3 className="text-[14px] font-semibold text-[#0A0A0A]">
-                Progres &amp; Pengumpulan Hasil Canva PIC
+                Progress &amp; PIC Canva Design Submission
               </h3>
 
               <div>
-                <label className="ds-label">Tautan Hasil Edit Canva (Milik PIC)</label>
+                <label className="ds-label">Edited Canva Design URL (Owned by PIC)</label>
                 <input
                   type="url"
                   placeholder="https://www.canva.com/design/..."
@@ -272,7 +271,7 @@ export function TaskSideDrawer({
               </div>
 
               <div>
-                <label className="ds-label">Catatan Tugas</label>
+                <label className="ds-label">Task Notes</label>
                 <textarea
                   rows={2}
                   value={notes}
@@ -289,9 +288,9 @@ export function TaskSideDrawer({
                   }
                   className="ds-select w-auto font-medium"
                 >
-                  <option value="todo">○ Belum dibuat</option>
-                  <option value="in_progress">◐ Sedang dikerjakan</option>
-                  <option value="in_review">◈ Ajukan Review</option>
+                  <option value="todo">○ Not Started</option>
+                  <option value="in_progress">◐ In Progress</option>
+                  <option value="in_review">◈ Request Review</option>
                 </select>
 
                 <div className="flex gap-2">
@@ -301,7 +300,7 @@ export function TaskSideDrawer({
                     onClick={() => progressMutation.mutate(undefined)}
                     className="ds-btn-secondary"
                   >
-                    Simpan Progres
+                    Save Progress
                   </button>
                   <button
                     type="button"
@@ -309,7 +308,7 @@ export function TaskSideDrawer({
                     onClick={() => progressMutation.mutate("in_review")}
                     className="ds-btn-primary"
                   >
-                    Kirim untuk Review
+                    Submit for Review
                   </button>
                 </div>
               </div>
@@ -321,7 +320,7 @@ export function TaskSideDrawer({
             <div className="ds-panel space-y-3 bg-[#FAFAFA] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[14px] font-semibold text-[#0A0A0A]">
-                  Panel Review Koordinator / Admin
+                  Coordinator / Admin Review Panel
                 </h3>
                 {task.submissionCanvaUrl ? (
                   <a
@@ -330,14 +329,14 @@ export function TaskSideDrawer({
                     rel="noopener noreferrer"
                     className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
                   >
-                    <ExternalLink className="h-3 w-3" /> Periksa Desain PIC
+                    <ExternalLink className="h-3 w-3" /> Inspect PIC Design
                   </a>
                 ) : null}
               </div>
 
               <textarea
                 rows={2}
-                placeholder="Tuliskan apresiasi atau catatan revisi untuk Guru PIC..."
+                placeholder="Write appreciation or revision feedback for the PIC Teacher..."
                 value={reviewNotes}
                 onChange={(e) => setReviewNotes(e.target.value)}
                 className="ds-textarea"
@@ -350,7 +349,7 @@ export function TaskSideDrawer({
                   onClick={() => reviewMutation.mutate("request_revision")}
                   className="ds-btn-secondary"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> Minta Revisi
+                  <RotateCcw className="h-3.5 w-3.5" /> Request Revision
                 </button>
                 <button
                   type="button"
@@ -358,7 +357,7 @@ export function TaskSideDrawer({
                   onClick={() => reviewMutation.mutate("approve")}
                   className="ds-btn-primary"
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Setujui (Selesai)
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Approve (Done)
                 </button>
               </div>
             </div>
@@ -370,7 +369,7 @@ export function TaskSideDrawer({
             <div className="ds-panel space-y-3 bg-[#FAFAFA] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0A0A0A]">
-                  <Globe className="h-4 w-4" /> Portofolio Hasil Tayang / Status Cetak
+                  <Globe className="h-4 w-4" /> Published Post / Print Status Portfolio
                 </h3>
                 <a
                   href={brand?.instagramUrl || "https://www.instagram.com/smp1dawe/"}
@@ -384,14 +383,14 @@ export function TaskSideDrawer({
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <input
                   type="url"
-                  placeholder="Link postingan IG (@smp1dawe) / web sekolah"
+                  placeholder="IG post link (@smp1dawe) / school website"
                   value={publishedUrl}
                   onChange={(e) => setPublishedUrl(e.target.value)}
                   className="ds-input"
                 />
                 <input
                   type="text"
-                  placeholder="Status cetak (mis. Sudah dicetak 2 banner)"
+                  placeholder="Print status (e.g., 2 banners printed)"
                   value={printNotes}
                   onChange={(e) => setPrintNotes(e.target.value)}
                   className="ds-input"
@@ -404,7 +403,7 @@ export function TaskSideDrawer({
                   onClick={() => pubMutation.mutate()}
                   className="ds-btn-primary"
                 >
-                  Simpan Portofolio Publikasi
+                  Save Publication Portfolio
                 </button>
               </div>
             </div>
@@ -413,7 +412,7 @@ export function TaskSideDrawer({
           {/* Two-way Discussion & Activity History */}
           <div className="space-y-3 border-t border-[#E5E5E5] pt-4">
             <h3 className="text-[14px] font-semibold text-[#0A0A0A]">
-              Riwayat Aktivitas &amp; Diskusi ({data.comments.length})
+              Activity &amp; Discussion History ({data.comments.length})
             </h3>
             <div className="space-y-2">
               {data.comments.map((cm) => (
@@ -439,7 +438,7 @@ export function TaskSideDrawer({
             >
               <input
                 type="text"
-                placeholder="Tulis komentar atau pertanyaan..."
+                placeholder="Write a comment or question..."
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 className="ds-input flex-1"
@@ -449,7 +448,7 @@ export function TaskSideDrawer({
                 disabled={commentMutation.isPending}
                 className="ds-btn-primary shrink-0"
               >
-                <Send className="h-3.5 w-3.5" /> Kirim
+                <Send className="h-3.5 w-3.5" /> Send
               </button>
             </form>
           </div>

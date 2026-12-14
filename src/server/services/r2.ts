@@ -37,7 +37,7 @@ export async function createR2PresignedPutUrl(
   const bucketName = env.R2_BUCKET_NAME?.trim() || "spensadahub-assets";
 
   if (!accountId || !accessKeyId || !secretAccessKey) {
-    throw new Error("Kredensial S3 R2 belum dikonfigurasi.");
+    throw new Error("R2 S3 credentials are not configured.");
   }
 
   const client = new AwsClient({

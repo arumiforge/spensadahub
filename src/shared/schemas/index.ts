@@ -33,47 +33,50 @@ export function detectCanvaLinkType(raw: string): "template" | "design_view" {
 export const canvaUrlSchema = z
   .string()
   .trim()
-  .url("URL Canva harus berupa tautan web yang valid.")
-  .refine(isValidCanvaUrl, "Tautan harus berasal dari domain resmi https://www.canva.com/");
+  .url("Canva URL must be a valid web link.")
+  .refine(isValidCanvaUrl, "Link must belong to the official https://www.canva.com/ domain.");
 
 export const optionalHttpsUrlSchema = z
   .string()
   .trim()
   .refine(
     (val) => val === "" || /^https?:\/\/.+/.test(val),
-    "URL harus diawali http:// atau https://",
+    "URL must start with http:// or https://",
   )
   .optional()
   .nullable();
 
 export const setupBootstrapSchema = z.object({
-  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100),
-  email: z.string().trim().toLowerCase().email("Email tidak valid"),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
   username: z
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9._-]{3,32}$/, "Username 3–32 karakter (huruf kecil, angka, titik, - atau _)")
+    .regex(
+      /^[a-z0-9._-]{3,32}$/,
+      "Username must be 3–32 characters (lowercase letters, numbers, dot, - or _)",
+    )
     .optional(),
   whatsapp: z.string().trim().max(25).optional(),
-  password: z.string().min(8, "Password minimal 8 karakter").max(128),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128),
   seedInitialData: z.boolean().default(true),
 });
 
 export const loginSchema = z.object({
-  identifier: z.string().trim().min(2, "Masukkan email atau username").max(150),
-  password: z.string().min(1, "Masukkan password").max(128),
+  identifier: z.string().trim().min(2, "Enter your email or username").max(150),
+  password: z.string().min(1, "Enter your password").max(128),
   turnstileToken: z.string().optional(),
 });
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().optional(),
-  newPassword: z.string().min(8, "Password baru minimal 8 karakter").max(128),
+  newPassword: z.string().min(8, "New password must be at least 8 characters").max(128),
 });
 
 export const createUserSchema = z.object({
-  name: z.string().trim().min(2, "Nama wajib diisi").max(100),
-  email: z.string().trim().toLowerCase().email("Email tidak valid"),
+  name: z.string().trim().min(2, "Name is required").max(100),
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
   username: z
     .string()
     .trim()
@@ -173,13 +176,13 @@ export const templatePreviewSlideInputSchema = z.object({
 });
 
 export const templateInputSchema = z.object({
-  title: z.string().trim().min(2, "Nama template minimal 2 karakter").max(160),
-  categoryId: z.string().min(1, "Kategori wajib dipilih"),
+  title: z.string().trim().min(2, "Template title must be at least 2 characters").max(160),
+  categoryId: z.string().min(1, "Category is required"),
   subcategoryId: z.string().optional().nullable(),
-  formatId: z.string().min(1, "Format wajib dipilih"),
-  themeId: z.string().min(1, "Tema warna wajib dipilih"),
-  width: z.number().positive("Lebar harus lebih dari 0"),
-  height: z.number().positive("Tinggi harus lebih dari 0"),
+  formatId: z.string().min(1, "Format is required"),
+  themeId: z.string().min(1, "Color theme is required"),
+  width: z.number().positive("Width must be greater than 0"),
+  height: z.number().positive("Height must be greater than 0"),
   unit: sizeUnitSchema,
   orientation: orientationSchema,
   ratio: z.string().trim().min(1).max(40),
@@ -187,7 +190,7 @@ export const templateInputSchema = z.object({
   canvaUrl: canvaUrlSchema,
   coverAssetId: z.string().optional().nullable(),
   slides: z.array(templatePreviewSlideInputSchema).max(12).optional().default([]),
-  description: z.string().trim().min(5, "Deskripsi singkat wajib diisi").max(2000),
+  description: z.string().trim().min(5, "Short description is required").max(2000),
   tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
   printSpecs: z.string().trim().max(1000).optional().default(""),
   captionTemplate: z.string().trim().max(2000).optional().default(""),
@@ -216,7 +219,7 @@ export const bulkTemplateCsvRowSchema = z.object({
     .trim()
     .max(2000)
     .optional()
-    .default("Template resmi SMP Negeri 1 Dawe Kudus."),
+    .default("Official template of SMP Negeri 1 Dawe Kudus."),
   tags: z.string().trim().optional().default(""),
   printSpecs: z.string().trim().max(1000).optional().default(""),
   captionTemplate: z.string().trim().max(2000).optional().default(""),
@@ -242,7 +245,7 @@ export const templatePackInputSchema = z.object({
         itemLabel: z.string().trim().min(1).max(120),
       }),
     )
-    .min(1, "Minimal 1 template dalam pack")
+    .min(1, "Include at least 1 template in the pack")
     .max(30),
 });
 
@@ -293,7 +296,7 @@ export const taskReviewSchema = z.object({
 });
 
 export const taskCommentSchema = z.object({
-  message: z.string().trim().min(1, "Komentar tidak boleh kosong").max(1500),
+  message: z.string().trim().min(1, "Comment cannot be empty").max(1500),
 });
 
 export const taskPublicationSchema = z.object({
@@ -302,7 +305,7 @@ export const taskPublicationSchema = z.object({
 });
 
 export const templateRequestInputSchema = z.object({
-  title: z.string().trim().min(3, "Judul kebutuhan minimal 3 karakter").max(160),
+  title: z.string().trim().min(3, "Request title must be at least 3 characters").max(160),
   eventName: z.string().trim().max(160).optional().default(""),
   categoryId: z.string().optional().nullable(),
   formatId: z.string().optional().nullable(),
@@ -311,7 +314,7 @@ export const templateRequestInputSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional()
     .nullable(),
-  description: z.string().trim().min(5, "Jelaskan kebutuhan desain secara singkat").max(2000),
+  description: z.string().trim().min(5, "Briefly describe your design requirements").max(2000),
   referenceNotes: z.string().trim().max(1000).optional().default(""),
 });
 

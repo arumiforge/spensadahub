@@ -67,22 +67,22 @@ export function RoleBadge({ role }: { role: UserRole }) {
 export function RequestStatusBadge({ status }: { status: string }) {
   const map = {
     fulfilled: {
-      label: "Tersedia",
+      label: "Available",
       dot: "●",
       cls: "bg-[#0A0A0A] text-white border-[#0A0A0A]",
     },
     in_progress: {
-      label: "Diproses",
+      label: "In Progress",
       dot: "◐",
       cls: "bg-[#F5F5F5] text-[#0A0A0A] border-[#A3A3A3]",
     },
     declined: {
-      label: "Ditolak",
+      label: "Declined",
       dot: "×",
       cls: "bg-[#FAFAFA] text-[#737373] border-[#D4D4D4] line-through",
     },
     pending: {
-      label: "Menunggu",
+      label: "Pending",
       dot: "○",
       cls: "bg-white text-[#0A0A0A] border-[#0A0A0A] border-dashed",
     },

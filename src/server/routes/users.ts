@@ -80,7 +80,7 @@ export const usersRoutes = new Hono<AppEnv>()
       where: (u, { eq: eqCol }) => eqCol(u.email, body.email),
     });
     if (dup) {
-      return fail(c, 409, "EMAIL_EXISTS", "Email sudah terdaftar di portal.");
+      return fail(c, 409, "EMAIL_EXISTS", "Email is already registered in the portal.");
     }
 
     const id = generateId();
@@ -90,7 +90,7 @@ export const usersRoutes = new Hono<AppEnv>()
         body.email
           .split("@")[0]
           ?.replace(/[^a-z0-9._-]/g, "")
-          .slice(0, 24) ?? "guru"
+          .slice(0, 24) ?? "teacher"
       }-${id.slice(-4).toLowerCase()}`;
 
     const initialPassword = body.password ?? null;
@@ -115,7 +115,7 @@ export const usersRoutes = new Hono<AppEnv>()
       action: "user.create",
       entityType: "user",
       entityId: id,
-      summary: `Mendaftarkan pengguna ${body.name} (${body.email}) sebagai ${body.role}`,
+      summary: `Registered user ${body.name} (${body.email}) as ${body.role}`,
       ipAddress: c.get("clientIp"),
     });
 
@@ -130,23 +130,13 @@ export const usersRoutes = new Hono<AppEnv>()
     const existing = await db.query.users.findFirst({
       where: (u, { eq: eqCol }) => eqCol(u.id, id),
     });
-    if (!existing) return fail(c, 404, "USER_NOT_FOUND", "Pengguna tidak ditemukan.");
+    if (!existing) return fail(c, 404, "USER_NOT_FOUND", "User not found.");
 
     if (id === currentUser.id && body.isActive === false) {
-      return fail(
-        c,
-        400,
-        "CANNOT_DEACTIVATE_SELF",
-        "Anda tidak dapat menonaktifkan akun Anda sendiri.",
-      );
+      return fail(c, 400, "CANNOT_DEACTIVATE_SELF", "You cannot deactivate your own account.");
     }
     if (id === currentUser.id && body.role && body.role !== "super_admin") {
-      return fail(
-        c,
-        400,
-        "CANNOT_DEMOTE_SELF",
-        "Super Admin tidak dapat menurunkan role dirinya sendiri.",
-      );
+      return fail(c, 400, "CANNOT_DEMOTE_SELF", "Super Admin cannot demote their own role.");
     }
 
     await db
@@ -168,7 +158,7 @@ export const usersRoutes = new Hono<AppEnv>()
       action: "user.update",
       entityType: "user",
       entityId: id,
-      summary: `Memperbarui data pengguna ${existing.name}`,
+      summary: `Updated user profile for ${existing.name}`,
       ipAddress: c.get("clientIp"),
     });
 
@@ -182,7 +172,7 @@ export const usersRoutes = new Hono<AppEnv>()
     const existing = await db.query.users.findFirst({
       where: (u, { eq: eqCol }) => eqCol(u.id, id),
     });
-    if (!existing) return fail(c, 404, "USER_NOT_FOUND", "Pengguna tidak ditemukan.");
+    if (!existing) return fail(c, 404, "USER_NOT_FOUND", "User not found.");
 
     const tempPassword = generateReadableTempPassword(10);
     const passwordHash = await hashPassword(tempPassword);
@@ -190,14 +180,14 @@ export const usersRoutes = new Hono<AppEnv>()
     await db.update(users).set({ passwordHash, updatedAt: nowIsoUtc() }).where(eq(users.id, id));
 
     const reqUrl = new URL(c.req.url);
-    const message = `Assalamu'alaikum Bapak/Ibu ${existing.name}, berikut akses sementara Portal SPENSADA HUB (${reqUrl.origin}):\nEmail: ${existing.email}\nPassword Sementara: ${tempPassword}\nMohon segera ganti password setelah masuk.`;
+    const message = `Hello ${existing.name}, here are your temporary login credentials for SPENSADA HUB (${reqUrl.origin}):\nEmail: ${existing.email}\nTemporary Password: ${tempPassword}\nPlease change your password after signing in.`;
 
     await recordAuditLog(db, {
       actorUserId: currentUser.id,
       action: "user.reset_password",
       entityType: "user",
       entityId: id,
-      summary: `Mereset password pengguna ${existing.name}`,
+      summary: `Reset password for user ${existing.name}`,
       ipAddress: c.get("clientIp"),
     });
 
@@ -236,7 +226,7 @@ export const usersRoutes = new Hono<AppEnv>()
           row.email
             .split("@")[0]
             ?.replace(/[^a-z0-9._-]/g, "")
-            .slice(0, 24) ?? "guru"
+            .slice(0, 24) ?? "teacher"
         }-${id.slice(-4).toLowerCase()}`;
         const rawPw = row.password || generateReadableTempPassword(10);
         const pwHash = await hashPassword(rawPw);
@@ -265,7 +255,7 @@ export const usersRoutes = new Hono<AppEnv>()
         action: "user.import_csv",
         entityType: "user",
         entityId: "bulk",
-        summary: `Mengimpor ${createdCount} akun guru/staf via CSV (${skippedCount} duplikat dilewati)`,
+        summary: `Imported ${createdCount} teacher/staff accounts via CSV (${skippedCount} duplicates skipped)`,
         ipAddress: c.get("clientIp"),
       });
 

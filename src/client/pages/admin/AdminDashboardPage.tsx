@@ -91,8 +91,8 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="OPERATIONS / ANALYTICS"
-        title="Dashboard Publikasi Sekolah"
-        description={`Ringkasan status template, progres kegiatan TA ${data.academicYear?.name ?? ""}, dan antrean deadline (WIB: ${formatWibDate(data.todayWib, "long")}).`}
+        title="School Publication Dashboard"
+        description={`Template readiness summary, AY ${data.academicYear?.name ?? ""} event progress, and deadline queue (WIB: ${formatWibDate(data.todayWib, "long")}).`}
         actions={
           <>
             <button
@@ -100,14 +100,14 @@ export function AdminDashboardPage() {
               onClick={() => navigate("/admin/templates")}
               className="ds-btn-secondary"
             >
-              Kelola Template
+              Manage Templates
             </button>
             <button
               type="button"
               onClick={() => navigate("/admin/tasks")}
               className="ds-btn-primary"
             >
-              Kelola Tugas &amp; Review
+              Manage Tasks &amp; Reviews
             </button>
           </>
         }
@@ -118,29 +118,29 @@ export function AdminDashboardPage() {
         columns={4}
         items={[
           {
-            label: "Template Aktif",
+            label: "Active Templates",
             value: stats.activeTemplates,
-            sublabel: `Dari total ${stats.totalTemplates} template`,
+            sublabel: `Out of ${stats.totalTemplates} total templates`,
             onClick: () => navigate("/admin/templates"),
           },
           {
-            label: "Kegiatan Tahun Ini",
+            label: "Events This Year",
             value: stats.totalEvents,
-            sublabel: `${stats.pendingRequests} request guru menunggu`,
+            sublabel: `${stats.pendingRequests} teacher requests pending`,
             onClick: () => navigate("/admin/requests"),
           },
           {
-            label: "Desain Aktif / Review",
+            label: "Active Designs / Review",
             value: stats.activeDesignTasks,
-            sublabel: `${stats.inReviewTasks} review • ${stats.doneTasks} selesai`,
+            sublabel: `${stats.inReviewTasks} in review • ${stats.doneTasks} done`,
             onClick: () => navigate("/admin/tasks"),
           },
           {
-            label: "Tugas Terlambat",
+            label: "Overdue Tasks",
             value: stats.overdueTasks,
             sublabel:
-              stats.overdueTasks > 0 ? "Perlu pengingat PIC segera" : "Semua deadline terkendali",
-            badge: stats.overdueTasks > 0 ? "PERLU TINDAKAN" : undefined,
+              stats.overdueTasks > 0 ? "Needs PIC reminder right away" : "All deadlines on track",
+            badge: stats.overdueTasks > 0 ? "ACTION NEEDED" : undefined,
             onClick: () => navigate("/admin/tasks"),
           },
         ]}
@@ -150,20 +150,20 @@ export function AdminDashboardPage() {
       <div className="grid gap-5 lg:grid-cols-12">
         <div className="ds-panel p-5 lg:col-span-6">
           <div className="flex items-center justify-between border-b border-[#EDEDED] pb-3">
-            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Antrean Deadline Terdekat</h2>
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Upcoming Deadline Queue</h2>
             <button
               type="button"
               onClick={() => navigate("/admin/tasks")}
               className="text-[12px] font-semibold text-[#0A0A0A] hover:underline"
             >
-              Semua Tugas →
+              All Tasks →
             </button>
           </div>
 
           <div className="mt-3.5 space-y-2">
             {!upcomingDeadlines.length ? (
               <p className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-5 text-center text-[13px] text-[#737373]">
-                Tidak ada deadline tertunda.
+                No pending deadlines.
               </p>
             ) : (
               upcomingDeadlines.map((dl) => {
@@ -224,14 +224,14 @@ export function AdminDashboardPage() {
           <div className="ds-panel p-5">
             <div className="flex items-center justify-between border-b border-[#EDEDED] pb-3">
               <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#0A0A0A]">
-                <BarChart3 className="h-4 w-4" /> Progress Publikasi Bulan Ini
+                <BarChart3 className="h-4 w-4" /> Monthly Publication Progress
               </h2>
               <span className="ds-code">{monthlyProgress.monthLabel}</span>
             </div>
             <div className="mt-4">
               <div className="flex items-center justify-between font-mono text-[12.5px] font-semibold text-[#0A0A0A]">
                 <span>
-                  {monthlyProgress.done}/{monthlyProgress.total} desain selesai bulan ini
+                  {monthlyProgress.done}/{monthlyProgress.total} designs completed this month
                 </span>
                 <span>{monthlyProgress.pct}%</span>
               </div>
@@ -243,9 +243,7 @@ export function AdminDashboardPage() {
 
           <div className="ds-panel p-5">
             <div className="border-b border-[#EDEDED] pb-3">
-              <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-                Progress Berdasarkan Kegiatan
-              </h2>
+              <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Progress by Event</h2>
             </div>
             <div className="mt-4 space-y-3">
               {eventProgress.map((ev) => (
@@ -278,18 +276,18 @@ export function AdminDashboardPage() {
         <div className="flex items-center gap-2 border-b border-[#E5E5E5] px-5 py-3.5">
           <Users className="h-4 w-4 text-[#0A0A0A]" />
           <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-            Beban Kerja Penanggung Jawab (PIC)
+            Person in Charge (PIC) Workload
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="ds-table">
             <thead>
               <tr>
-                <th>Nama Guru / Staf</th>
-                <th>Total Tugas</th>
-                <th>Sedang Berjalan</th>
-                <th>Selesai</th>
-                <th>Terlambat</th>
+                <th>Teacher / Staff Name</th>
+                <th>Total Tasks</th>
+                <th>Active</th>
+                <th>Done</th>
+                <th>Overdue</th>
               </tr>
             </thead>
             <tbody>

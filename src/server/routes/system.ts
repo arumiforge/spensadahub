@@ -36,7 +36,7 @@ export const systemRoutes = new Hono<AppEnv>()
       c,
       logs.map((l) => ({
         ...l,
-        actorName: l.actorUserId ? (userMap.get(l.actorUserId)?.name ?? "Pengguna") : "Sistem",
+        actorName: l.actorUserId ? (userMap.get(l.actorUserId)?.name ?? "User") : "System",
       })),
     );
   })
@@ -47,7 +47,7 @@ export const systemRoutes = new Hono<AppEnv>()
       action: "system.run_maintenance",
       entityType: "system",
       entityId: "cron",
-      summary: `Menjalankan pemeliharaan manual (${summary.notificationsCreated} pengingat, ${summary.orphanAssetsRemoved} aset R2 dibersihkan)`,
+      summary: `Ran manual maintenance (${summary.notificationsCreated} reminders, ${summary.orphanAssetsRemoved} orphan R2 assets removed)`,
       ipAddress: c.get("clientIp"),
     });
     return ok(c, summary);
@@ -228,7 +228,7 @@ export const systemRoutes = new Hono<AppEnv>()
             id: row.id,
             name: row.name,
             slug: row.slug,
-            mediaType: String(row.mediaType ?? "Desain"),
+            mediaType: String(row.mediaType ?? "Design"),
             defaultWidth: Number(row.defaultWidth ?? 1080),
             defaultHeight: Number(row.defaultHeight ?? 1080),
             defaultUnit: (row.defaultUnit as "cm" | "px" | "mm") ?? "px",
@@ -356,7 +356,7 @@ export const systemRoutes = new Hono<AppEnv>()
             id: row.id,
             packId: row.packId,
             templateId: row.templateId,
-            itemLabel: String(row.itemLabel ?? "Desain"),
+            itemLabel: String(row.itemLabel ?? "Design"),
             sortOrder: Number(row.sortOrder ?? 1),
           })
           .onConflictDoNothing();
@@ -453,7 +453,7 @@ export const systemRoutes = new Hono<AppEnv>()
       action: "system.restore_backup",
       entityType: "system",
       entityId: "backup",
-      summary: `Merestore snapshot backup JSON (${restoredCounts} entitas diproses)`,
+      summary: `Restored JSON backup snapshot (${restoredCounts} records processed)`,
       ipAddress: c.get("clientIp"),
     });
 

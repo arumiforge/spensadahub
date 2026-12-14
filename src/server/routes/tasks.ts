@@ -80,7 +80,7 @@ export const tasksRoutes = new Hono<AppEnv>()
           ? `/api/assets/seed-svg/${encodeURIComponent(tpl.coverFallbackSvgKey || tpl.code)}`
           : null;
 
-        const waMsg = `Assalamu'alaikum Bapak/Ibu ${pic?.name ?? ""}, pengingat tugas desain *${t.title}* untuk kegiatan *${ev.title}* (Deadline: ${formatWibDate(t.deadlineDate, "long")}).`;
+        const waMsg = `Hello ${pic?.name ?? ""}, reminder for design task *${t.title}* for event *${ev.title}* (Deadline: ${formatWibDate(t.deadlineDate, "long")}).`;
 
         return {
           ...t,
@@ -114,7 +114,7 @@ export const tasksRoutes = new Hono<AppEnv>()
     const task = await db.query.eventTasks.findFirst({
       where: (t, { eq: eqCol }) => eqCol(t.id, id),
     });
-    if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Tugas desain tidak ditemukan.");
+    if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Design task not found.");
 
     const [ev, fmt, tpl, pic, commentsRaw, allUsers] = await Promise.all([
       db.query.events.findFirst({ where: (e, { eq: eqCol }) => eqCol(e.id, task.eventId) }),
@@ -146,7 +146,7 @@ export const tasksRoutes = new Hono<AppEnv>()
       ? `/api/assets/seed-svg/${encodeURIComponent(tpl.coverFallbackSvgKey || tpl.code)}`
       : null;
 
-    const waMsg = `Assalamu'alaikum Bapak/Ibu ${pic?.name ?? ""}, pengingat tugas desain *${task.title}* untuk kegiatan *${ev?.title ?? ""}* (Deadline: ${formatWibDate(task.deadlineDate, "long")}).`;
+    const waMsg = `Hello ${pic?.name ?? ""}, reminder for design task *${task.title}* for event *${ev?.title ?? ""}* (Deadline: ${formatWibDate(task.deadlineDate, "long")}).`;
 
     return ok(c, {
       task: {
@@ -169,7 +169,7 @@ export const tasksRoutes = new Hono<AppEnv>()
       },
       comments: commentsRaw.map((cm) => ({
         ...cm,
-        authorName: cm.userId ? (userMap.get(cm.userId)?.name ?? "Pengguna") : "Sistem",
+        authorName: cm.userId ? (userMap.get(cm.userId)?.name ?? "User") : "System",
         authorRole: cm.userId ? (userMap.get(cm.userId)?.role ?? "teacher") : "super_admin",
       })),
     });
@@ -187,7 +187,7 @@ export const tasksRoutes = new Hono<AppEnv>()
       const ev = await db.query.events.findFirst({
         where: (e, { eq: eqCol }) => eqCol(e.id, body.eventId),
       });
-      if (!ev) return fail(c, 404, "EVENT_NOT_FOUND", "Kegiatan tidak ditemukan.");
+      if (!ev) return fail(c, 404, "EVENT_NOT_FOUND", "Event not found.");
 
       const existing = await db
         .select({ id: eventTasks.id })
@@ -219,7 +219,7 @@ export const tasksRoutes = new Hono<AppEnv>()
         entityId: id,
         code: ev.code,
         title: body.title,
-        subtitle: `Tugas Desain • ${ev.title}`,
+        subtitle: `Design Task • ${ev.title}`,
         tags: body.deadlineDate,
         body: body.notes,
       });
@@ -228,8 +228,8 @@ export const tasksRoutes = new Hono<AppEnv>()
         await pushNotification(db, {
           userId: body.picUserId,
           type: "task_assigned",
-          title: `Tugas Desain Baru: ${body.title}`,
-          body: `Kegiatan "${ev.title}" — batas waktu ${formatWibDate(body.deadlineDate, "long")}.`,
+          title: `New Design Task: ${body.title}`,
+          body: `Event "${ev.title}" — due ${formatWibDate(body.deadlineDate, "long")}.`,
           linkPath: `/my-tasks?task=${id}`,
         });
       }
@@ -239,7 +239,7 @@ export const tasksRoutes = new Hono<AppEnv>()
         action: "task.create",
         entityType: "event_task",
         entityId: id,
-        summary: `Menambahkan tugas "${body.title}" pada ${ev.code}`,
+        summary: `Added task "${body.title}" to ${ev.code}`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -259,7 +259,7 @@ export const tasksRoutes = new Hono<AppEnv>()
       const existing = await db.query.eventTasks.findFirst({
         where: (t, { eq: eqCol }) => eqCol(t.id, id),
       });
-      if (!existing) return fail(c, 404, "TASK_NOT_FOUND", "Tugas desain tidak ditemukan.");
+      if (!existing) return fail(c, 404, "TASK_NOT_FOUND", "Design task not found.");
 
       const now = nowIsoUtc();
       const nextStatus = body.status ?? existing.status;
@@ -301,7 +301,7 @@ export const tasksRoutes = new Hono<AppEnv>()
           entityId: id,
           code: ev.code,
           title: body.title ?? existing.title,
-          subtitle: `Tugas Desain • ${ev.title}`,
+          subtitle: `Design Task • ${ev.title}`,
           tags: body.deadlineDate ?? existing.deadlineDate,
           body: body.notes ?? existing.notes,
         });
@@ -311,8 +311,8 @@ export const tasksRoutes = new Hono<AppEnv>()
         await pushNotification(db, {
           userId: body.picUserId,
           type: "task_assigned",
-          title: `Penugasan Desain: ${body.title ?? existing.title}`,
-          body: `Anda ditetapkan sebagai PIC untuk kegiatan "${ev?.title ?? ""}".`,
+          title: `Design Assignment: ${body.title ?? existing.title}`,
+          body: `You have been assigned as PIC for event "${ev?.title ?? ""}".`,
           linkPath: `/my-tasks?task=${id}`,
         });
       }
@@ -329,7 +329,7 @@ export const tasksRoutes = new Hono<AppEnv>()
     const task = await db.query.eventTasks.findFirst({
       where: (t, { eq: eqCol }) => eqCol(t.id, id),
     });
-    if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Tugas desain tidak ditemukan.");
+    if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Design task not found.");
 
     const isManager = user.role === "super_admin" || user.role === "coordinator";
     if (!isManager && task.picUserId !== user.id) {
@@ -337,7 +337,7 @@ export const tasksRoutes = new Hono<AppEnv>()
         c,
         403,
         "FORBIDDEN",
-        "Hanya PIC tugas atau Koordinator yang dapat memperbarui progres ini.",
+        "Only the task PIC or a Coordinator can update this progress.",
       );
     }
 
@@ -346,7 +346,7 @@ export const tasksRoutes = new Hono<AppEnv>()
         c,
         400,
         "CANVA_LINK_REQUIRED",
-        "Tempelkan tautan hasil desain Canva terlebih dahulu sebelum mengajukan review.",
+        "Attach your Canva design link before submitting for review.",
       );
     }
 
@@ -375,8 +375,8 @@ export const tasksRoutes = new Hono<AppEnv>()
         message:
           body.comment?.trim() ||
           (body.status === "in_review"
-            ? "Mengajukan hasil desain Canva untuk direview Koordinator/Admin."
-            : `Mengubah status menjadi ${body.status}.`),
+            ? "Submitted Canva design link for Coordinator/Admin review."
+            : `Changed status to ${body.status}.`),
         canvaUrlSnapshot: nextSubmissionUrl,
         createdAt: now,
       });
@@ -393,8 +393,8 @@ export const tasksRoutes = new Hono<AppEnv>()
         await pushNotification(db, {
           userId: m.id,
           type: "review_submitted",
-          title: `Menunggu Review: ${task.title}`,
-          body: `${user.name} mengirimkan hasil desain Canva untuk direview.`,
+          title: `Awaiting Review: ${task.title}`,
+          body: `${user.name} submitted a Canva design for review.`,
           linkPath: `/admin/tasks?task=${id}`,
         });
       }
@@ -415,14 +415,14 @@ export const tasksRoutes = new Hono<AppEnv>()
       const task = await db.query.eventTasks.findFirst({
         where: (t, { eq: eqCol }) => eqCol(t.id, id),
       });
-      if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Tugas desain tidak ditemukan.");
+      if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Design task not found.");
 
       if (body.decision === "request_revision" && !body.reviewNotes.trim()) {
         return fail(
           c,
           400,
           "REVIEW_NOTES_REQUIRED",
-          "Tuliskan catatan revisi agar PIC tahu apa yang perlu diperbaiki.",
+          "Please provide revision notes so the PIC knows what to update.",
         );
       }
 
@@ -434,7 +434,7 @@ export const tasksRoutes = new Hono<AppEnv>()
         .update(eventTasks)
         .set({
           status: nextStatus,
-          reviewNotes: body.reviewNotes.trim() || (isApprove ? "Disetujui" : ""),
+          reviewNotes: body.reviewNotes.trim() || (isApprove ? "Approved" : ""),
           reviewedBy: user.id,
           completedAt: isApprove ? now : null,
           updatedAt: now,
@@ -448,7 +448,7 @@ export const tasksRoutes = new Hono<AppEnv>()
         actionType: isApprove ? "approve" : "request_revision",
         message:
           body.reviewNotes.trim() ||
-          (isApprove ? "Desain disetujui dan dinyatakan Selesai." : "Meminta revisi desain."),
+          (isApprove ? "Design approved and marked Completed." : "Revision requested."),
         canvaUrlSnapshot: task.submissionCanvaUrl,
         createdAt: now,
       });
@@ -457,12 +457,12 @@ export const tasksRoutes = new Hono<AppEnv>()
         await pushNotification(db, {
           userId: task.picUserId,
           type: isApprove ? "task_approved" : "revision_requested",
-          title: isApprove ? `Disetujui: ${task.title}` : `Revisi Diminta: ${task.title}`,
+          title: isApprove ? `Approved: ${task.title}` : `Revision Requested: ${task.title}`,
           body:
             body.reviewNotes.trim() ||
             (isApprove
-              ? "Desain Anda telah disetujui oleh Koordinator/Admin."
-              : "Mohon periksa catatan revisi dari Koordinator."),
+              ? "Your design has been approved by the Coordinator/Admin."
+              : "Please check the revision notes from the Coordinator."),
           linkPath: `/my-tasks?task=${id}`,
         });
       }
@@ -472,7 +472,7 @@ export const tasksRoutes = new Hono<AppEnv>()
         action: isApprove ? "task.approve" : "task.request_revision",
         entityType: "event_task",
         entityId: id,
-        summary: `${isApprove ? "Menyetujui" : "Meminta revisi"} tugas "${task.title}"`,
+        summary: `${isApprove ? "Approved" : "Requested revision for"} task "${task.title}"`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -488,11 +488,16 @@ export const tasksRoutes = new Hono<AppEnv>()
     const task = await db.query.eventTasks.findFirst({
       where: (t, { eq: eqCol }) => eqCol(t.id, id),
     });
-    if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Tugas desain tidak ditemukan.");
+    if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Design task not found.");
 
     const isManager = user.role === "super_admin" || user.role === "coordinator";
     if (!isManager && task.picUserId !== user.id) {
-      return fail(c, 403, "FORBIDDEN", "Tidak memiliki akses mencatat publikasi tugas ini.");
+      return fail(
+        c,
+        403,
+        "FORBIDDEN",
+        "You do not have permission to record publication details for this task.",
+      );
     }
 
     const now = nowIsoUtc();
@@ -511,7 +516,7 @@ export const tasksRoutes = new Hono<AppEnv>()
       userId: user.id,
       actionType: "publish_record",
       message:
-        `Mencatat hasil tayang/cetak: ${body.printStatusNotes || "-"} ${body.publishedUrl ? `(${body.publishedUrl})` : ""}`.trim(),
+        `Recorded publication/print status: ${body.printStatusNotes || "-"} ${body.publishedUrl ? `(${body.publishedUrl})` : ""}`.trim(),
       canvaUrlSnapshot: body.publishedUrl || null,
       createdAt: now,
     });
@@ -531,7 +536,7 @@ export const tasksRoutes = new Hono<AppEnv>()
     const task = await db.query.eventTasks.findFirst({
       where: (t, { eq: eqCol }) => eqCol(t.id, id),
     });
-    if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Tugas desain tidak ditemukan.");
+    if (!task) return fail(c, 404, "TASK_NOT_FOUND", "Design task not found.");
 
     const commentId = generateId();
     const now = nowIsoUtc();

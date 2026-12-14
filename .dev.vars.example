@@ -1,26 +1,26 @@
-# Salin file ini menjadi `.dev.vars` untuk pengembangan lokal (jangan di-commit ke Git)
-# Semua secret ini OPSIONAL saat pengembangan lokal — aplikasi langsung berjalan di workerd lokal.
+# Copy this file to `.dev.vars` for local development (never commit it to Git)
+# All secrets below are OPTIONAL in local dev — the app runs natively on local workerd.
 
-# Otomatis mengangkat email ini sebagai Super Admin saat setup/login pertama
+# Automatically promote this email as Super Admin on initial setup/login
 INITIAL_ADMIN_EMAIL=admin@smp1dawekudus.sch.id
 INITIAL_ADMIN_PASSWORD=
 
-# Kunci HMAC tambahan untuk keamanan sesi & state OAuth (acak min 32 karakter di produksi)
+# Additional HMAC secret for session signing & OAuth state (use 32+ random chars in production)
 SESSION_SECRET=spensada-hub-dev-session-secret-change-in-production-2026
 
-# Opsional: Login Google (@belajar.id / Gmail terdaftar)
+# Optional: Google OAuth Sign-In (whitelisted @belajar.id / Gmail accounts)
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# Opsional: Proteksi bot Cloudflare Turnstile di halaman Login
+# Optional: Cloudflare Turnstile bot protection on the Login page
 TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET_KEY=
 
-# Opsional: S3 Presigned PUT URL langsung ke Cloudflare R2 di produksi (fallback ke binding BUCKET saat kosong)
+# Optional: S3 Presigned PUT URLs directly to Cloudflare R2 in production (falls back to BUCKET binding when empty)
 R2_ACCOUNT_ID=
 R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 R2_BUCKET_NAME=spensadahub-assets
 
-# Opsional: Webhook eksternal untuk notifikasi harian Cron (Telegram/WA Gateway/Discord)
+# Optional: External webhook for daily Cron deadline digests (Telegram/WhatsApp Gateway/Discord)
 NOTIFICATION_WEBHOOK_URL=

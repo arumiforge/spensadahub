@@ -70,7 +70,7 @@ export const brandRoutes = new Hono<AppEnv>()
       action: "brand.update_settings",
       entityType: "settings",
       entityId: "school_brand",
-      summary: "Memperbarui identitas visual dan panduan brand sekolah",
+      summary: "Updated school visual identity and brand guidelines",
       ipAddress: c.get("clientIp"),
     });
 
@@ -99,7 +99,7 @@ export const brandRoutes = new Hono<AppEnv>()
       action: "brand.add_asset",
       entityType: "brand_asset",
       entityId: id,
-      summary: `Menambahkan aset Brand Kit: ${body.title}`,
+      summary: `Added Brand Kit asset: ${body.title}`,
       ipAddress: c.get("clientIp"),
     });
 
@@ -111,7 +111,7 @@ export const brandRoutes = new Hono<AppEnv>()
     const existing = await db.query.brandAssets.findFirst({
       where: (b, { eq: eqCol }) => eqCol(b.id, id),
     });
-    if (!existing) return fail(c, 404, "NOT_FOUND", "Aset Brand Kit tidak ditemukan.");
+    if (!existing) return fail(c, 404, "NOT_FOUND", "Brand Kit asset not found.");
 
     await db.delete(brandAssets).where(eq(brandAssets.id, id));
     if (existing.assetId) {

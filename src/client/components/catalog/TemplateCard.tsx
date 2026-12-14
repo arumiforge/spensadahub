@@ -66,17 +66,12 @@ export function CanvaConfirmModal({
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Lanjutkan Pengeditan di Canva"
-      subtitle={templateTitle}
-    >
+    <Modal open={open} onClose={onClose} title="Continue Editing in Canva" subtitle={templateTitle}>
       <div className="space-y-4">
-        <Callout title="Penting: Buat Salinan Terlebih Dahulu">
-          Template akan dibuka di Canva pada tab baru. Gunakan tombol{" "}
-          <strong className="text-[#0A0A0A]">Use template / Buat Salinan (Make a Copy)</strong>{" "}
-          sebelum mengubah teks atau foto agar desain master SMP Negeri 1 Dawe tidak tertimpa.
+        <Callout title="Important: Make a Copy First">
+          The template will open in Canva in a new tab. Click{" "}
+          <strong className="text-[#0A0A0A]">Use template / Make a Copy</strong> before editing text
+          or photos so the SMP Negeri 1 Dawe master design is not overwritten.
         </Callout>
         <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#404040]">
           <input
@@ -85,11 +80,11 @@ export function CanvaConfirmModal({
             onChange={(e) => setDontAskAgain(e.target.checked)}
             className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
           />
-          Jangan tampilkan pengingat pop-up ini lagi di perangkat ini
+          Do not show this reminder again on this device
         </label>
         <div className="flex flex-wrap justify-end gap-2 pt-2">
           <button type="button" onClick={onClose} className="ds-btn-secondary">
-            Batal
+            Cancel
           </button>
           <button
             type="button"
@@ -98,7 +93,7 @@ export function CanvaConfirmModal({
             className="ds-btn-primary"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            {opening ? "Membuka Canva..." : "Buka Template di Canva"}
+            {opening ? "Opening Canva..." : "Open Template in Canva"}
           </button>
         </div>
       </div>
@@ -181,7 +176,7 @@ export function TemplateCard({
             <TemplateStatusBadge status={item.status} />
             {item.isRecommended ? (
               <span className="rounded border border-[#0A0A0A] bg-white px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[#0A0A0A] uppercase">
-                Pilihan
+                Featured
               </span>
             ) : null}
           </div>
@@ -209,7 +204,7 @@ export function TemplateCard({
                   ? "border-[#0A0A0A] bg-[#0A0A0A] text-white"
                   : "border-[#D4D4D4] bg-white text-[#525252] hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
               }`}
-              aria-label="Simpan ke favorit"
+              aria-label="Save to favorites"
             >
               <Heart className={`h-4 w-4 ${item.isFavorited ? "fill-current" : ""}`} />
             </button>
@@ -219,7 +214,7 @@ export function TemplateCard({
             onClick={() => navigate(`/templates/${item.slug}`)}
             className="ds-btn-primary"
           >
-            Lihat Detail
+            View Details
           </button>
         </div>
       </div>
@@ -260,8 +255,8 @@ export function TemplateCard({
               type="button"
               onClick={() => setZoomOpen(true)}
               className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D4D4] bg-white text-[#262626] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
-              title="Perbesar preview"
-              aria-label="Perbesar preview"
+              title="Enlarge preview"
+              aria-label="Enlarge preview"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -274,8 +269,8 @@ export function TemplateCard({
                     ? "border-[#0A0A0A] bg-[#0A0A0A] text-white"
                     : "border-[#D4D4D4] bg-white text-[#262626] hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
                 }`}
-                title="Simpan ke Favorit"
-                aria-label="Simpan ke Favorit"
+                title="Save to Favorites"
+                aria-label="Save to Favorites"
               >
                 <Heart className={`h-3.5 w-3.5 ${item.isFavorited ? "fill-current" : ""}`} />
               </button>
@@ -313,13 +308,13 @@ export function TemplateCard({
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EDEDED] pt-3">
-            <span className="font-mono text-[11px] text-[#737373]">{item.useCount}× dibuka</span>
+            <span className="font-mono text-[11px] text-[#737373]">{item.useCount} uses</span>
             <button
               type="button"
               onClick={() => navigate(`/templates/${item.slug}`)}
               className="ds-btn-secondary min-h-[32px] px-3 text-[12px] font-semibold"
             >
-              Detail
+              Details
             </button>
           </div>
         </div>

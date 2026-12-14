@@ -1,12 +1,12 @@
 {
   "name": "SPENSADA HUB — SMP Negeri 1 Dawe Kudus",
   "short_name": "SPENSADA HUB",
-  "description": "Official Design & Publication Center SMP Negeri 1 Dawe Kudus. Design. Organize. Publish.",
+  "description": "Official Design & Publication Center for SMP Negeri 1 Dawe Kudus. Design. Organize. Publish.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",
   "theme_color": "#0A0A0A",
-  "lang": "id",
+  "lang": "en",
   "icons": [
     {
       "src": "/icons/logo-spensada.svg",

@@ -42,7 +42,7 @@ export function validateJson<T extends z.ZodType>(schema: T) {
           ok: false,
           error: {
             code: "VALIDATION_ERROR",
-            message: firstIssue?.message ?? "Data masukan tidak valid.",
+            message: firstIssue?.message ?? "Invalid request payload.",
             details: result.error.issues.map((i) => ({
               path: i.path.join("."),
               message: i.message,

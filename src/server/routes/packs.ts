@@ -66,7 +66,7 @@ export const packsRoutes = new Hono<AppEnv>()
 
       return {
         ...pack,
-        categoryName: cat?.name ?? "Umum",
+        categoryName: cat?.name ?? "General",
         themeName: th?.name ?? "Dawe Blue",
         themePrimaryHex: th?.primaryHex ?? "#0F2942",
         themeBgSoftHex: th?.bgSoftHex ?? "#EFF6FF",
@@ -90,7 +90,7 @@ export const packsRoutes = new Hono<AppEnv>()
       .limit(1);
 
     const pack = rows[0];
-    if (!pack) return fail(c, 404, "PACK_NOT_FOUND", "Template Pack tidak ditemukan.");
+    if (!pack) return fail(c, 404, "PACK_NOT_FOUND", "Template Pack not found.");
 
     const [items, cat, th, allTemplates, allFormats] = await Promise.all([
       db
@@ -109,7 +109,7 @@ export const packsRoutes = new Hono<AppEnv>()
 
     return ok(c, {
       ...pack,
-      categoryName: cat?.name ?? "Umum",
+      categoryName: cat?.name ?? "General",
       themeName: th?.name ?? "Dawe Blue",
       themePrimaryHex: th?.primaryHex ?? "#0F2942",
       themeBgSoftHex: th?.bgSoftHex ?? "#EFF6FF",
@@ -181,7 +181,7 @@ export const packsRoutes = new Hono<AppEnv>()
         entityId: id,
         code,
         title: body.title,
-        subtitle: `Template Pack (${body.items.length} desain)`,
+        subtitle: `Template Pack (${body.items.length} designs)`,
         tags: body.items.map((i) => i.itemLabel).join(" "),
         body: body.description,
       });
@@ -191,7 +191,7 @@ export const packsRoutes = new Hono<AppEnv>()
         action: "pack.create",
         entityType: "template_pack",
         entityId: id,
-        summary: `Membuat Template Pack ${code}: ${body.title}`,
+        summary: `Created Template Pack ${code}: ${body.title}`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -211,7 +211,7 @@ export const packsRoutes = new Hono<AppEnv>()
       const existing = await db.query.templatePacks.findFirst({
         where: (p, { eq: eqCol }) => eqCol(p.id, id),
       });
-      if (!existing) return fail(c, 404, "PACK_NOT_FOUND", "Template Pack tidak ditemukan.");
+      if (!existing) return fail(c, 404, "PACK_NOT_FOUND", "Template Pack not found.");
 
       const now = nowIsoUtc();
       await db
@@ -245,7 +245,7 @@ export const packsRoutes = new Hono<AppEnv>()
         entityId: id,
         code: existing.code,
         title: body.title,
-        subtitle: `Template Pack (${body.items.length} desain)`,
+        subtitle: `Template Pack (${body.items.length} designs)`,
         tags: body.items.map((i) => i.itemLabel).join(" "),
         body: body.description,
       });
@@ -255,7 +255,7 @@ export const packsRoutes = new Hono<AppEnv>()
         action: "pack.update",
         entityType: "template_pack",
         entityId: id,
-        summary: `Memperbarui Template Pack ${existing.code}: ${body.title}`,
+        summary: `Updated Template Pack ${existing.code}: ${body.title}`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -268,7 +268,7 @@ export const packsRoutes = new Hono<AppEnv>()
     const existing = await db.query.templatePacks.findFirst({
       where: (p, { eq: eqCol }) => eqCol(p.id, id),
     });
-    if (!existing) return fail(c, 404, "PACK_NOT_FOUND", "Template Pack tidak ditemukan.");
+    if (!existing) return fail(c, 404, "PACK_NOT_FOUND", "Template Pack not found.");
 
     await db.delete(templatePacks).where(eq(templatePacks.id, id));
     await removeSearchIndex(c.env.DB, "pack", id);

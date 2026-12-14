@@ -52,7 +52,7 @@ interface CalendarPayload {
   }>;
 }
 
-const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function CalendarPage() {
   const { selectedYearId } = useAppSession();
@@ -101,8 +101,8 @@ export function CalendarPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="SCHEDULE / ACADEMIC CALENDAR"
-        title={`Kalender Akademik & Publikasi ${data?.academicYear?.name ?? "2026/2027"}`}
-        description="Peta agenda sekolah Juli–Juni beserta jadwal deadline desain tim SMP Negeri 1 Dawe."
+        title={`Academic & Publication Calendar ${data?.academicYear?.name ?? "2026/2027"}`}
+        description="July–June school agenda roadmap with team design deadlines for SMP Negeri 1 Dawe."
         actions={
           <>
             <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-md border border-[#D4D4D4] bg-white px-3 text-[12.5px] font-medium text-[#262626] hover:border-[#0A0A0A]">
@@ -112,7 +112,7 @@ export function CalendarPage() {
                 onChange={(e) => setShowDeadlines(e.target.checked)}
                 className="h-3.5 w-3.5 rounded border-[#BDBDBD] accent-[#0A0A0A]"
               />
-              <Clock className="h-3.5 w-3.5 text-[#525252]" /> Tampilkan Deadline Desain
+              <Clock className="h-3.5 w-3.5 text-[#525252]" /> Show Design Deadlines
             </label>
 
             <div className="ds-segmented">
@@ -121,14 +121,14 @@ export function CalendarPage() {
                 onClick={() => setViewMode("timeline")}
                 className={viewMode === "timeline" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
               >
-                <GanttChart className="h-3.5 w-3.5" /> Timeline 12 Bulan
+                <GanttChart className="h-3.5 w-3.5" /> 12-Month Timeline
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("month")}
                 className={viewMode === "month" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
               >
-                <CalendarDays className="h-3.5 w-3.5" /> Kalender Bulanan
+                <CalendarDays className="h-3.5 w-3.5" /> Monthly Calendar
               </button>
             </div>
           </>
@@ -138,7 +138,7 @@ export function CalendarPage() {
       {isLoading ? (
         <div className="h-96 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#F2F2F2]" />
       ) : viewMode === "timeline" ? (
-        /* Mode 1: 12-Month Academic Timeline (Juli -> Juni) */
+        /* Mode 1: 12-Month Academic Timeline (July -> June) */
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {ACADEMIC_MONTHS.map((m, idx) => {
             const yr = m.month >= 7 ? startYear : startYear + 1;
@@ -158,8 +158,10 @@ export function CalendarPage() {
                       {m.name} {yr}
                     </h2>
                     <p className="font-mono text-[11px] text-[#737373]">
-                      {monthEvents.length} kegiatan
-                      {showDeadlines ? ` • ${monthDeadlines.length} deadline` : ""}
+                      {monthEvents.length} {monthEvents.length === 1 ? "event" : "events"}
+                      {showDeadlines
+                        ? ` • ${monthDeadlines.length} ${monthDeadlines.length === 1 ? "deadline" : "deadlines"}`
+                        : ""}
                     </p>
                   </div>
                   <button
@@ -170,14 +172,14 @@ export function CalendarPage() {
                     }}
                     className="ds-btn-secondary min-h-[28px] px-2.5 text-[11.5px]"
                   >
-                    Buka Grid
+                    Open Grid
                   </button>
                 </div>
 
                 <div className="mt-3 flex-1 space-y-2">
                   {monthEvents.length === 0 && monthDeadlines.length === 0 ? (
                     <p className="py-4 text-center text-[12px] text-[#8A8A8A]">
-                      Tidak ada agenda terjadwal
+                      No scheduled items
                     </p>
                   ) : null}
 
@@ -197,7 +199,7 @@ export function CalendarPage() {
                       <p className="mt-1 text-[13px] font-semibold text-[#0A0A0A]">{ev.title}</p>
                       <div className="mt-2 flex items-center justify-between font-mono text-[11px] text-[#525252]">
                         <span>
-                          {ev.doneTasks}/{ev.totalTasks} selesai
+                          {ev.doneTasks}/{ev.totalTasks} done
                         </span>
                         <span className="font-semibold text-[#0A0A0A]">{ev.progressPct}%</span>
                       </div>
@@ -240,7 +242,7 @@ export function CalendarPage() {
                 disabled={activeMonthIdx <= 0}
                 onClick={() => setActiveMonthIdx((i) => Math.max(0, i - 1))}
                 className="ds-btn-secondary h-9 w-9 p-0"
-                aria-label="Bulan sebelumnya"
+                aria-label="Previous month"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -254,7 +256,7 @@ export function CalendarPage() {
                   setActiveMonthIdx((i) => Math.min(ACADEMIC_MONTHS.length - 1, i + 1))
                 }
                 className="ds-btn-secondary h-9 w-9 p-0"
-                aria-label="Bulan berikutnya"
+                aria-label="Next month"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -349,11 +351,11 @@ export function CalendarPage() {
           {/* Mobile Responsive Agenda View */}
           <div className="space-y-2.5 md:hidden">
             <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#737373] uppercase">
-              <ListFilter className="h-3.5 w-3.5" /> Agenda {selectedMonthMeta.name} {calendarYear}
+              <ListFilter className="h-3.5 w-3.5" /> {selectedMonthMeta.name} {calendarYear} Agenda
             </p>
             {eventsInActiveMonth.length === 0 && deadlinesInActiveMonth.length === 0 ? (
               <p className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-4 text-center text-[13px] text-[#737373]">
-                Tidak ada agenda pada bulan ini.
+                No scheduled events this month.
               </p>
             ) : null}
             {eventsInActiveMonth.map((ev) => (

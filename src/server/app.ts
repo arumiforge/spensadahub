@@ -57,7 +57,7 @@ const apiRoutes = baseApp
 
 baseApp.notFound((c) => {
   if (c.req.path.startsWith("/api/")) {
-    return fail(c, 404, "ENDPOINT_NOT_FOUND", "Endpoint API tidak ditemukan.");
+    return fail(c, 404, "ENDPOINT_NOT_FOUND", "API endpoint not found.");
   }
   return c.text("Not Found", 404);
 });
@@ -68,7 +68,7 @@ baseApp.onError((err, c) => {
     c,
     500,
     "INTERNAL_ERROR",
-    "Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.",
+    "An unexpected server error occurred. Please try again shortly.",
   );
 });
 

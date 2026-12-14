@@ -44,7 +44,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   const contentType = resp.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) {
     if (!resp.ok) {
-      throw new ApiError(`Permintaan gagal (${resp.status})`, "HTTP_ERROR", resp.status);
+      throw new ApiError(`Request failed (${resp.status})`, "HTTP_ERROR", resp.status);
     }
     return (await resp.text()) as unknown as T;
   }
@@ -52,7 +52,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   const json = (await resp.json()) as ApiEnvelope<T>;
   if (!resp.ok || !json.ok) {
     throw new ApiError(
-      json.error?.message || "Terjadi kesalahan saat memproses permintaan.",
+      json.error?.message || "An error occurred while processing the request.",
       json.error?.code || "API_ERROR",
       resp.status,
       json.error?.details,
@@ -73,7 +73,7 @@ export async function apiRequestWithMeta<T>(
   const json = (await resp.json()) as ApiEnvelope<T>;
   if (!resp.ok || !json.ok) {
     throw new ApiError(
-      json.error?.message || "Gagal memuat data.",
+      json.error?.message || "Failed to load data.",
       json.error?.code || "API_ERROR",
       resp.status,
       json.error?.details,

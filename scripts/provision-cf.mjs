@@ -75,7 +75,7 @@ function parseD1UuidFromText(text) {
 }
 
 console.log("=== SPENSADA HUB — Cloudflare Workers Provisioning Helper ===");
-console.log(dryRun ? "Mode: DRY RUN (tidak mengubah akun Cloudflare)" : "Mode: LIVE PROVISIONING");
+console.log(dryRun ? "Mode: DRY RUN (no Cloudflare account changes)" : "Mode: LIVE PROVISIONING");
 
 // 1. D1 Auto-Provision (spensadahub-db)
 let dbId = "";
@@ -87,10 +87,10 @@ if (dryRun) {
     const listOut = runCapture("pnpm exec wrangler d1 list --json", { quiet: true });
     dbId = parseD1UuidFromJson(listOut);
     if (dbId) {
-      console.log(`Database D1 '${DB_NAME}' sudah ada (uuid: ${dbId}).`);
+      console.log(`D1 database '${DB_NAME}' already exists (uuid: ${dbId}).`);
     }
   } catch (err) {
-    console.warn(`Peringatan saat membaca daftar D1 awal: ${err.message}`);
+    console.warn(`Warning while listing existing D1 databases: ${err.message}`);
   }
 
   if (!dbId) {
@@ -103,7 +103,7 @@ if (dryRun) {
       const combined = String(err?.combinedOutput ?? err?.message ?? "");
       if (!/already exists|7406/i.test(combined)) {
         console.error(
-          "\nGagal mendapatkan database_id D1. Pastikan CLOUDFLARE_API_TOKEN memiliki izin Account -> D1 -> Edit.",
+          "\nFailed to resolve D1 database_id. Ensure CLOUDFLARE_API_TOKEN has Account -> D1 -> Edit permission.",
         );
         process.exit(1);
       }
@@ -121,7 +121,7 @@ if (dryRun) {
 
   if (!UUID_REGEX.test(dbId)) {
     console.error(
-      "\nGagal mendapatkan database_id D1. Pastikan CLOUDFLARE_API_TOKEN memiliki izin Account -> D1 -> Edit.",
+      "\nFailed to resolve D1 database_id. Ensure CLOUDFLARE_API_TOKEN has Account -> D1 -> Edit permission.",
     );
     process.exit(1);
   }
@@ -143,7 +143,7 @@ if (dryRun) {
   try {
     runCapture(`pnpm exec wrangler r2 bucket info ${BUCKET_NAME}`, { quiet: true });
     bucketExists = true;
-    console.log(`Bucket R2 '${BUCKET_NAME}' sudah ada (digunakan kembali).`);
+    console.log(`R2 bucket '${BUCKET_NAME}' already exists (reusing).`);
   } catch {
     bucketExists = false;
   }
@@ -153,20 +153,20 @@ if (dryRun) {
       runCapture(
         `pnpm exec wrangler r2 bucket create ${BUCKET_NAME} --location apac --update-config=false`,
       );
-      console.log(`Bucket R2 '${BUCKET_NAME}' berhasil dibuat.`);
+      console.log(`Created R2 bucket '${BUCKET_NAME}'.`);
     } catch (err) {
       const combined = String(err?.combinedOutput ?? err?.message ?? "");
       if (/10004|already exists/i.test(combined)) {
-        console.log(`Bucket R2 '${BUCKET_NAME}' sudah ada (melanjutkan).`);
+        console.log(`R2 bucket '${BUCKET_NAME}' already exists (continuing).`);
       } else if (/10042|enable r2|subscription/i.test(combined)) {
         console.error(
-          "\nR2 belum diaktifkan di akun Cloudflare. Buka Cloudflare Dashboard -> R2 Object Storage -> aktifkan R2 Free Plan (gratis 10 GB/bulan) satu kali di browser, lalu klik Re-run jobs di GitHub Actions.",
+          "\nR2 is not enabled on this Cloudflare account yet. Open Cloudflare Dashboard -> R2 Object Storage -> enable the R2 Free Plan (10 GB/month free) once in your browser, then click Re-run jobs in GitHub Actions.",
         );
         process.exit(1);
       } else {
-        console.error(`\nGagal membuat bucket R2 '${BUCKET_NAME}':\n${combined}`);
+        console.error(`\nFailed to create R2 bucket '${BUCKET_NAME}':\n${combined}`);
         console.error(
-          "Pastikan CLOUDFLARE_API_TOKEN memiliki izin Account -> Workers R2 Storage -> Edit.",
+          "Ensure CLOUDFLARE_API_TOKEN has Account -> Workers R2 Storage -> Edit permission.",
         );
         process.exit(1);
       }
@@ -178,15 +178,15 @@ if (dryRun) {
 if (!skipMigrate) {
   runInherited(`pnpm exec wrangler d1 migrations apply ${DB_NAME} --remote`);
 } else {
-  console.log("\nMelewati migrasi D1 jarak jauh (--skip-migrate).");
+  console.log("\nSkipping remote D1 migrations (--skip-migrate).");
 }
 
 console.log(`
-=== Langkah Selanjutnya untuk Deploy & CI/CD GitHub ===
-1. Tambahkan 2 GitHub Repository Secrets (Settings -> Secrets and variables -> Actions):
-   - CLOUDFLARE_API_TOKEN  (izin Workers Scripts Edit + D1 Edit + Workers R2 Storage Edit + Account Settings Read)
+=== Next Steps for GitHub CI/CD & Deployment ===
+1. Add 2 GitHub Repository Secrets (Settings -> Secrets and variables -> Actions):
+   - CLOUDFLARE_API_TOKEN  (Workers Scripts Edit + D1 Edit + Workers R2 Storage Edit + Account Settings Read)
    - CLOUDFLARE_ACCOUNT_ID
 
-2. Push ke branch 'main' atau jalankan workflow "Deploy to Cloudflare Workers" -> Run workflow!
-   (Opsional di Cloudflare Dashboard Worker -> Variables and Secrets jika ingin mengaktifkan Google OAuth / S3 Presigned R2: lihat .dev.vars.example)
+2. Push to 'main' or trigger "Deploy to Cloudflare Workers" -> Run workflow!
+   (Optional in Cloudflare Dashboard Worker -> Variables and Secrets for Google OAuth / S3 Presigned R2: see .dev.vars.example)
 `);

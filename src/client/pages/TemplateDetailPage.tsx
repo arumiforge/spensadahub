@@ -85,7 +85,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["template-detail", idOrSlug] });
       queryClient.invalidateQueries({ queryKey: ["templates-catalog"] });
-      toast("info", res.isFavorited ? "Disimpan ke Favorit Saya" : "Dihapus dari Favorit");
+      toast("info", res.isFavorited ? "Saved to My Favorites" : "Removed from Favorites");
     },
   });
 
@@ -96,9 +96,9 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
   if (error || !data) {
     return (
       <div className="ds-panel p-8 text-center">
-        <p className="font-semibold text-[#0A0A0A]">Template tidak ditemukan.</p>
+        <p className="font-semibold text-[#0A0A0A]">Template not found.</p>
         <div className="mt-4">
-          <BackButton to="/templates" label="Kembali ke Katalog" />
+          <BackButton to="/templates" label="Back to Catalog" />
         </div>
       </div>
     );
@@ -111,7 +111,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
     if (!template.captionTemplate) return;
     await navigator.clipboard.writeText(template.captionTemplate);
     setCopiedCaption(true);
-    toast("success", "Template caption resmi disalin.");
+    toast("success", "Official caption template copied.");
     window.setTimeout(() => setCopiedCaption(false), 2000);
   };
 
@@ -120,12 +120,12 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-3.5">
         <Breadcrumb
           items={[
-            { label: "Ringkasan", to: "/" },
-            { label: "Katalog Template", to: "/templates" },
+            { label: "Overview", to: "/" },
+            { label: "Template Catalog", to: "/templates" },
             { label: template.code },
           ]}
         />
-        <BackButton to="/templates" label="Semua Template" />
+        <BackButton to="/templates" label="All Templates" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -145,7 +145,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
               onClick={() => setLightboxOpen(true)}
               className="ds-btn-secondary absolute right-3.5 bottom-3.5 min-h-[34px] px-3 text-[12px]"
             >
-              <Maximize2 className="h-3.5 w-3.5" /> Perbesar (Lightbox)
+              <Maximize2 className="h-3.5 w-3.5" /> Enlarge (Lightbox)
             </button>
           </div>
 
@@ -194,7 +194,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                 }`}
               >
                 <Heart className={`h-3.5 w-3.5 ${template.isFavorited ? "fill-current" : ""}`} />
-                {template.isFavorited ? "Tersimpan" : "Simpan"}
+                {template.isFavorited ? "Saved" : "Save"}
               </button>
             </div>
 
@@ -205,7 +205,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
               {template.description}
             </p>
 
-            {/* Primary CTA: EDIT DI CANVA */}
+            {/* Primary CTA: EDIT IN CANVA */}
             <div className="mt-5 space-y-2.5">
               <button
                 type="button"
@@ -213,12 +213,12 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                 className="ds-btn-primary min-h-[42px] w-full text-[13.5px]"
               >
                 <ExternalLink className="h-4 w-4" />
-                EDIT DI CANVA
+                EDIT IN CANVA
               </button>
 
               <Callout>
-                <strong className="text-[#0A0A0A]">Template akan dibuka di Canva.</strong> Buat
-                salinan template terlebih dahulu agar desain master resmi sekolah tidak berubah.
+                <strong className="text-[#0A0A0A]">The template will open in Canva.</strong> Make a
+                copy first so the official school master design is never overwritten.
               </Callout>
             </div>
 
@@ -229,7 +229,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                 onClick={() => setActiveTab("specs")}
                 className={activeTab === "specs" ? "ds-tab ds-tab-active" : "ds-tab"}
               >
-                Spesifikasi Desain
+                Design Specifications
               </button>
               <button
                 type="button"
@@ -238,7 +238,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                   activeTab === "versions" ? "ds-tab ds-tab-active" : "ds-tab"
                 }`}
               >
-                <History className="h-3.5 w-3.5" /> Riwayat Versi ({versions.length})
+                <History className="h-3.5 w-3.5" /> Version History ({versions.length})
               </button>
             </div>
 
@@ -247,7 +247,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                 <dl className="grid grid-cols-2 gap-2.5 text-[13px]">
                   <div className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-3">
                     <dt className="font-mono text-[10.5px] font-medium text-[#737373] uppercase">
-                      Kategori
+                      Category
                     </dt>
                     <dd className="mt-1 font-semibold text-[#0A0A0A]">
                       {template.categoryName}
@@ -264,7 +264,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                   </div>
                   <div className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-3">
                     <dt className="font-mono text-[10.5px] font-medium text-[#737373] uppercase">
-                      Ukuran &amp; Rasio
+                      Dimensions &amp; Ratio
                     </dt>
                     <dd className="mt-1 inline-flex items-center gap-1 font-mono text-[12.5px] font-semibold text-[#0A0A0A]">
                       <Ruler className="h-3.5 w-3.5 text-[#737373]" />
@@ -273,7 +273,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                   </div>
                   <div className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-3">
                     <dt className="font-mono text-[10.5px] font-medium text-[#737373] uppercase">
-                      Orientasi &amp; Tema
+                      Orientation &amp; Theme
                     </dt>
                     <dd className="mt-1 font-semibold text-[#0A0A0A] capitalize">
                       {template.orientation} • {template.themeName}
@@ -284,7 +284,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                 {template.printSpecs ? (
                   <div className="rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-3.5">
                     <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#0A0A0A] uppercase">
-                      <Printer className="h-3.5 w-3.5" /> Spesifikasi Cetak / Ekspor
+                      <Printer className="h-3.5 w-3.5" /> Print / Export Specifications
                     </p>
                     <p className="mt-1 text-[13px] text-[#404040]">{template.printSpecs}</p>
                   </div>
@@ -294,7 +294,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                   <div className="rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-mono text-[11px] font-semibold text-[#0A0A0A] uppercase">
-                        Template Caption &amp; Hashtag Resmi
+                        Official Caption &amp; Hashtag Template
                       </p>
                       <div className="flex items-center gap-1.5">
                         <a
@@ -312,11 +312,11 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                         >
                           {copiedCaption ? (
                             <>
-                              <Check className="h-3 w-3" /> Disalin
+                              <Check className="h-3 w-3" /> Copied
                             </>
                           ) : (
                             <>
-                              <Copy className="h-3 w-3" /> Salin Caption
+                              <Copy className="h-3 w-3" /> Copy Caption
                             </>
                           )}
                         </button>
@@ -347,7 +347,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                 {packs.length > 0 ? (
                   <div className="rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-3.5">
                     <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#0A0A0A] uppercase">
-                      <Layers className="h-3.5 w-3.5" /> Termasuk dalam Template Pack:
+                      <Layers className="h-3.5 w-3.5" /> Included in Template Packs:
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {packs.map((p) => (
@@ -386,7 +386,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
                       rel="noopener noreferrer"
                       className="ds-btn-secondary min-h-[30px] shrink-0 px-2.5 text-[12px]"
                     >
-                      Buka Link
+                      Open Link
                     </a>
                   </div>
                 ))}
@@ -399,7 +399,7 @@ export function TemplateDetailPage({ idOrSlug }: { idOrSlug: string }) {
       {/* Related Templates */}
       {related.length > 0 ? (
         <section className="space-y-3">
-          <SectionHeader title="Template Terkait Lainnya" />
+          <SectionHeader title="Other Related Templates" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
               <TemplateCard

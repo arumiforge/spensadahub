@@ -67,7 +67,7 @@ export function computeTaskUrgency(
     return {
       isOverdue: false,
       daysRemaining: 0,
-      urgencyLabel: "Selesai",
+      urgencyLabel: "Completed",
       urgencyTone: "green",
       effectiveStatus: "done",
     };
@@ -76,7 +76,7 @@ export function computeTaskUrgency(
     return {
       isOverdue: false,
       daysRemaining: 0,
-      urgencyLabel: "Dibatalkan",
+      urgencyLabel: "Cancelled",
       urgencyTone: "slate",
       effectiveStatus: "cancelled",
     };
@@ -85,7 +85,7 @@ export function computeTaskUrgency(
     return {
       isOverdue: false,
       daysRemaining: 999,
-      urgencyLabel: "Tanpa deadline",
+      urgencyLabel: "No deadline",
       urgencyTone: "slate",
       effectiveStatus: status,
     };
@@ -97,7 +97,7 @@ export function computeTaskUrgency(
     return {
       isOverdue: true,
       daysRemaining,
-      urgencyLabel: `Terlambat ${lateDays} hari`,
+      urgencyLabel: lateDays === 1 ? "1 day overdue" : `${lateDays} days overdue`,
       urgencyTone: "red",
       effectiveStatus: "overdue",
     };
@@ -106,7 +106,7 @@ export function computeTaskUrgency(
     return {
       isOverdue: false,
       daysRemaining: 0,
-      urgencyLabel: "Hari ini",
+      urgencyLabel: "Due today",
       urgencyTone: "red",
       effectiveStatus: status,
     };
@@ -115,7 +115,7 @@ export function computeTaskUrgency(
     return {
       isOverdue: false,
       daysRemaining: 1,
-      urgencyLabel: "Besok",
+      urgencyLabel: "Due tomorrow",
       urgencyTone: "red",
       effectiveStatus: status,
     };
@@ -124,7 +124,7 @@ export function computeTaskUrgency(
     return {
       isOverdue: false,
       daysRemaining,
-      urgencyLabel: `${daysRemaining} Hari lagi`,
+      urgencyLabel: `${daysRemaining} days left`,
       urgencyTone: "amber",
       effectiveStatus: status,
     };
@@ -132,40 +132,40 @@ export function computeTaskUrgency(
   return {
     isOverdue: false,
     daysRemaining,
-    urgencyLabel: `${daysRemaining} Hari lagi`,
+    urgencyLabel: `${daysRemaining} days left`,
     urgencyTone: "green",
     effectiveStatus: status,
   };
 }
 
-const ID_MONTHS_LONG = [
-  "Januari",
-  "Februari",
-  "Maret",
+const EN_MONTHS_LONG = [
+  "January",
+  "February",
+  "March",
   "April",
-  "Mei",
-  "Juni",
-  "Juli",
-  "Agustus",
+  "May",
+  "June",
+  "July",
+  "August",
   "September",
-  "Oktober",
+  "October",
   "November",
-  "Desember",
+  "December",
 ];
 
-const ID_MONTHS_SHORT = [
+const EN_MONTHS_SHORT = [
   "Jan",
   "Feb",
   "Mar",
   "Apr",
-  "Mei",
+  "May",
   "Jun",
   "Jul",
-  "Agu",
+  "Aug",
   "Sep",
-  "Okt",
+  "Oct",
   "Nov",
-  "Des",
+  "Dec",
 ];
 
 export function formatWibDate(
@@ -176,7 +176,7 @@ export function formatWibDate(
   if (/^\d{4}-\d{2}-\d{2}$/.test(input)) {
     const [y, m, d] = input.split("-").map(Number);
     const monthName =
-      variant === "short" ? ID_MONTHS_SHORT[(m ?? 1) - 1] : ID_MONTHS_LONG[(m ?? 1) - 1];
+      variant === "short" ? EN_MONTHS_SHORT[(m ?? 1) - 1] : EN_MONTHS_LONG[(m ?? 1) - 1];
     return `${d} ${monthName ?? ""} ${y}`;
   }
   const date = new Date(input);
@@ -185,7 +185,7 @@ export function formatWibDate(
   const d = wib.getUTCDate();
   const m = wib.getUTCMonth();
   const y = wib.getUTCFullYear();
-  const monthName = variant === "short" ? ID_MONTHS_SHORT[m] : ID_MONTHS_LONG[m];
+  const monthName = variant === "short" ? EN_MONTHS_SHORT[m] : EN_MONTHS_LONG[m];
   if (variant === "datetime") {
     const hh = String(wib.getUTCHours()).padStart(2, "0");
     const mm = String(wib.getUTCMinutes()).padStart(2, "0");
@@ -199,22 +199,22 @@ export function formatWibRange(startDate: string, endDate: string): string {
   const [sy, sm, sd] = startDate.split("-").map(Number);
   const [ey, em, ed] = endDate.split("-").map(Number);
   if (sy === ey && sm === em) {
-    return `${sd}–${ed} ${ID_MONTHS_LONG[(sm ?? 1) - 1] ?? ""} ${sy}`;
+    return `${sd}–${ed} ${EN_MONTHS_LONG[(sm ?? 1) - 1] ?? ""} ${sy}`;
   }
   return `${formatWibDate(startDate, "short")} – ${formatWibDate(endDate, "short")}`;
 }
 
 export const ACADEMIC_MONTHS = [
-  { month: 7, name: "Juli", short: "Jul" },
-  { month: 8, name: "Agustus", short: "Agu" },
+  { month: 7, name: "July", short: "Jul" },
+  { month: 8, name: "August", short: "Aug" },
   { month: 9, name: "September", short: "Sep" },
-  { month: 10, name: "Oktober", short: "Okt" },
+  { month: 10, name: "October", short: "Oct" },
   { month: 11, name: "November", short: "Nov" },
-  { month: 12, name: "Desember", short: "Des" },
-  { month: 1, name: "Januari", short: "Jan" },
-  { month: 2, name: "Februari", short: "Feb" },
-  { month: 3, name: "Maret", short: "Mar" },
+  { month: 12, name: "December", short: "Dec" },
+  { month: 1, name: "January", short: "Jan" },
+  { month: 2, name: "February", short: "Feb" },
+  { month: 3, name: "March", short: "Mar" },
   { month: 4, name: "April", short: "Apr" },
-  { month: 5, name: "Mei", short: "Mei" },
-  { month: 6, name: "Juni", short: "Jun" },
+  { month: 5, name: "May", short: "May" },
+  { month: 6, name: "June", short: "Jun" },
 ] as const;

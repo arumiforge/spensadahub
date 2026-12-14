@@ -27,15 +27,15 @@ interface TemplateRequestItem {
 }
 
 const GUIDE_STEPS = [
-  "Cari kegiatan atau format desain melalui Ringkasan atau Katalog Template.",
-  "Pilih template yang paling sesuai dengan jenis acara dan spesifikasi ukuran.",
-  "Periksa detail spesifikasi dimensi, orientasi, serta panduan cetak/ekspor.",
-  "Klik tombol utama EDIT DI CANVA.",
-  "Halaman template Canva akan terbuka otomatis di tab atau aplikasi baru.",
-  "Buat salinan template (Use Template / Make a Copy) sebelum mengedit.",
-  "Ubah teks judul, tanggal, lokasi, atau foto kegiatan sesuai kebutuhan.",
-  "Periksa ulang ejaan nama sekolah, tanggal, dan penomoran sebelum ekspor.",
-  "Export atau cetak langsung dari Canva, lalu laporkan tautan hasil di Tugas Saya jika Anda PIC.",
+  "Search for your event or design format from Overview or Template Catalog.",
+  "Select the template that best matches your event type and dimension requirements.",
+  "Review dimensions, orientation, and print/export guidelines.",
+  "Click the primary EDIT IN CANVA button.",
+  "The Canva template page will open automatically in a new browser tab or app.",
+  "Make a copy of the template (Use Template / Make a Copy) before editing.",
+  "Update event title, date, location, or photos as needed.",
+  "Double-check school name spelling, dates, and numbering before exporting.",
+  "Export or print directly from Canva, then submit the finished design URL under My Tasks if you are the PIC.",
 ];
 
 export function GuideAndRequestPage() {
@@ -74,9 +74,9 @@ export function GuideAndRequestPage() {
       setEventName("");
       setDescription("");
       setNeededByDate("");
-      toast("success", "Request template dikirim ke antrean Tim Publikasi.");
+      toast("success", "Template request sent to the Publication Team queue.");
     },
-    onError: (err: Error) => toast("error", "Gagal mengirim request", err.message),
+    onError: (err: Error) => toast("error", "Failed to submit request", err.message),
   });
 
   const parentCats = (taxonomies?.categories ?? []).filter((c) => !c.parentId);
@@ -85,15 +85,15 @@ export function GuideAndRequestPage() {
     <div className="space-y-8">
       <PageHeader
         eyebrow="DOCUMENTATION / SOP & REQUESTS"
-        title="Panduan Penggunaan & Request Template"
-        description="SPENSADA HUB adalah pusat manajemen dan penemuan desain. Seluruh penyuntingan grafis tetap dilakukan di Canva."
+        title="Usage Guide & Template Request"
+        description="SPENSADA HUB is our central design management and discovery portal. All graphic editing continues in Canva."
       />
 
       {/* 9-Step SOP */}
       <section className="ds-panel space-y-4 p-5">
         <SectionHeader
-          title="Alur Kerja Resmi (9 Langkah)"
-          description="Ikuti urutan berikut agar template master sekolah selalu terlindungi."
+          title="Official Workflow (9 Steps)"
+          description="Follow this sequence to ensure master school templates remain protected."
         />
 
         <div className="grid gap-3 sm:grid-cols-3">
@@ -110,24 +110,24 @@ export function GuideAndRequestPage() {
           ))}
         </div>
 
-        <Callout title="Aturan Penting">
-          Jangan mengubah elemen identitas resmi SMP Negeri 1 Dawe (logo, proporsi, tagline) tanpa
-          persetujuan Admin Publikasi.
+        <Callout title="Important Rule">
+          Do not alter official SMP Negeri 1 Dawe identity elements (logo, proportions, tagline)
+          without approval from the Publication Admin.
         </Callout>
       </section>
 
-      {/* Ajukan Request Template Baru */}
+      {/* Submit New Template Request */}
       <section id="request" className="grid gap-6 lg:grid-cols-12">
         <div className="ds-panel p-5 lg:col-span-6">
           <div className="flex items-center gap-2 border-b border-[#EDEDED] pb-3">
             <PlusCircle className="h-4 w-4 text-[#0A0A0A]" />
             <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-              Ajukan Request Template Baru
+              Submit a New Template Request
             </h2>
           </div>
           <p className="mt-2 text-[13px] text-[#525252]">
-            Desain yang dibutuhkan belum tersedia di katalog? Kirim permintaan terstruktur ke Admin
-            agar tercatat rapi dalam antrean kerja.
+            Need a design that is not in the catalog yet? Send a structured request to Admins so it
+            enters the design team backlog cleanly.
           </p>
 
           <form
@@ -138,11 +138,11 @@ export function GuideAndRequestPage() {
             className="mt-4 space-y-3.5"
           >
             <div>
-              <label className="ds-label">Judul Kebutuhan Template</label>
+              <label className="ds-label">Template Request Title</label>
               <input
                 type="text"
                 required
-                placeholder="Contoh: Poster Pameran Karya P5 Kelas 8"
+                placeholder="Example: Grade 8 P5 Showcase Exhibition Poster"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="ds-input"
@@ -151,17 +151,17 @@ export function GuideAndRequestPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="ds-label">Nama Kegiatan</label>
+                <label className="ds-label">Event Name</label>
                 <input
                   type="text"
-                  placeholder="Mis. Gelar Karya Kokurikuler"
+                  placeholder="e.g., Co-Curricular Exhibition"
                   value={eventName}
                   onChange={(e) => setEventName(e.target.value)}
                   className="ds-input"
                 />
               </div>
               <div>
-                <label className="ds-label">Dibutuhkan Tanggal</label>
+                <label className="ds-label">Needed By Date</label>
                 <input
                   type="date"
                   value={neededByDate}
@@ -173,13 +173,13 @@ export function GuideAndRequestPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="ds-label">Kategori</label>
+                <label className="ds-label">Category</label>
                 <select
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
                   className="ds-select"
                 >
-                  <option value="">-- Pilih Kategori --</option>
+                  <option value="">-- Select Category --</option>
                   {parentCats.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -188,13 +188,13 @@ export function GuideAndRequestPage() {
                 </select>
               </div>
               <div>
-                <label className="ds-label">Format Desain</label>
+                <label className="ds-label">Design Format</label>
                 <select
                   value={formatId}
                   onChange={(e) => setFormatId(e.target.value)}
                   className="ds-select"
                 >
-                  <option value="">-- Pilih Format --</option>
+                  <option value="">-- Select Format --</option>
                   {(taxonomies?.formats ?? []).map((f) => (
                     <option key={f.id} value={f.id}>
                       {f.name}
@@ -205,11 +205,11 @@ export function GuideAndRequestPage() {
             </div>
 
             <div>
-              <label className="ds-label">Rincian Konten / Ukuran Khusus</label>
+              <label className="ds-label">Content Details / Custom Size Notes</label>
               <textarea
                 rows={3}
                 required
-                placeholder="Jelaskan teks yang perlu dimuat, nuansa warna, atau catatan khusus..."
+                placeholder="Describe text to include, color mood, or special notes..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="ds-textarea"
@@ -222,19 +222,19 @@ export function GuideAndRequestPage() {
               className="ds-btn-primary min-h-[40px] w-full"
             >
               <Send className="h-3.5 w-3.5" />
-              {submitMutation.isPending ? "Mengirim..." : "Kirim Request ke Admin"}
+              {submitMutation.isPending ? "Submitting..." : "Submit Request to Admin"}
             </button>
           </form>
         </div>
 
         <div className="ds-panel p-5 lg:col-span-6">
           <div className="border-b border-[#EDEDED] pb-3">
-            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Riwayat Pengajuan Saya</h2>
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">My Request History</h2>
           </div>
           <div className="mt-4 space-y-2.5">
             {!myRequests?.length ? (
               <p className="rounded border border-dashed border-[#D4D4D4] bg-[#FAFAFA] p-6 text-center text-[13px] text-[#737373]">
-                Belum ada pengajuan template baru.
+                No template requests submitted yet.
               </p>
             ) : (
               myRequests.map((req) => (
@@ -250,7 +250,7 @@ export function GuideAndRequestPage() {
                   <p className="text-[12.5px] text-[#525252]">{req.description}</p>
                   {req.adminNotes ? (
                     <p className="rounded border border-[#E0E0E0] bg-white px-2.5 py-1.5 text-[12px] text-[#262626]">
-                      <strong className="text-[#0A0A0A]">Catatan Admin:</strong> {req.adminNotes}
+                      <strong className="text-[#0A0A0A]">Admin Notes:</strong> {req.adminNotes}
                     </p>
                   ) : null}
                   {req.fulfilledTemplateSlug ? (
@@ -259,12 +259,12 @@ export function GuideAndRequestPage() {
                       onClick={() => navigate(`/templates/${req.fulfilledTemplateSlug}`)}
                       className="text-[12px] font-semibold text-[#0A0A0A] underline"
                     >
-                      Buka Template Hasil: {req.fulfilledTemplateCode} —{" "}
+                      Open Fulfilled Template: {req.fulfilledTemplateCode} —{" "}
                       {req.fulfilledTemplateTitle}
                     </button>
                   ) : null}
                   <p className="font-mono text-[11px] text-[#737373]">
-                    Diajukan {formatWibDate(req.createdAt, "short")}
+                    Submitted {formatWibDate(req.createdAt, "short")}
                   </p>
                 </div>
               ))

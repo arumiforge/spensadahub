@@ -60,10 +60,10 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     label: string;
     icon: typeof LayoutTemplate;
   }> = [
-    { key: "templates", label: "Template Desain", icon: LayoutTemplate },
+    { key: "templates", label: "Design Templates", icon: LayoutTemplate },
     { key: "packs", label: "Template Packs", icon: Layers },
-    { key: "events", label: "Kegiatan Sekolah", icon: Calendar },
-    { key: "tasks", label: "Tugas Desain", icon: CheckSquare },
+    { key: "events", label: "School Events", icon: Calendar },
+    { key: "tasks", label: "Design Tasks", icon: CheckSquare },
   ];
 
   const hasAny =
@@ -89,14 +89,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 goTo(`/templates?q=${encodeURIComponent(query.trim())}`);
               }
             }}
-            placeholder="Cari resource, kode TPL-DAWE, kegiatan, atau format..."
+            placeholder="Search resources, TPL-DAWE codes, events, or formats..."
             className="w-full bg-transparent text-[14px] text-[#0A0A0A] placeholder:text-[#8A8A8A] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             className="flex h-7 w-7 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
-            aria-label="Tutup pencarian"
+            aria-label="Close search"
           >
             <X className="h-4 w-4" />
           </button>
@@ -106,15 +106,15 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           {!debounced ? (
             <div className="space-y-3 p-2.5 text-[13px] text-[#525252]">
               <p className="font-mono text-[11px] font-semibold tracking-[0.05em] text-[#737373] uppercase">
-                Saran Pencarian Cepat
+                Quick Search Suggestions
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {[
                   "MPLS",
-                  "Hari Guru",
+                  "Teacher's Day",
                   "Banner",
                   "Pilketos",
-                  "Sertifikat",
+                  "Certificate",
                   "Class Meeting",
                   "Instagram",
                 ].map((kw) => (
@@ -131,22 +131,22 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             </div>
           ) : isFetching && !data ? (
             <div className="p-6 text-center text-[13px] text-[#737373]">
-              Mencari di indeks D1 FTS5 SPENSADA HUB...
+              Searching SPENSADA HUB D1 FTS5 index...
             </div>
           ) : !hasAny ? (
             <div className="p-6 text-center">
               <p className="text-[13.5px] font-semibold text-[#0A0A0A]">
-                Hasil untuk "{debounced}" tidak ditemukan.
+                No results found for "{debounced}".
               </p>
               <p className="mt-1 text-[12px] text-[#525252]">
-                Coba kata kunci lain atau ajukan Request Template Baru ke tim publikasi.
+                Try another keyword or submit a New Template Request to the publication team.
               </p>
               <button
                 type="button"
                 onClick={() => goTo(`/guide?requestTitle=${encodeURIComponent(debounced)}#request`)}
                 className="ds-btn-primary mt-3"
               >
-                + Ajukan Request Template "{debounced}"
+                + Submit Template Request "{debounced}"
               </button>
             </div>
           ) : (
@@ -189,8 +189,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         </div>
 
         <div className="flex items-center justify-between border-t border-[#EDEDED] bg-[#FAFAFA] px-4 py-2 text-[11px] text-[#737373]">
-          <span>Tekan Enter untuk membuka hasil pencarian penuh di Katalog</span>
-          <span className="font-mono">ESC untuk tutup</span>
+          <span>Press Enter to open full search results in Catalog</span>
+          <span className="font-mono">ESC to close</span>
         </div>
       </div>
     </div>

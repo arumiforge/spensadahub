@@ -60,7 +60,7 @@ interface PackRow {
 }
 
 const SAMPLE_TEMPLATE_CSV = `title,category,subcategory,format,theme,canvaUrl,tags,printSpecs,captionTemplate,status
-Banner PPDB / SPMB 2027,Kegiatan Sekolah,Kegiatan Tahunan,Banner,Dawe Blue,https://www.canva.com/design/DAGsampleSPMB/view?mode=preview,"SPMB;Banner;2027",Flexi 340 gsm ukuran 300x100 cm,Informasi Penerimaan Murid Baru SMP Negeri 1 Dawe.,official`;
+2027 Student Admissions Banner,School Events,Annual Events,Banner,Dawe Blue,https://www.canva.com/design/DAGsampleSPMB/view?mode=preview,"SPMB;Banner;2027",Flexi 340 gsm size 300x100 cm,New Student Admissions Information for SMP Negeri 1 Dawe.,official`;
 
 export function AdminTemplatesPage() {
   const { taxonomies } = useAppSession();
@@ -84,7 +84,7 @@ export function AdminTemplatesPage() {
   const [unit, setUnit] = useState<"cm" | "px" | "mm">("cm");
   const [orientation, setOrientation] = useState<"landscape" | "portrait" | "square">("landscape");
   const [ratio, setRatio] = useState("3:1");
-  const [mediaLabel, setMediaLabel] = useState("Banner / Spanduk");
+  const [mediaLabel, setMediaLabel] = useState("Banner / Outdoor Print");
   const [canvaUrl, setCanvaUrl] = useState("");
   const [coverAssetId, setCoverAssetId] = useState<string | null>(null);
   const [coverPreviewUrl, setCoverPreviewUrl] = useState<string | null>(null);
@@ -205,7 +205,7 @@ export function AdminTemplatesPage() {
       setCreateNewVersion(false);
       setFormOpen(true);
     } catch (err) {
-      toast("error", "Gagal memuat detail template", (err as Error).message);
+      toast("error", "Failed to load template details", (err as Error).message);
     }
   };
 
@@ -255,16 +255,16 @@ export function AdminTemplatesPage() {
       queryClient.invalidateQueries({ queryKey: ["templates-catalog"] });
       queryClient.invalidateQueries({ queryKey: ["home-overview"] });
       setFormOpen(false);
-      toast("success", editingId ? "Template diperbarui." : "Template baru berhasil ditambahkan.");
+      toast("success", editingId ? "Template updated." : "New template added successfully.");
     },
-    onError: (err: Error) => toast("error", "Gagal menyimpan template", err.message),
+    onError: (err: Error) => toast("error", "Failed to save template", err.message),
   });
 
   const duplicateMutation = useMutation({
     mutationFn: (id: string) => apiRequest(`/api/templates/${id}/duplicate`, { method: "POST" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-templates-all"] });
-      toast("success", "Template berhasil diduplikasi.");
+      toast("success", "Template duplicated.");
     },
   });
 
@@ -273,7 +273,7 @@ export function AdminTemplatesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-templates-all"] });
       queryClient.invalidateQueries({ queryKey: ["templates-catalog"] });
-      toast("info", "Status arsip template diperbarui.");
+      toast("info", "Template archive status updated.");
     },
   });
 
@@ -282,9 +282,9 @@ export function AdminTemplatesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-templates-all"] });
       queryClient.invalidateQueries({ queryKey: ["templates-catalog"] });
-      toast("success", "Template dan file preview di R2 telah dihapus.");
+      toast("success", "Template and preview images in R2 have been deleted.");
     },
-    onError: (err: Error) => toast("error", "Gagal menghapus template", err.message),
+    onError: (err: Error) => toast("error", "Failed to delete template", err.message),
   });
 
   const csvImportMutation = useMutation({
@@ -300,9 +300,9 @@ export function AdminTemplatesPage() {
       queryClient.invalidateQueries({ queryKey: ["templates-catalog"] });
       setCsvModalOpen(false);
       setCsvText("");
-      toast("success", `${res.importedCount} template berhasil diimpor dari CSV!`);
+      toast("success", `${res.importedCount} templates imported from CSV!`);
     },
-    onError: (err: Error) => toast("error", "Gagal mengimpor CSV template", err.message),
+    onError: (err: Error) => toast("error", "Failed to import template CSV", err.message),
   });
 
   const createPackMutation = useMutation({
@@ -324,9 +324,9 @@ export function AdminTemplatesPage() {
       setPackTitle("");
       setPackDesc("");
       setPackItems([]);
-      toast("success", "Template Pack berhasil dibuat.");
+      toast("success", "Template Pack created successfully.");
     },
-    onError: (err: Error) => toast("error", "Gagal membuat Pack", err.message),
+    onError: (err: Error) => toast("error", "Failed to create Pack", err.message),
   });
 
   const handleCoverUpload = async (file: File | undefined) => {
@@ -336,9 +336,9 @@ export function AdminTemplatesPage() {
       const res = await uploadTemplatePreviewImage(file);
       setCoverAssetId(res.assetId);
       setCoverPreviewUrl(res.thumbUrl);
-      toast("success", "Preview dikonversi ke WebP & diunggah ke R2.");
+      toast("success", "Preview converted to WebP & uploaded to R2.");
     } catch (err) {
-      toast("error", "Gagal mengunggah preview", (err as Error).message);
+      toast("error", "Failed to upload preview", (err as Error).message);
     } finally {
       setUploadingImage(false);
     }
@@ -353,9 +353,9 @@ export function AdminTemplatesPage() {
         ...prev,
         { assetId: res.assetId, thumbUrl: res.thumbUrl, caption: `Slide ${prev.length + 2}` },
       ]);
-      toast("success", "Slide tambahan diunggah ke R2.");
+      toast("success", "Additional slide uploaded to R2.");
     } catch (err) {
-      toast("error", "Gagal mengunggah slide", (err as Error).message);
+      toast("error", "Failed to upload slide", (err as Error).message);
     } finally {
       setUploadingImage(false);
     }
@@ -367,8 +367,8 @@ export function AdminTemplatesPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="CATALOG / TEMPLATE MANAGEMENT"
-        title="Kelola Template & Pack"
-        description="Tambah tautan Canva, upload preview WebP ke Cloudflare R2, kelola versi tahunan, atau import massal via CSV."
+        title="Manage Templates & Packs"
+        description="Add Canva links, upload WebP previews to Cloudflare R2, manage annual versions, or bulk import via CSV."
         actions={
           <>
             <button
@@ -376,7 +376,7 @@ export function AdminTemplatesPage() {
               onClick={() => setCsvModalOpen(true)}
               className="ds-btn-secondary"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5" /> Import CSV Template
+              <FileSpreadsheet className="h-3.5 w-3.5" /> Import Templates CSV
             </button>
             <button
               type="button"
@@ -400,7 +400,7 @@ export function AdminTemplatesPage() {
               }}
               className="ds-btn-primary"
             >
-              <Plus className="h-3.5 w-3.5" /> + Tambah Template
+              <Plus className="h-3.5 w-3.5" /> + Add Template
             </button>
           </>
         }
@@ -412,7 +412,7 @@ export function AdminTemplatesPage() {
           onClick={() => setTab("templates")}
           className={tab === "templates" ? "ds-tab ds-tab-active" : "ds-tab"}
         >
-          Daftar Template ({items.length})
+          Template List ({items.length})
         </button>
         <button
           type="button"
@@ -426,18 +426,18 @@ export function AdminTemplatesPage() {
       {tab === "templates" ? (
         <div className="ds-panel overflow-hidden">
           {isLoading ? (
-            <div className="p-8 text-center text-[13.5px] text-[#737373]">Memuat template...</div>
+            <div className="p-8 text-center text-[13.5px] text-[#737373]">Loading templates...</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="ds-table">
                 <thead>
                   <tr>
-                    <th>Preview &amp; Kode</th>
-                    <th>Nama Template</th>
-                    <th>Kategori &amp; Format</th>
+                    <th>Preview &amp; Code</th>
+                    <th>Template Name</th>
+                    <th>Category &amp; Format</th>
                     <th>Status</th>
-                    <th>Penggunaan</th>
-                    <th className="text-right">Aksi</th>
+                    <th>Usage</th>
+                    <th className="text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -463,7 +463,7 @@ export function AdminTemplatesPage() {
                       <td>
                         <TemplateStatusBadge status={t.status} />
                       </td>
-                      <td className="font-mono text-[12px] text-[#525252]">{t.useCount}× dibuka</td>
+                      <td className="font-mono text-[12px] text-[#525252]">{t.useCount} uses</td>
                       <td className="text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
@@ -478,7 +478,7 @@ export function AdminTemplatesPage() {
                             type="button"
                             onClick={() => duplicateMutation.mutate(t.id)}
                             className="flex h-8 w-8 items-center justify-center rounded border border-[#D4D4D4] bg-white text-[#404040] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
-                            title="Duplikasi"
+                            title="Duplicate"
                           >
                             <CopyPlus className="h-3.5 w-3.5" />
                           </button>
@@ -486,7 +486,7 @@ export function AdminTemplatesPage() {
                             type="button"
                             onClick={() => archiveMutation.mutate(t.id)}
                             className="flex h-8 w-8 items-center justify-center rounded border border-[#D4D4D4] bg-white text-[#404040] transition-colors hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
-                            title="Arsipkan / Aktifkan"
+                            title="Archive / Unarchive"
                           >
                             <Archive className="h-3.5 w-3.5" />
                           </button>
@@ -495,14 +495,14 @@ export function AdminTemplatesPage() {
                             onClick={() => {
                               if (
                                 window.confirm(
-                                  `Hapus permanen ${t.code} (${t.title}) beserta gambarnya di R2?`,
+                                  `Permanently delete ${t.code} (${t.title}) and its images in R2?`,
                                 )
                               ) {
                                 deleteMutation.mutate(t.id);
                               }
                             }}
                             className="flex h-8 w-8 items-center justify-center rounded border border-[#D4D4D4] bg-white text-[#404040] transition-colors hover:border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white"
-                            title="Hapus Permanen"
+                            title="Delete Permanently"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -522,7 +522,7 @@ export function AdminTemplatesPage() {
               <div className="flex items-center justify-between">
                 <span className="ds-code">{p.code}</span>
                 <span className="font-mono text-[11.5px] font-semibold text-[#525252]">
-                  {p.itemCount} item
+                  {p.itemCount} {p.itemCount === 1 ? "item" : "items"}
                 </span>
               </div>
               <h3 className="mt-2 text-[15px] font-semibold text-[#0A0A0A]">{p.title}</h3>
@@ -544,8 +544,8 @@ export function AdminTemplatesPage() {
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingId ? "Edit Template Desain" : "Tambah Template Canva Baru"}
-        subtitle="Pilih Format untuk mengisi ukuran, unit, orientasi, dan rasio secara otomatis."
+        title={editingId ? "Edit Design Template" : "Add New Canva Template"}
+        subtitle="Select a Format to automatically populate dimensions, units, orientation, and aspect ratio."
         maxWidthClass="max-w-3xl"
       >
         <form
@@ -557,19 +557,19 @@ export function AdminTemplatesPage() {
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="ds-label">Nama Template</label>
+              <label className="ds-label">Template Name</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Contoh: Banner MPLS SMP 1 Dawe 2026"
+                placeholder="Example: SMP 1 Dawe 2026 MPLS Banner"
                 className="ds-input"
               />
             </div>
 
             <div>
-              <label className="ds-label">Kategori</label>
+              <label className="ds-label">Category</label>
               <select
                 value={categoryId}
                 onChange={(e) => {
@@ -587,13 +587,13 @@ export function AdminTemplatesPage() {
             </div>
 
             <div>
-              <label className="ds-label">Subkategori</label>
+              <label className="ds-label">Subcategory</label>
               <select
                 value={subcategoryId}
                 onChange={(e) => setSubcategoryId(e.target.value)}
                 className="ds-select"
               >
-                <option value="">-- Opsional --</option>
+                <option value="">-- Optional --</option>
                 {childCats.map((sc) => (
                   <option key={sc.id} value={sc.id}>
                     {sc.name}
@@ -603,7 +603,7 @@ export function AdminTemplatesPage() {
             </div>
 
             <div>
-              <label className="ds-label">Format Desain (Auto-Fill Ukuran)</label>
+              <label className="ds-label">Design Format (Auto-Fill Size)</label>
               <select
                 value={formatId}
                 onChange={(e) => handleFormatChange(e.target.value)}
@@ -618,7 +618,7 @@ export function AdminTemplatesPage() {
             </div>
 
             <div>
-              <label className="ds-label">Tema Warna</label>
+              <label className="ds-label">Color Theme</label>
               <select
                 value={themeId}
                 onChange={(e) => setThemeId(e.target.value)}
@@ -635,7 +635,7 @@ export function AdminTemplatesPage() {
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
             <div>
-              <label className="ds-label">Lebar</label>
+              <label className="ds-label">Width</label>
               <input
                 type="number"
                 step="0.1"
@@ -646,7 +646,7 @@ export function AdminTemplatesPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Tinggi</label>
+              <label className="ds-label">Height</label>
               <input
                 type="number"
                 step="0.1"
@@ -669,7 +669,7 @@ export function AdminTemplatesPage() {
               </select>
             </div>
             <div>
-              <label className="ds-label">Orientasi</label>
+              <label className="ds-label">Orientation</label>
               <select
                 value={orientation}
                 onChange={(e) =>
@@ -683,7 +683,7 @@ export function AdminTemplatesPage() {
               </select>
             </div>
             <div>
-              <label className="ds-label">Rasio</label>
+              <label className="ds-label">Ratio</label>
               <input
                 type="text"
                 required
@@ -711,15 +711,15 @@ export function AdminTemplatesPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-[12.5px] font-semibold text-[#0A0A0A]">
-                  Preview Desain (Auto-Kompres WebP ke R2, maks 15 MB)
+                  Design Preview (Auto-Compress WebP to R2, max 15 MB)
                 </p>
                 <p className="text-[11.5px] text-[#737373]">
-                  Jika kosong saat disimpan, otomatis memakai preview SVG resmi sekolah.
+                  If left empty on save, the official school SVG preview is generated automatically.
                 </p>
               </div>
               <label className="ds-btn-primary cursor-pointer text-[12px]">
                 <Upload className="h-3.5 w-3.5" />
-                {uploadingImage ? "Mengompres & Mengunggah..." : "Upload Cover WebP/PNG/JPG"}
+                {uploadingImage ? "Compressing & Uploading..." : "Upload Cover WebP/PNG/JPG"}
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -745,7 +745,7 @@ export function AdminTemplatesPage() {
                     }}
                     className="text-[12px] font-semibold text-[#0A0A0A] underline"
                   >
-                    Hapus Gambar Kustom
+                    Remove Custom Image
                   </button>
                 ) : null}
               </div>
@@ -754,10 +754,10 @@ export function AdminTemplatesPage() {
             <div className="border-t border-[#E5E5E5] pt-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[12px] font-semibold text-[#262626]">
-                  Slide Tambahan Opsional ({slides.length})
+                  Optional Additional Slides ({slides.length})
                 </span>
                 <label className="cursor-pointer text-[12px] font-semibold text-[#0A0A0A] underline">
-                  + Tambah Slide
+                  + Add Slide
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -779,7 +779,7 @@ export function AdminTemplatesPage() {
                         onClick={() => setSlides((prev) => prev.filter((_, i) => i !== idx))}
                         className="mt-1 block w-full text-center text-[10.5px] font-semibold text-[#0A0A0A] underline"
                       >
-                        Hapus
+                        Remove
                       </button>
                     </div>
                   ))}
@@ -789,7 +789,7 @@ export function AdminTemplatesPage() {
           </div>
 
           <div>
-            <label className="ds-label">Deskripsi Singkat</label>
+            <label className="ds-label">Short Description</label>
             <textarea
               rows={2}
               required
@@ -801,17 +801,17 @@ export function AdminTemplatesPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Tags (pisahkan dengan koma)</label>
+              <label className="ds-label">Tags (comma-separated)</label>
               <input
                 type="text"
-                placeholder="MPLS, siswa, banner, 2026"
+                placeholder="MPLS, students, banner, 2026"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 className="ds-input"
               />
             </div>
             <div>
-              <label className="ds-label">Status Template</label>
+              <label className="ds-label">Template Status</label>
               <select
                 value={status}
                 onChange={(e) =>
@@ -829,7 +829,7 @@ export function AdminTemplatesPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Spesifikasi Cetak / Ekspor (Opsional)</label>
+              <label className="ds-label">Print / Export Specifications (Optional)</label>
               <textarea
                 rows={2}
                 value={printSpecs}
@@ -838,7 +838,7 @@ export function AdminTemplatesPage() {
               />
             </div>
             <div>
-              <label className="ds-label">Template Caption Medsos (Opsional)</label>
+              <label className="ds-label">Social Media Caption Template (Optional)</label>
               <textarea
                 rows={2}
                 value={captionTemplate}
@@ -856,7 +856,7 @@ export function AdminTemplatesPage() {
                 onChange={(e) => setIsFeatured(e.target.checked)}
                 className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
               />
-              Featured di Ringkasan
+              Featured on Overview
             </label>
             <label className="flex items-center gap-2 font-medium text-[#262626]">
               <input
@@ -865,7 +865,7 @@ export function AdminTemplatesPage() {
                 onChange={(e) => setIsRecommended(e.target.checked)}
                 className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
               />
-              Badge Recommended
+              Recommended Badge
             </label>
             {editingId ? (
               <label className="flex items-center gap-2 font-semibold text-[#0A0A0A]">
@@ -875,7 +875,7 @@ export function AdminTemplatesPage() {
                   onChange={(e) => setCreateNewVersion(e.target.checked)}
                   className="h-4 w-4 rounded border-[#BDBDBD] accent-[#0A0A0A]"
                 />
-                Catat sebagai Versi Baru (arsipkan link lama)
+                Record as New Version (archives previous link)
               </label>
             ) : null}
           </div>
@@ -884,14 +884,14 @@ export function AdminTemplatesPage() {
             <div className="grid gap-3 rounded-md border border-[#BDBDBD] bg-[#FAFAFA] p-3 sm:grid-cols-2">
               <input
                 type="text"
-                placeholder="Label versi (mis. v2.0 — TA 2027/2028)"
+                placeholder="Version label (e.g., v2.0 — AY 2027/2028)"
                 value={versionLabel}
                 onChange={(e) => setVersionLabel(e.target.value)}
                 className="ds-input"
               />
               <input
                 type="text"
-                placeholder="Catatan perubahan"
+                placeholder="Changelog notes"
                 value={versionChangelog}
                 onChange={(e) => setVersionChangelog(e.target.value)}
                 className="ds-input"
@@ -901,14 +901,14 @@ export function AdminTemplatesPage() {
 
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setFormOpen(false)} className="ds-btn-secondary">
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
               disabled={saveMutation.isPending || uploadingImage}
               className="ds-btn-primary"
             >
-              {saveMutation.isPending ? "Menyimpan..." : "Simpan Template"}
+              {saveMutation.isPending ? "Saving..." : "Save Template"}
             </button>
           </div>
         </form>
@@ -918,18 +918,18 @@ export function AdminTemplatesPage() {
       <Modal
         open={csvModalOpen}
         onClose={() => setCsvModalOpen(false)}
-        title="Bulk Import Template Canva via CSV"
-        subtitle="Masukkan puluhan link Canva lama sekaligus menggunakan format CSV."
+        title="Bulk Import Canva Templates via CSV"
+        subtitle="Paste dozens of legacy Canva links at once using CSV format."
       >
         <div className="space-y-4">
           <button
             type="button"
             onClick={() =>
-              downloadTextFile("contoh-import-template-spensada.csv", SAMPLE_TEMPLATE_CSV)
+              downloadTextFile("spensada-template-import-sample.csv", SAMPLE_TEMPLATE_CSV)
             }
             className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0A0A0A] underline"
           >
-            <Download className="h-3.5 w-3.5" /> Unduh Contoh Format CSV Template
+            <Download className="h-3.5 w-3.5" /> Download Sample Template CSV
           </button>
           <textarea
             rows={8}
@@ -944,7 +944,7 @@ export function AdminTemplatesPage() {
               onClick={() => setCsvModalOpen(false)}
               className="ds-btn-secondary"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="button"
@@ -952,7 +952,7 @@ export function AdminTemplatesPage() {
               onClick={() => csvImportMutation.mutate()}
               className="ds-btn-primary"
             >
-              {csvImportMutation.isPending ? "Mengimpor..." : "Import Sekarang"}
+              {csvImportMutation.isPending ? "Importing..." : "Import Now"}
             </button>
           </div>
         </div>
@@ -962,7 +962,7 @@ export function AdminTemplatesPage() {
       <Modal
         open={packModalOpen}
         onClose={() => setPackModalOpen(false)}
-        title="Buat Template Pack Baru"
+        title="Create New Template Pack"
       >
         <form
           onSubmit={(e) => {
@@ -972,21 +972,21 @@ export function AdminTemplatesPage() {
           className="space-y-3.5"
         >
           <div>
-            <label className="ds-label">Nama Pack</label>
+            <label className="ds-label">Pack Name</label>
             <input
               type="text"
               required
-              placeholder="Mis. Paket Kelulusan 2027"
+              placeholder="e.g., 2027 Graduation Pack"
               value={packTitle}
               onChange={(e) => setPackTitle(e.target.value)}
               className="ds-input"
             />
           </div>
           <div>
-            <label className="ds-label">Deskripsi Singkat</label>
+            <label className="ds-label">Short Description</label>
             <textarea
               rows={2}
-              placeholder="Deskripsi singkat paket desain..."
+              placeholder="Short description of the design pack..."
               value={packDesc}
               onChange={(e) => setPackDesc(e.target.value)}
               className="ds-textarea"
@@ -994,7 +994,7 @@ export function AdminTemplatesPage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="ds-label">Kategori</label>
+              <label className="ds-label">Category</label>
               <select
                 value={packCatId}
                 onChange={(e) => setPackCatId(e.target.value)}
@@ -1008,7 +1008,7 @@ export function AdminTemplatesPage() {
               </select>
             </div>
             <div>
-              <label className="ds-label">Tema Warna</label>
+              <label className="ds-label">Color Theme</label>
               <select
                 value={packThemeId}
                 onChange={(e) => setPackThemeId(e.target.value)}
@@ -1026,7 +1026,7 @@ export function AdminTemplatesPage() {
           <div className="space-y-2 rounded-md border border-[#E0E0E0] bg-[#FAFAFA] p-3">
             <div className="flex items-center justify-between">
               <span className="text-[12px] font-semibold text-[#0A0A0A]">
-                Isi Template ({packItems.length})
+                Included Templates ({packItems.length})
               </span>
               <button
                 type="button"
@@ -1040,7 +1040,7 @@ export function AdminTemplatesPage() {
                 }}
                 className="text-[12px] font-semibold text-[#0A0A0A] underline"
               >
-                + Tambah Item
+                + Add Item
               </button>
             </div>
             {packItems.map((pi, idx) => (
@@ -1068,7 +1068,7 @@ export function AdminTemplatesPage() {
                       prev.map((x, i) => (i === idx ? { ...x, itemLabel: e.target.value } : x)),
                     )
                   }
-                  placeholder="Label kebutuhan (mis. Banner Utama)"
+                  placeholder="Item label (e.g., Main Banner)"
                   className="ds-input min-h-[34px] text-[12px]"
                 />
               </div>
@@ -1081,14 +1081,14 @@ export function AdminTemplatesPage() {
               onClick={() => setPackModalOpen(false)}
               className="ds-btn-secondary"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
               disabled={createPackMutation.isPending || packItems.length === 0}
               className="ds-btn-primary"
             >
-              Simpan Pack
+              Save Pack
             </button>
           </div>
         </form>

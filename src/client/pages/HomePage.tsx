@@ -100,7 +100,7 @@ export function HomePage() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["home-overview"] });
       queryClient.invalidateQueries({ queryKey: ["templates-catalog"] });
-      toast("info", res.isFavorited ? "Disimpan ke Favorit Saya" : "Dihapus dari Favorit");
+      toast("info", res.isFavorited ? "Saved to My Favorites" : "Removed from Favorites");
     },
   });
 
@@ -115,8 +115,8 @@ export function HomePage() {
       {/* 1. Console PageHeader */}
       <PageHeader
         eyebrow="WORKSPACE / OVERVIEW"
-        title="Pusat Desain & Publikasi Sekolah"
-        description={`Katalog resmi template Canva, spesifikasi identitas visual, dan kontrol agenda publikasi ${brand?.schoolName ?? "SMP Negeri 1 Dawe Kudus"}.`}
+        title="School Design & Publication Hub"
+        description={`Official Canva template catalog, visual identity guidelines, and publication agenda console for ${brand?.schoolName ?? "SMP Negeri 1 Dawe Kudus"}.`}
         actions={
           <>
             <button
@@ -127,7 +127,7 @@ export function HomePage() {
               <Palette className="h-3.5 w-3.5" /> Brand Kit
             </button>
             <button type="button" onClick={() => navigate("/templates")} className="ds-btn-primary">
-              Jelajahi Katalog <ArrowRight className="h-3.5 w-3.5" />
+              Browse Catalog <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </>
         }
@@ -142,27 +142,27 @@ export function HomePage() {
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Cari template, kegiatan, kode TPL-DAWE, atau kebutuhan desain..."
+              placeholder="Search templates, events, TPL-DAWE codes, or design needs..."
               className="ds-input min-h-[40px] pl-9"
             />
           </div>
           <button type="submit" className="ds-btn-primary min-h-[40px] shrink-0 px-5">
-            Cari Resource
+            Search Resources
           </button>
         </form>
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[12px]">
           <span className="font-mono text-[11px] font-medium text-[#737373] uppercase">
-            Populer:
+            Popular:
           </span>
           {[
             "MPLS",
-            "Hari Guru",
+            "Teacher's Day",
             "Class Meeting",
             "Banner",
             "Instagram",
-            "Sertifikat",
-            "Kelulusan",
+            "Certificate",
+            "Graduation",
           ].map((term) => (
             <button
               key={term}
@@ -180,11 +180,12 @@ export function HomePage() {
             <div className="flex items-center gap-2 text-[13px] text-[#262626]">
               <CheckSquare className="h-4 w-4 shrink-0 text-[#0A0A0A]" />
               <span>
-                Halo <strong className="text-[#0A0A0A]">{user?.name}</strong>, Anda memiliki{" "}
+                Hello <strong className="text-[#0A0A0A]">{user?.name}</strong>, you have{" "}
                 <strong className="font-mono text-[#0A0A0A]">
-                  {data.myActiveTaskCount} tugas desain
+                  {data.myActiveTaskCount} active design{" "}
+                  {data.myActiveTaskCount === 1 ? "task" : "tasks"}
                 </strong>{" "}
-                aktif sebagai PIC.
+                assigned as PIC.
               </span>
             </div>
             <button
@@ -192,7 +193,7 @@ export function HomePage() {
               onClick={() => navigate("/my-tasks")}
               className="ds-btn-secondary min-h-[30px] px-3 text-[12px]"
             >
-              Buka Tugas Saya <ArrowRight className="h-3.5 w-3.5" />
+              Open My Tasks <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         ) : null}
@@ -203,28 +204,28 @@ export function HomePage() {
         columns={4}
         items={[
           {
-            label: "Kategori Standar",
+            label: "Standard Categories",
             value: data?.categories.length ?? 15,
-            sublabel: "Taksonomi publikasi resmi",
+            sublabel: "Official publication taxonomy",
             onClick: () => navigate("/templates"),
           },
           {
-            label: "Preset Format",
+            label: "Format Presets",
             value: data?.quickFormats.length ?? 10,
-            sublabel: "Ukuran siap cetak & digital",
+            sublabel: "Print-ready & digital sizes",
             onClick: () => navigate("/templates"),
           },
           {
-            label: "Agenda Terdekat",
+            label: "Upcoming Events",
             value: data?.upcomingEvents.length ?? 0,
-            sublabel: "Kalender aktif TA 2026/2027",
+            sublabel: "Active AY 2026/2027 calendar",
             onClick: () => navigate("/calendar"),
           },
           {
-            label: "Tugas PIC Aktif",
+            label: "Active PIC Tasks",
             value: data?.myActiveTaskCount ?? 0,
-            sublabel: "Daftar penugasan akun Anda",
-            badge: (data?.myActiveTaskCount ?? 0) > 0 ? "AKTIF" : undefined,
+            sublabel: "Your account task queue",
+            badge: (data?.myActiveTaskCount ?? 0) > 0 ? "ACTIVE" : undefined,
             onClick: () => navigate("/my-tasks"),
           },
         ]}
@@ -233,15 +234,15 @@ export function HomePage() {
       {/* 4. Quick Format Matrix */}
       <section className="space-y-3">
         <SectionHeader
-          title="Apa yang ingin Anda buat?"
-          description="Pilih preset format resmi agar ukuran dan proporsi kanvas Canva langsung tepat."
+          title="What do you want to create?"
+          description="Pick an official format preset to get the exact Canva dimensions and proportions."
           action={
             <button
               type="button"
               onClick={() => navigate("/templates")}
               className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
             >
-              Semua Format <ArrowRight className="h-3.5 w-3.5" />
+              All Formats <ArrowRight className="h-3.5 w-3.5" />
             </button>
           }
         />
@@ -274,15 +275,15 @@ export function HomePage() {
       {/* 5. Upcoming School Events Data Table */}
       <section className="space-y-3">
         <SectionHeader
-          title="Kegiatan Sekolah Terdekat"
-          description="Agenda terdekat Tahun Ajaran 2026/2027 beserta status kesiapan desain."
+          title="Upcoming School Events"
+          description="Nearest Academic Year 2026/2027 agenda items and design readiness status."
           action={
             <button
               type="button"
               onClick={() => navigate("/calendar")}
               className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
             >
-              Kalender Penuh <ArrowRight className="h-3.5 w-3.5" />
+              Full Calendar <ArrowRight className="h-3.5 w-3.5" />
             </button>
           }
         />
@@ -291,7 +292,7 @@ export function HomePage() {
           <div className="h-44 animate-pulse rounded-lg border border-[#E0E0E0] bg-[#F2F2F2]" />
         ) : !data?.upcomingEvents.length ? (
           <div className="ds-panel p-6 text-[13px] text-[#525252]">
-            Belum ada kegiatan terdekat dalam kalender aktif.
+            No upcoming events found in the active academic calendar.
           </div>
         ) : (
           <div className="ds-panel overflow-hidden">
@@ -299,11 +300,11 @@ export function HomePage() {
               <table className="ds-table">
                 <thead>
                   <tr>
-                    <th>Kode</th>
-                    <th>Nama Kegiatan</th>
-                    <th>Kategori</th>
-                    <th>Jadwal Pelaksanaan</th>
-                    <th className="w-48">Kesiapan Desain</th>
+                    <th>Code</th>
+                    <th>Event Name</th>
+                    <th>Category</th>
+                    <th>Schedule</th>
+                    <th className="w-48">Design Readiness</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -328,7 +329,7 @@ export function HomePage() {
                       <td>
                         <div className="flex items-center justify-between text-[11.5px] font-medium text-[#525252]">
                           <span className="font-mono">
-                            {ev.doneTasks}/{ev.totalTasks} selesai
+                            {ev.doneTasks}/{ev.totalTasks} done
                           </span>
                           <span className="font-mono font-semibold text-[#0A0A0A]">
                             {ev.progressPct}%
@@ -353,15 +354,15 @@ export function HomePage() {
       {/* 6. Featured Templates */}
       <section className="space-y-3">
         <SectionHeader
-          title="Template Pilihan"
-          description="Desain resmi paling direkomendasikan oleh Tim Publikasi SMP Negeri 1 Dawe."
+          title="Featured Templates"
+          description="Official designs most recommended by the SMP Negeri 1 Dawe Publication Team."
           action={
             <button
               type="button"
               onClick={() => navigate("/templates?sort=featured")}
               className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
             >
-              Semua Template <ArrowRight className="h-3.5 w-3.5" />
+              All Templates <ArrowRight className="h-3.5 w-3.5" />
             </button>
           }
         />
@@ -381,15 +382,15 @@ export function HomePage() {
       {data?.popularTemplates.length ? (
         <section className="space-y-3">
           <SectionHeader
-            title="Sering Digunakan Guru"
-            description="Template terpopuler berdasarkan jumlah pembukaan langsung di Canva."
+            title="Most Used by Teachers"
+            description="Most popular templates based on direct Canva open counts."
             action={
               <button
                 type="button"
                 onClick={() => navigate("/templates?sort=popular")}
                 className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
               >
-                Urutkan Terpopuler <ArrowRight className="h-3.5 w-3.5" />
+                Sort by Popularity <ArrowRight className="h-3.5 w-3.5" />
               </button>
             }
           />
@@ -408,8 +409,8 @@ export function HomePage() {
       {/* 8. 15 Categories Directory Index */}
       <section className="space-y-3">
         <SectionHeader
-          title="Direktori 15 Kategori Sekolah"
-          description="Pengelompokan terstruktur mulai dari Akademik, Kegiatan Sekolah, OSIS, Hari Nasional, hingga Adiwiyata."
+          title="15 School Categories Directory"
+          description="Structured taxonomy covering Academics, School Events, OSIS, National Days, and Adiwiyata."
         />
         <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {(data?.categories ?? []).map((cat) => (
@@ -426,7 +427,7 @@ export function HomePage() {
                 <h3 className="mt-0.5 text-[13px] font-semibold text-[#0A0A0A]">{cat.name}</h3>
               </div>
               <p className="mt-2 font-mono text-[11.5px] font-medium text-[#525252]">
-                {cat.templateCount} template
+                {cat.templateCount} {cat.templateCount === 1 ? "template" : "templates"}
               </p>
             </button>
           ))}
@@ -436,15 +437,15 @@ export function HomePage() {
       {/* 9. Color Token Spec Registry (Monochrome Chips) */}
       <section className="space-y-3">
         <SectionHeader
-          title="Registri Tema Identitas"
-          description="Standar token tema per kegiatan. Buka Brand Kit untuk detail kode warna cetak & digital."
+          title="Visual Theme Registry"
+          description="Standard theme tokens per event type. Open Brand Kit for print and digital hex codes."
           action={
             <button
               type="button"
               onClick={() => navigate("/brand-kit")}
               className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0A0A0A] hover:underline"
             >
-              <Palette className="h-3.5 w-3.5" /> Buka Brand Kit
+              <Palette className="h-3.5 w-3.5" /> Open Brand Kit
             </button>
           }
         />
@@ -472,7 +473,7 @@ export function HomePage() {
       {/* 10. Recent Templates */}
       {data?.recentTemplates.length ? (
         <section className="space-y-3">
-          <SectionHeader title="Baru Ditambahkan" />
+          <SectionHeader title="Recently Added" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {data.recentTemplates.slice(0, 4).map((item) => (
               <TemplateCard
@@ -512,7 +513,7 @@ export function HomePage() {
                 rel="noopener noreferrer"
                 className="text-[#404040] hover:text-[#0A0A0A] hover:underline"
               >
-                Website Sekolah ↗
+                School Website ↗
               </a>
             ) : null}
             <button
@@ -527,7 +528,7 @@ export function HomePage() {
               onClick={() => navigate("/guide")}
               className="text-[#404040] hover:text-[#0A0A0A] hover:underline"
             >
-              Panduan &amp; Request Template
+              Guide &amp; Template Request
             </button>
           </div>
         </div>

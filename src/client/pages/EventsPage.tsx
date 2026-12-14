@@ -74,8 +74,8 @@ export function EventsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="OPERATIONS / AGENDA"
-        title="Kegiatan Sekolah"
-        description="Agenda sekolah beserta daftar kebutuhan desain, penanggung jawab (PIC), dan progres publikasi."
+        title="School Events"
+        description="School calendar events with design task checklists, assigned coordinators (PIC), and publication progress."
         actions={
           isManager ? (
             <button
@@ -83,7 +83,7 @@ export function EventsPage() {
               onClick={() => navigate("/admin/tasks")}
               className="ds-btn-primary"
             >
-              <Plus className="h-3.5 w-3.5" /> Kelola Kegiatan &amp; Tugas
+              <Plus className="h-3.5 w-3.5" /> Manage Events &amp; Tasks
             </button>
           ) : undefined
         }
@@ -100,7 +100,7 @@ export function EventsPage() {
         </div>
       ) : !events?.length ? (
         <div className="ds-panel p-8 text-center text-[13.5px] text-[#525252]">
-          Belum ada kegiatan pada tahun ajaran yang dipilih.
+          No events scheduled for the selected academic year.
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -137,7 +137,7 @@ export function EventsPage() {
               <div className="mt-4 border-t border-[#EDEDED] pt-3">
                 <div className="flex items-center justify-between font-mono text-[11.5px]">
                   <span className="text-[#404040]">
-                    {ev.doneTasks}/{ev.totalTasks} desain selesai
+                    {ev.doneTasks}/{ev.totalTasks} designs done
                   </span>
                   <span
                     className={
@@ -146,7 +146,7 @@ export function EventsPage() {
                         : "font-semibold text-[#0A0A0A]"
                     }
                   >
-                    {ev.overdueTasks > 0 ? `${ev.overdueTasks} terlambat` : `${ev.progressPct}%`}
+                    {ev.overdueTasks > 0 ? `${ev.overdueTasks} overdue` : `${ev.progressPct}%`}
                   </span>
                 </div>
                 <div className="ds-progress-track mt-1.5">
@@ -194,9 +194,9 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["event-detail", idOrSlug] });
       setPackModalOpen(false);
-      toast("success", "Checklist desain berhasil diterapkan dari Template Pack.");
+      toast("success", "Design checklist applied from Template Pack.");
     },
-    onError: (err: Error) => toast("error", "Gagal menerapkan Template Pack", err.message),
+    onError: (err: Error) => toast("error", "Failed to apply Template Pack", err.message),
   });
 
   if (isLoading) {
@@ -205,9 +205,9 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
   if (!data) {
     return (
       <div className="ds-panel p-8 text-center">
-        <p className="font-semibold text-[#0A0A0A]">Kegiatan tidak ditemukan.</p>
+        <p className="font-semibold text-[#0A0A0A]">Event not found.</p>
         <div className="mt-4">
-          <BackButton to="/events" label="Kembali ke Kegiatan" />
+          <BackButton to="/events" label="Back to Events" />
         </div>
       </div>
     );
@@ -220,12 +220,12 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-3.5">
         <Breadcrumb
           items={[
-            { label: "Ringkasan", to: "/" },
-            { label: "Kegiatan Sekolah", to: "/events" },
+            { label: "Overview", to: "/" },
+            { label: "School Events", to: "/events" },
             { label: event.code },
           ]}
         />
-        <BackButton to="/events" label="Semua Kegiatan" />
+        <BackButton to="/events" label="All Events" />
       </div>
 
       <div className="ds-panel p-5">
@@ -254,7 +254,7 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
               {event.picName ? (
                 <span className="inline-flex items-center gap-1.5">
                   <User className="h-3.5 w-3.5 text-[#737373]" />
-                  PIC Utama: <strong className="text-[#0A0A0A]">{event.picName}</strong>
+                  Lead PIC: <strong className="text-[#0A0A0A]">{event.picName}</strong>
                 </span>
               ) : null}
             </div>
@@ -266,7 +266,7 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
               onClick={() => setPackModalOpen(true)}
               className="ds-btn-secondary"
             >
-              <Layers className="h-3.5 w-3.5" /> Terapkan dari Template Pack
+              <Layers className="h-3.5 w-3.5" /> Apply from Template Pack
             </button>
           ) : null}
         </div>
@@ -274,7 +274,7 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
         <div className="mt-5 rounded-md border border-[#E5E5E5] bg-[#FAFAFA] p-4">
           <div className="flex items-center justify-between font-mono text-[12.5px] font-semibold text-[#0A0A0A]">
             <span>
-              Progres Kebutuhan Desain: {event.doneTasks}/{event.totalTasks} selesai
+              Design Checklist Progress: {event.doneTasks}/{event.totalTasks} done
             </span>
             <span>{event.progressPct}%</span>
           </div>
@@ -287,27 +287,29 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
       {/* Checklist Table */}
       <div className="ds-panel overflow-hidden">
         <div className="border-b border-[#E5E5E5] px-5 py-3.5">
-          <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Checklist Kebutuhan Desain</h2>
+          <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
+            Design Deliverables Checklist
+          </h2>
           <p className="text-[12.5px] text-[#525252]">
-            Klik baris tugas untuk membuka panel edit status, link hasil Canva, dan catatan revisi.
+            Click a task row to open the status drawer, Canva link submission, and revision notes.
           </p>
         </div>
 
         {tasks.length === 0 ? (
           <div className="p-8 text-center text-[13.5px] text-[#525252]">
-            Belum ada item kebutuhan desain untuk kegiatan ini.
+            No design tasks added for this event yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="ds-table">
               <thead>
                 <tr>
-                  <th>Kebutuhan Desain</th>
-                  <th>Template Rujukan</th>
+                  <th>Design Item</th>
+                  <th>Reference Template</th>
                   <th>PIC</th>
                   <th>Deadline</th>
                   <th>Status</th>
-                  <th className="text-right">Aksi</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -336,12 +338,10 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
                           {t.templateTitle}
                         </button>
                       ) : (
-                        <span className="text-[12px] text-[#737373]">Bebas / Kustom</span>
+                        <span className="text-[12px] text-[#737373]">Free / Custom</span>
                       )}
                     </td>
-                    <td className="font-medium text-[#262626]">
-                      {t.picName ?? "Belum ditetapkan"}
-                    </td>
+                    <td className="font-medium text-[#262626]">{t.picName ?? "Unassigned"}</td>
                     <td className="font-mono text-[12px] text-[#262626]">
                       {formatWibDate(t.deadlineDate, "short")}
                       <span className="block font-sans text-[11px] text-[#737373]">
@@ -369,7 +369,7 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="ds-btn-secondary min-h-[30px] px-2.5 text-[12px]"
-                            title="Kirim Pengingat WhatsApp"
+                            title="Send WhatsApp Reminder"
                           >
                             <MessageCircle className="h-3 w-3" /> WA
                           </a>
@@ -379,7 +379,7 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
                           onClick={() => setSelectedTaskId(t.id)}
                           className="ds-btn-primary min-h-[30px] px-3 text-[12px]"
                         >
-                          Detail
+                          Details
                         </button>
                       </div>
                     </td>
@@ -396,8 +396,8 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
       <Modal
         open={packModalOpen}
         onClose={() => setPackModalOpen(false)}
-        title="Terapkan Checklist dari Template Pack"
-        subtitle="Otomatis membuat seluruh item kebutuhan desain dari paket template terpilih."
+        title="Apply Checklist from Template Pack"
+        subtitle="Automatically creates all design checklist items from the selected Template Pack."
       >
         <div className="space-y-4">
           <select
@@ -405,7 +405,7 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
             onChange={(e) => setSelectedPackId(e.target.value)}
             className="ds-select"
           >
-            <option value="">-- Pilih Template Pack --</option>
+            <option value="">-- Select Template Pack --</option>
             {(packs ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.code} — {p.title}
@@ -418,7 +418,7 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
               onClick={() => setPackModalOpen(false)}
               className="ds-btn-secondary"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="button"
@@ -426,7 +426,7 @@ export function EventDetailPage({ idOrSlug }: { idOrSlug: string }) {
               onClick={() => applyPackMutation.mutate()}
               className="ds-btn-primary"
             >
-              {applyPackMutation.isPending ? "Menerapkan..." : "Buat Checklist Tugas"}
+              {applyPackMutation.isPending ? "Applying..." : "Create Task Checklist"}
             </button>
           </div>
         </div>

@@ -46,7 +46,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#525252] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
-            aria-label="Tutup dialog"
+            aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
           </button>
@@ -102,7 +102,7 @@ export function SideDrawer({
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#525252] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
-            aria-label="Tutup panel"
+            aria-label="Close panel"
           >
             <X className="h-4 w-4" />
           </button>

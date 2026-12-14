@@ -81,8 +81,8 @@ export const eventsRoutes = new Hono<AppEnv>()
 
       return {
         ...ev,
-        categoryName: cat?.name ?? "Kegiatan",
-        categorySlug: cat?.slug ?? "kegiatan",
+        categoryName: cat?.name ?? "Event",
+        categorySlug: cat?.slug ?? "event",
         picName: pic?.name ?? null,
         packTitle: pack?.title ?? null,
         packSlug: pack?.slug ?? null,
@@ -129,7 +129,7 @@ export const eventsRoutes = new Hono<AppEnv>()
       ).length;
       return {
         ...ev,
-        categoryName: catMap.get(ev.categoryId)?.name ?? "Kegiatan",
+        categoryName: catMap.get(ev.categoryId)?.name ?? "Event",
         picName: ev.picUserId ? (userMap.get(ev.picUserId)?.name ?? null) : null,
         totalTasks: tasks.length,
         doneTasks: done,
@@ -153,9 +153,7 @@ export const eventsRoutes = new Hono<AppEnv>()
           status: t.status,
           effectiveStatus: urgency.effectiveStatus,
           urgencyLabel: urgency.urgencyLabel,
-          picName: t.picUserId
-            ? (userMap.get(t.picUserId)?.name ?? "Belum ditugaskan")
-            : "Belum ditugaskan",
+          picName: t.picUserId ? (userMap.get(t.picUserId)?.name ?? "Unassigned") : "Unassigned",
         };
       });
 
@@ -180,7 +178,7 @@ export const eventsRoutes = new Hono<AppEnv>()
       .limit(1);
 
     const ev = rows[0];
-    if (!ev) return fail(c, 404, "EVENT_NOT_FOUND", "Kegiatan tidak ditemukan.");
+    if (!ev) return fail(c, 404, "EVENT_NOT_FOUND", "Event not found.");
 
     const [tasksRaw, cat, year, pic, pack, allFormats, allTemplates, allUsers] = await Promise.all([
       db
@@ -221,7 +219,7 @@ export const eventsRoutes = new Hono<AppEnv>()
         ? `/api/assets/seed-svg/${encodeURIComponent(tpl.coverFallbackSvgKey || tpl.code)}`
         : null;
 
-      const waMessage = `Assalamu'alaikum Bapak/Ibu ${taskPic?.name ?? ""}, mohon pengingat tugas desain *${t.title}* untuk kegiatan *${ev.title}* (Deadline: ${formatWibDate(t.deadlineDate, "long")}). Silakan akses melalui SPENSADA HUB.`;
+      const waMessage = `Hello ${taskPic?.name ?? ""}, reminder for design task *${t.title}* for event *${ev.title}* (Deadline: ${formatWibDate(t.deadlineDate, "long")}). Please check SPENSADA HUB.`;
 
       return {
         ...t,
@@ -246,7 +244,7 @@ export const eventsRoutes = new Hono<AppEnv>()
     return ok(c, {
       event: {
         ...ev,
-        categoryName: cat?.name ?? "Kegiatan",
+        categoryName: cat?.name ?? "Event",
         academicYearName: year?.name ?? "2026/2027",
         picName: pic?.name ?? null,
         packTitle: pack?.title ?? null,
@@ -306,7 +304,7 @@ export const eventsRoutes = new Hono<AppEnv>()
         entityId: id,
         code,
         title: body.title,
-        subtitle: `Kegiatan • ${body.startDate}`,
+        subtitle: `Event • ${body.startDate}`,
         tags: body.location,
         body: body.description,
       });
@@ -316,7 +314,7 @@ export const eventsRoutes = new Hono<AppEnv>()
         action: "event.create",
         entityType: "event",
         entityId: id,
-        summary: `Menambahkan kegiatan ${code}: ${body.title}`,
+        summary: `Added event ${code}: ${body.title}`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -336,7 +334,7 @@ export const eventsRoutes = new Hono<AppEnv>()
       const existing = await db.query.events.findFirst({
         where: (e, { eq: eqCol }) => eqCol(e.id, id),
       });
-      if (!existing) return fail(c, 404, "EVENT_NOT_FOUND", "Kegiatan tidak ditemukan.");
+      if (!existing) return fail(c, 404, "EVENT_NOT_FOUND", "Event not found.");
 
       await db
         .update(events)
@@ -361,7 +359,7 @@ export const eventsRoutes = new Hono<AppEnv>()
         entityId: id,
         code: existing.code,
         title: body.title,
-        subtitle: `Kegiatan • ${body.startDate}`,
+        subtitle: `Event • ${body.startDate}`,
         tags: body.location,
         body: body.description,
       });
@@ -371,7 +369,7 @@ export const eventsRoutes = new Hono<AppEnv>()
         action: "event.update",
         entityType: "event",
         entityId: id,
-        summary: `Memperbarui kegiatan ${existing.code}: ${body.title}`,
+        summary: `Updated event ${existing.code}: ${body.title}`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -385,12 +383,12 @@ export const eventsRoutes = new Hono<AppEnv>()
     const existing = await db.query.events.findFirst({
       where: (e, { eq: eqCol }) => eqCol(e.id, id),
     });
-    if (!existing) return fail(c, 404, "EVENT_NOT_FOUND", "Kegiatan tidak ditemukan.");
+    if (!existing) return fail(c, 404, "EVENT_NOT_FOUND", "Event not found.");
 
     const now = nowIsoUtc();
     const newId = generateId();
     const code = await nextOfficialCode(db, "EVT-2627");
-    const title = `${existing.title} (Salinan)`;
+    const title = `${existing.title} (Copy)`;
     const slug = slugify(`${code}-${title}`);
 
     await db.insert(events).values({
@@ -434,7 +432,7 @@ export const eventsRoutes = new Hono<AppEnv>()
       entityId: newId,
       code,
       title,
-      subtitle: `Kegiatan • ${existing.startDate}`,
+      subtitle: `Event • ${existing.startDate}`,
       tags: existing.location,
       body: existing.description,
     });
@@ -456,8 +454,8 @@ export const eventsRoutes = new Hono<AppEnv>()
         db.query.templatePacks.findFirst({ where: (p, { eq: eqCol }) => eqCol(p.id, body.packId) }),
       ]);
 
-      if (!ev) return fail(c, 404, "EVENT_NOT_FOUND", "Kegiatan tidak ditemukan.");
-      if (!pack) return fail(c, 404, "PACK_NOT_FOUND", "Template Pack tidak ditemukan.");
+      if (!ev) return fail(c, 404, "EVENT_NOT_FOUND", "Event not found.");
+      if (!pack) return fail(c, 404, "PACK_NOT_FOUND", "Template Pack not found.");
 
       const packItems = await db
         .select()
@@ -466,7 +464,7 @@ export const eventsRoutes = new Hono<AppEnv>()
         .orderBy(asc(templatePackItems.sortOrder));
 
       if (packItems.length === 0) {
-        return fail(c, 400, "PACK_EMPTY", "Template Pack belum memiliki item template.");
+        return fail(c, 400, "PACK_EMPTY", "Template Pack has no template items yet.");
       }
 
       const allTemplates = await db.select().from(templates);
@@ -497,7 +495,7 @@ export const eventsRoutes = new Hono<AppEnv>()
           picUserId: picId,
           deadlineDate,
           status: "todo",
-          notes: `Dibuat otomatis dari ${pack.code} (${pack.title}).`,
+          notes: `Auto-generated from ${pack.code} (${pack.title}).`,
           sortOrder: sortBase,
           createdAt: now,
           updatedAt: now,
@@ -508,7 +506,7 @@ export const eventsRoutes = new Hono<AppEnv>()
           entityId: taskId,
           code: ev.code,
           title: taskTitle,
-          subtitle: `Tugas Desain • ${ev.title}`,
+          subtitle: `Design Task • ${ev.title}`,
           tags: pack.title,
           body: tpl.title,
         });
@@ -526,8 +524,8 @@ export const eventsRoutes = new Hono<AppEnv>()
         await pushNotification(db, {
           userId: picId,
           type: "task_assigned",
-          title: `${createdTasks.length} tugas desain baru (${ev.title})`,
-          body: `Checklist desain dari "${pack.title}" telah ditetapkan kepada Anda.`,
+          title: `${createdTasks.length} new design task(s) (${ev.title})`,
+          body: `Design checklist from "${pack.title}" has been assigned to you.`,
           linkPath: `/events/${ev.slug}`,
         });
       }
@@ -537,7 +535,7 @@ export const eventsRoutes = new Hono<AppEnv>()
         action: "event.apply_pack",
         entityType: "event",
         entityId: ev.id,
-        summary: `Menerapkan ${pack.code} ke ${ev.code} (+${createdTasks.length} checklist desain)`,
+        summary: `Applied ${pack.code} to ${ev.code} (+${createdTasks.length} design checklist items)`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -550,7 +548,7 @@ export const eventsRoutes = new Hono<AppEnv>()
     const existing = await db.query.events.findFirst({
       where: (e, { eq: eqCol }) => eqCol(e.id, id),
     });
-    if (!existing) return fail(c, 404, "EVENT_NOT_FOUND", "Kegiatan tidak ditemukan.");
+    if (!existing) return fail(c, 404, "EVENT_NOT_FOUND", "Event not found.");
 
     const tasks = await db
       .select({ id: eventTasks.id })

@@ -26,9 +26,7 @@ async function fileToCanvas(file: File): Promise<HTMLImageElement> {
     img.onerror = () => {
       URL.revokeObjectURL(objUrl);
       reject(
-        new Error(
-          "Gagal membaca gambar. Pastikan file adalah gambar JPG, PNG, atau WebP yang valid.",
-        ),
+        new Error("Failed to read image. Ensure the file is a valid JPG, PNG, or WebP image."),
       );
     };
     img.src = objUrl;
@@ -50,12 +48,12 @@ async function renderScaledWebp(
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas 2D tidak didukung browser.");
+  if (!ctx) throw new Error("Canvas 2D is not supported by your browser.");
   ctx.drawImage(img, 0, 0, width, height);
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("Gagal mengonversi gambar ke WebP."))),
+      (b) => (b ? resolve(b) : reject(new Error("Failed to convert image to WebP."))),
       "image/webp",
       quality,
     );
@@ -70,7 +68,7 @@ async function renderScaledWebp(
  */
 export async function uploadTemplatePreviewImage(file: File): Promise<UploadedMediaResult> {
   if (file.size > 15 * 1024 * 1024) {
-    throw new Error("Ukuran file gambar maksimal 15 MB.");
+    throw new Error("Maximum image file size is 15 MB.");
   }
 
   const img = await fileToCanvas(file);
@@ -100,7 +98,7 @@ export async function uploadTemplatePreviewImage(file: File): Promise<UploadedMe
     credentials: presign.mode === "worker_direct" ? "same-origin" : "omit",
   });
   if (!fullPut.ok) {
-    throw new Error("Gagal mengunggah gambar utama ke Cloudflare R2.");
+    throw new Error("Failed to upload main image to Cloudflare R2.");
   }
 
   if (presign.thumbUploadUrl) {
@@ -111,7 +109,7 @@ export async function uploadTemplatePreviewImage(file: File): Promise<UploadedMe
       credentials: presign.mode === "worker_direct" ? "same-origin" : "omit",
     });
     if (!thumbPut.ok) {
-      throw new Error("Gagal mengunggah thumbnail ke Cloudflare R2.");
+      throw new Error("Failed to upload thumbnail to Cloudflare R2.");
     }
   }
 
@@ -139,7 +137,7 @@ export async function uploadBrandKitFile(
   purpose: "brand_asset" | "school_logo" = "brand_asset",
 ): Promise<UploadedMediaResult> {
   if (file.size > 25 * 1024 * 1024) {
-    throw new Error("Ukuran file Brand Kit maksimal 25 MB.");
+    throw new Error("Maximum Brand Kit file size is 25 MB.");
   }
 
   const mimeType =
@@ -163,7 +161,7 @@ export async function uploadBrandKitFile(
     credentials: presign.mode === "worker_direct" ? "same-origin" : "omit",
   });
   if (!putResp.ok) {
-    throw new Error("Gagal mengunggah file Brand Kit ke Cloudflare R2.");
+    throw new Error("Failed to upload Brand Kit file to Cloudflare R2.");
   }
 
   return apiRequest<UploadedMediaResult>("/api/assets/confirm", {

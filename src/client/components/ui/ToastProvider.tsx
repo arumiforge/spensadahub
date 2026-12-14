@@ -76,7 +76,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     ? "text-[#A3A3A3] hover:bg-[#262626] hover:text-white"
                     : "text-[#737373] hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
                 }`}
-                aria-label="Tutup notifikasi"
+                aria-label="Close notification"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

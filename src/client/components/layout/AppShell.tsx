@@ -130,13 +130,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         }),
       }),
     onSuccess: () => {
-      toast("success", "Password berhasil diperbarui.");
+      toast("success", "Password updated successfully.");
       setPasswordModalOpen(false);
       setCurrentPassword("");
       setNewPassword("");
     },
     onError: (err: Error) => {
-      toast("error", "Gagal mengubah password", err.message);
+      toast("error", "Failed to update password", err.message);
     },
   });
 
@@ -147,37 +147,37 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isSuperAdmin = user?.role === "super_admin";
 
   const portalNav: NavItem[] = [
-    { label: "Ringkasan", href: "/", icon: Home },
-    { label: "Katalog Template", href: "/templates", icon: LayoutGrid, matchPrefix: true },
+    { label: "Overview", href: "/", icon: Home },
+    { label: "Template Catalog", href: "/templates", icon: LayoutGrid, matchPrefix: true },
     { label: "Template Packs", href: "/packs", icon: Layers, matchPrefix: true },
-    { label: "Kegiatan Sekolah", href: "/events", icon: CalendarDays, matchPrefix: true },
-    { label: "Kalender Akademik", href: "/calendar", icon: Calendar },
+    { label: "School Events", href: "/events", icon: CalendarDays, matchPrefix: true },
+    { label: "Academic Calendar", href: "/calendar", icon: Calendar },
     {
-      label: "Tugas Desain Saya",
+      label: "My Design Tasks",
       href: "/my-tasks",
       icon: CheckSquare,
       badge: activeMyTaskCount > 0 ? activeMyTaskCount : undefined,
     },
-    { label: "Favorit Saya", href: "/favorites", icon: Heart },
+    { label: "My Favorites", href: "/favorites", icon: Heart },
     { label: "Brand Kit", href: "/brand-kit", icon: Palette },
-    { label: "Panduan & Request", href: "/guide", icon: BookOpen },
+    { label: "Guide & Requests", href: "/guide", icon: BookOpen },
   ];
 
   const managementNav: NavItem[] = isManager
     ? [
-        { label: "Dashboard Publikasi", href: "/admin", icon: BarChart3 },
-        { label: "Kelola Template & Pack", href: "/admin/templates", icon: FolderKanban },
-        { label: "Kelola Kegiatan & Tugas", href: "/admin/tasks", icon: CheckSquare },
-        { label: "Request Guru", href: "/admin/requests", icon: Inbox },
-        { label: "Master & Tahun Ajaran", href: "/admin/taxonomies", icon: Layers },
-        { label: "Laporan & Portofolio", href: "/admin/reports", icon: FileBarChart2 },
+        { label: "Publication Dashboard", href: "/admin", icon: BarChart3 },
+        { label: "Manage Templates & Packs", href: "/admin/templates", icon: FolderKanban },
+        { label: "Manage Events & Tasks", href: "/admin/tasks", icon: CheckSquare },
+        { label: "Teacher Requests", href: "/admin/requests", icon: Inbox },
+        { label: "Taxonomies & Academic Years", href: "/admin/taxonomies", icon: Layers },
+        { label: "Reports & Portfolio", href: "/admin/reports", icon: FileBarChart2 },
       ]
     : [];
 
   const adminNav: NavItem[] = isSuperAdmin
     ? [
-        { label: "Pengguna & Import CSV", href: "/admin/users", icon: Users },
-        { label: "Pengaturan & Backup", href: "/admin/settings", icon: Settings },
+        { label: "Users & CSV Import", href: "/admin/users", icon: Users },
+        { label: "Settings & Backup", href: "/admin/settings", icon: Settings },
       ]
     : [];
 
@@ -263,7 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <img
               src={logoSrc}
-              alt="Logo SMP Negeri 1 Dawe"
+              alt="SMP Negeri 1 Dawe Logo"
               className="h-7 w-7 shrink-0 rounded-md border border-[#E0E0E0] object-contain"
             />
             {!collapsed ? (
@@ -279,7 +279,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             onClick={() => setCollapsed((v) => !v)}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#737373] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
-            title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-label="Toggle sidebar"
           >
             {collapsed ? (
@@ -291,9 +291,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-3.5">
-          {renderNavGroup("Portal & Katalog", portalNav)}
-          {renderNavGroup("Operasi Publikasi", managementNav)}
-          {renderNavGroup("Administrasi", adminNav)}
+          {renderNavGroup("Portal & Catalog", portalNav)}
+          {renderNavGroup("Publication Operations", managementNav)}
+          {renderNavGroup("Administration", adminNav)}
         </nav>
 
         <div className="border-t border-[#E0E0E0] p-2.5">
@@ -317,14 +317,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   onClick={() => setPasswordModalOpen(true)}
                   className="ds-btn-secondary min-h-[30px] flex-1 px-2 text-[12px]"
                 >
-                  <KeyRound className="h-3 w-3" /> Sandi
+                  <KeyRound className="h-3 w-3" /> Password
                 </button>
                 <button
                   type="button"
                   onClick={() => logout()}
                   className="ds-btn-secondary min-h-[30px] flex-1 px-2 text-[12px]"
                 >
-                  <LogOut className="h-3 w-3" /> Keluar
+                  <LogOut className="h-3 w-3" /> Sign Out
                 </button>
               </div>
             </div>
@@ -332,7 +332,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => logout()}
-              title="Keluar"
+              title="Sign Out"
               className="flex h-9 w-full items-center justify-center rounded-md text-[#525252] transition-colors hover:bg-[#F2F2F2] hover:text-[#0A0A0A]"
             >
               <LogOut className="h-4 w-4" />
@@ -364,20 +364,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
                 className="flex h-8 w-8 items-center justify-center rounded-md text-[#525252] hover:bg-[#F2F2F2]"
-                aria-label="Tutup menu"
+                aria-label="Close menu"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <nav className="flex-1 space-y-5 overflow-y-auto p-3">
-              {renderNavGroup("Portal & Katalog", portalNav, true)}
-              {renderNavGroup("Operasi Publikasi", managementNav, true)}
-              {renderNavGroup("Administrasi", adminNav, true)}
+              {renderNavGroup("Portal & Catalog", portalNav, true)}
+              {renderNavGroup("Publication Operations", managementNav, true)}
+              {renderNavGroup("Administration", adminNav, true)}
             </nav>
             {user ? (
               <div className="space-y-2 border-t border-[#E0E0E0] bg-[#FAFAFA] p-3">
                 <div className="text-[12px] text-[#525252]">
-                  Masuk sebagai <strong className="text-[#0A0A0A]">{user.name}</strong> (
+                  Signed in as <strong className="text-[#0A0A0A]">{user.name}</strong> (
                   {ROLE_LABELS[user.role]})
                 </div>
                 <div className="flex gap-2">
@@ -389,14 +389,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                     }}
                     className="ds-btn-secondary flex-1 text-[12px]"
                   >
-                    Ubah Sandi
+                    Change Password
                   </button>
                   <button
                     type="button"
                     onClick={() => logout()}
                     className="ds-btn-primary flex-1 text-[12px]"
                   >
-                    Keluar
+                    Sign Out
                   </button>
                 </div>
               </div>
@@ -414,7 +414,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#D4D4D4] text-[#0A0A0A] hover:bg-[#F5F5F5] lg:hidden"
-              aria-label="Buka menu navigasi"
+              aria-label="Open navigation menu"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -432,7 +432,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <span className="flex min-w-0 items-center gap-2 truncate">
                 <Search className="h-3.5 w-3.5 shrink-0 text-[#737373]" />
-                <span className="truncate">Cari resource, kode TPL-DAWE, kegiatan...</span>
+                <span className="truncate">Search resources, TPL-DAWE codes, events...</span>
               </span>
               <kbd className="ds-kbd hidden shrink-0 sm:inline">Ctrl K</kbd>
             </button>
@@ -444,7 +444,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               target="_blank"
               rel="noopener noreferrer"
               className="ds-btn-secondary hidden min-h-[36px] px-2.5 font-mono text-[11.5px] lg:inline-flex"
-              title="Instagram Resmi SMP Negeri 1 Dawe Kudus"
+              title="Official Instagram of SMP Negeri 1 Dawe Kudus"
             >
               {brand?.instagramHandle || "@smp1dawe"} ↗
             </a>
@@ -456,14 +456,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             {taxonomies?.academicYears.length ? (
               <select
-                aria-label="Pilih Tahun Ajaran"
+                aria-label="Select Academic Year"
                 value={selectedYearId}
                 onChange={(e) => setSelectedYearId(e.target.value)}
                 className="ds-select hidden min-h-[36px] w-auto px-2.5 text-[12.5px] font-medium sm:block"
               >
                 {taxonomies.academicYears.map((y) => (
                   <option key={y.id} value={y.id}>
-                    TA {y.name} {y.isActive ? "(Aktif)" : ""}
+                    AY {y.name} {y.isActive ? "(Active)" : ""}
                   </option>
                 ))}
               </select>
@@ -475,7 +475,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
                 className="relative flex h-9 w-9 items-center justify-center rounded-md border border-[#D4D4D4] bg-white text-[#0A0A0A] transition-colors hover:bg-[#F5F5F5]"
-                aria-label="Notifikasi"
+                aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
                 {(notifData?.unreadCount ?? 0) > 0 ? (
@@ -491,7 +491,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <div className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-[#D4D4D4] bg-white shadow-xl sm:w-96">
                     <div className="flex items-center justify-between border-b border-[#E5E5E5] bg-[#FAFAFA] px-4 py-2.5">
                       <p className="text-[13px] font-semibold text-[#0A0A0A]">
-                        Notifikasi &amp; Pengingat
+                        Notifications &amp; Reminders
                       </p>
                       {(notifData?.unreadCount ?? 0) > 0 ? (
                         <button
@@ -499,14 +499,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                           onClick={() => markAllReadMutation.mutate()}
                           className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0A0A0A] underline-offset-2 hover:underline"
                         >
-                          <CheckCheck className="h-3.5 w-3.5" /> Tandai dibaca
+                          <CheckCheck className="h-3.5 w-3.5" /> Mark all read
                         </button>
                       ) : null}
                     </div>
                     <div className="max-h-80 divide-y divide-[#EDEDED] overflow-y-auto">
                       {!notifData?.items.length ? (
                         <p className="p-6 text-center text-[13px] text-[#737373]">
-                          Belum ada notifikasi baru.
+                          No new notifications yet.
                         </p>
                       ) : (
                         notifData.items.map((n) => (
@@ -547,7 +547,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {!isOnline ? (
           <div className="no-print flex items-center justify-center gap-2 border-b border-[#262626] bg-[#0A0A0A] px-4 py-2 text-[12px] font-medium text-white">
             <WifiOff className="h-3.5 w-3.5" />
-            Koneksi internet terputus. Menampilkan data cache terakhir yang tersimpan.
+            Internet connection lost. Showing last cached data.
           </div>
         ) : null}
 
@@ -559,10 +559,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Mobile Bottom Navigation Bar (PWA friendly) */}
         <nav className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#E0E0E0] bg-white px-2 py-1 lg:hidden">
           {[
-            { label: "Ringkasan", href: "/", icon: Home },
-            { label: "Template", href: "/templates", icon: LayoutGrid },
-            { label: "Kalender", href: "/calendar", icon: Calendar },
-            { label: "Tugas", href: "/my-tasks", icon: CheckSquare, badge: activeMyTaskCount },
+            { label: "Overview", href: "/", icon: Home },
+            { label: "Templates", href: "/templates", icon: LayoutGrid },
+            { label: "Calendar", href: "/calendar", icon: Calendar },
+            { label: "Tasks", href: "/my-tasks", icon: CheckSquare, badge: activeMyTaskCount },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
@@ -594,7 +594,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Modal
         open={passwordModalOpen}
         onClose={() => setPasswordModalOpen(false)}
-        title="Ubah Password Akun"
+        title="Change Account Password"
         subtitle={user?.email}
       >
         <form
@@ -606,7 +606,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           {user?.hasPassword ? (
             <div>
-              <label className="ds-label">Password Lama</label>
+              <label className="ds-label">Current Password</label>
               <input
                 type="password"
                 required
@@ -617,7 +617,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           ) : null}
           <div>
-            <label className="ds-label">Password Baru (min. 8 karakter)</label>
+            <label className="ds-label">New Password (min. 8 characters)</label>
             <input
               type="password"
               required
@@ -633,10 +633,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setPasswordModalOpen(false)}
               className="ds-btn-secondary"
             >
-              Batal
+              Cancel
             </button>
             <button type="submit" disabled={changePwMutation.isPending} className="ds-btn-primary">
-              {changePwMutation.isPending ? "Menyimpan..." : "Simpan Password"}
+              {changePwMutation.isPending ? "Saving..." : "Save Password"}
             </button>
           </div>
         </form>
@@ -645,7 +645,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-export function BackButton({ to, label = "Kembali" }: { to: string; label?: string }) {
+export function BackButton({ to, label = "Back" }: { to: string; label?: string }) {
   const { navigate } = useRouter();
   return (
     <button

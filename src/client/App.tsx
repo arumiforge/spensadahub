@@ -28,14 +28,15 @@ function ForbiddenPanel() {
   return (
     <div className="ds-panel mx-auto max-w-lg p-8 text-center">
       <p className="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#737373] uppercase">
-        HTTP 403 · AKSES TERBATAS
+        HTTP 403 · RESTRICTED ACCESS
       </p>
-      <h2 className="mt-2 text-[18px] font-semibold text-[#0A0A0A]">Izin Tidak Mencukupi</h2>
+      <h2 className="mt-2 text-[18px] font-semibold text-[#0A0A0A]">Insufficient Permissions</h2>
       <p className="mt-1.5 text-[13.5px] text-[#525252]">
-        Halaman ini hanya tersedia untuk Koordinator Publikasi atau Super Admin SMP Negeri 1 Dawe.
+        This page is only available for Publication Coordinators or Super Admins of SMP Negeri 1
+        Dawe.
       </p>
       <button type="button" onClick={() => navigate("/")} className="ds-btn-primary mt-5">
-        Kembali ke Ringkasan
+        Back to Overview
       </button>
     </div>
   );
@@ -120,10 +121,12 @@ function AuthenticatedRoutes() {
         <p className="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#737373] uppercase">
           HTTP 404 · NOT FOUND
         </p>
-        <h2 className="mt-2 text-[18px] font-semibold text-[#0A0A0A]">Halaman Tidak Ditemukan</h2>
-        <p className="mt-1.5 text-[13.5px] text-[#525252]">Tautan yang Anda tuju tidak tersedia.</p>
+        <h2 className="mt-2 text-[18px] font-semibold text-[#0A0A0A]">Page Not Found</h2>
+        <p className="mt-1.5 text-[13.5px] text-[#525252]">
+          The link you requested is not available.
+        </p>
         <button type="button" onClick={() => navigate("/")} className="ds-btn-primary mt-5">
-          Ke Ringkasan
+          Go to Overview
         </button>
       </div>
     );
@@ -144,7 +147,7 @@ function AppGate() {
           className="h-12 w-12 animate-pulse rounded-lg border border-[#E0E0E0]"
         />
         <p className="mt-4 font-mono text-[12px] font-semibold tracking-[0.04em] text-[#0A0A0A] uppercase">
-          Memuat SPENSADA HUB...
+          Loading SPENSADA HUB...
         </p>
       </div>
     );

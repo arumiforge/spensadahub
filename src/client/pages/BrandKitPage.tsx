@@ -41,7 +41,7 @@ export function BrandKitPage() {
   const copyHex = async (hex: string) => {
     await navigator.clipboard.writeText(hex);
     setCopiedHex(hex);
-    toast("success", `Kode warna ${hex} disalin.`);
+    toast("success", `Copied value ${hex}.`);
     window.setTimeout(() => setCopiedHex(null), 1600);
   };
 
@@ -55,21 +55,21 @@ export function BrandKitPage() {
     <div className="space-y-8">
       <PageHeader
         eyebrow="DESIGN SYSTEM / BRAND KIT"
-        title={`Identitas Visual & Brand Kit ${brand.schoolName}`}
-        description="Gunakan logo resmi, spesifikasi kode warna, tipografi, dan elemen grafis di bawah ini agar seluruh publikasi sekolah tetap konsisten dan berstandar resmi."
+        title={`Visual Identity & Brand Kit — ${brand.schoolName}`}
+        description="Use the official logo, color token specifications, typography, and graphic assets below so all school publications stay consistent and on-standard."
       />
 
       {/* Official Publication Channels */}
       <section className="space-y-3">
         <SectionHeader
-          title="Kanal Publikasi & Media Sosial Resmi"
-          description="Salin handle atau tagar resmi berikut setiap kali memublikasikan desain sekolah."
+          title="Official Publication Channels & Social Media"
+          description="Copy the official handle or hashtags below whenever publishing school designs."
         />
         <div className="grid gap-3 md:grid-cols-3">
           <div className="ds-panel flex flex-col justify-between p-4">
             <div>
               <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
-                Instagram Resmi
+                Official Instagram
               </p>
               <p className="mt-1 font-mono text-[16px] font-semibold text-[#0A0A0A]">
                 {brand.instagramHandle || "@smp1dawe"}
@@ -89,7 +89,7 @@ export function BrandKitPage() {
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
-                Salin Handle
+                Copy Handle
               </button>
               <a
                 href={brand.instagramUrl || "https://www.instagram.com/smp1dawe/"}
@@ -97,7 +97,7 @@ export function BrandKitPage() {
                 rel="noopener noreferrer"
                 className="ds-btn-primary min-h-[32px] flex-1 px-2.5 text-[12px]"
               >
-                Buka Instagram ↗
+                Open Instagram ↗
               </a>
             </div>
           </div>
@@ -105,7 +105,7 @@ export function BrandKitPage() {
           <div className="ds-panel flex flex-col justify-between p-4">
             <div>
               <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
-                Website Resmi Sekolah
+                Official School Website
               </p>
               <p className="mt-1 truncate font-mono text-[14px] font-semibold text-[#0A0A0A]">
                 {brand.websiteUrl || "https://smp1dawekudus.sch.id"}
@@ -119,7 +119,7 @@ export function BrandKitPage() {
                 rel="noopener noreferrer"
                 className="ds-btn-secondary min-h-[32px] w-full px-2.5 text-[12px]"
               >
-                Buka Website ↗
+                Open Website ↗
               </a>
             </div>
           </div>
@@ -127,7 +127,7 @@ export function BrandKitPage() {
           <div className="ds-panel flex flex-col justify-between p-4">
             <div>
               <p className="font-mono text-[10.5px] font-semibold text-[#737373] uppercase">
-                Hashtag Wajib Publikasi
+                Mandatory Publication Hashtags
               </p>
               <p className="mt-1 font-mono text-[12.5px] leading-relaxed font-semibold text-[#0A0A0A]">
                 {brand.officialHashtags}
@@ -144,7 +144,7 @@ export function BrandKitPage() {
                 ) : (
                   <Copy className="h-3.5 w-3.5" />
                 )}
-                Salin Semua Hashtag
+                Copy All Hashtags
               </button>
             </div>
           </div>
@@ -154,8 +154,8 @@ export function BrandKitPage() {
       {/* Logo & Downloadable Graphic Assets */}
       <section className="space-y-3">
         <SectionHeader
-          title="Logo & Elemen Grafis Resmi"
-          description="Seluruh aset di bagian ini disanitasi otomatis dan diizinkan untuk diunduh."
+          title="Official Logos & Graphic Elements"
+          description="All assets in this section are automatically sanitized and approved for download."
         />
         <div className="grid gap-4 md:grid-cols-3">
           {assets.map((asset) => (
@@ -180,7 +180,7 @@ export function BrandKitPage() {
               </div>
               {asset.downloadUrl ? (
                 <a href={asset.downloadUrl} className="ds-btn-primary mt-4 w-full text-[12.5px]">
-                  <Download className="h-3.5 w-3.5" /> Unduh Aset Resmi
+                  <Download className="h-3.5 w-3.5" /> Download Official Asset
                 </a>
               ) : null}
             </div>
@@ -191,25 +191,25 @@ export function BrandKitPage() {
       {/* Monochrome Spec Table for Color Codes (No Colored Swatches) */}
       <section className="space-y-3">
         <SectionHeader
-          title="Spesifikasi Token Warna Publikasi (HEX Registry)"
-          description="Klik kode HEX untuk menyalin ke clipboard dan langsung menempelkannya di Canva."
+          title="Publication Color Token Specifications (HEX Registry)"
+          description="Click any HEX code to copy it to your clipboard and paste it directly into Canva."
         />
 
         <div className="grid gap-3 sm:grid-cols-3">
           {[
             {
               label: "Primary Identity Token",
-              role: "Identitas Utama Sekolah",
+              role: "Primary School Identity",
               hex: brand.primaryColorHex,
             },
             {
               label: "Secondary Token",
-              role: "Sub-judul & Aksen Pendukung",
+              role: "Subheadings & Supporting Accents",
               hex: brand.secondaryColorHex,
             },
             {
               label: "Accent Token",
-              role: "Penanda Highlight & Penghargaan",
+              role: "Highlight & Award Markers",
               hex: brand.accentColorHex,
             },
           ].map((c) => (
@@ -241,18 +241,18 @@ export function BrandKitPage() {
           <div className="flex items-center gap-2 border-b border-[#E5E5E5] bg-[#FAFAFA] px-4 py-2.5">
             <Palette className="h-3.5 w-3.5 text-[#0A0A0A]" />
             <span className="font-mono text-[11px] font-semibold text-[#404040] uppercase">
-              10 Tema Fleksibel Konten Canva (Klik HEX untuk Salin)
+              10 Flexible Canva Content Themes (Click HEX to Copy)
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="ds-table">
               <thead>
                 <tr>
-                  <th>Nama Tema</th>
-                  <th>Kegunaan</th>
-                  <th>Primer</th>
-                  <th>Sekunder</th>
-                  <th>Aksen</th>
+                  <th>Theme Name</th>
+                  <th>Usage</th>
+                  <th>Primary</th>
+                  <th>Secondary</th>
+                  <th>Accent</th>
                 </tr>
               </thead>
               <tbody>
@@ -266,7 +266,7 @@ export function BrandKitPage() {
                           type="button"
                           onClick={() => copyHex(hex)}
                           className="ds-code inline-flex items-center gap-1.5 transition-colors hover:border-[#0A0A0A] hover:bg-white"
-                          title={`Salin ${hex}`}
+                          title={`Copy ${hex}`}
                         >
                           <span>{hex}</span>
                           {copiedHex === hex ? (
@@ -290,7 +290,7 @@ export function BrandKitPage() {
         <div className="ds-panel space-y-3 p-5">
           <div className="flex items-center gap-2 border-b border-[#EDEDED] pb-2.5">
             <Type className="h-4 w-4 text-[#0A0A0A]" />
-            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Tipografi Resmi</h2>
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Official Typography</h2>
           </div>
           <div className="space-y-2.5">
             <div className="rounded border border-[#E5E5E5] bg-[#FAFAFA] p-3.5">
@@ -321,9 +321,7 @@ export function BrandKitPage() {
 
         <div className="ds-panel space-y-3 p-5">
           <div className="border-b border-[#EDEDED] pb-2.5">
-            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">
-              Aturan Penggunaan Identitas
-            </h2>
+            <h2 className="text-[15px] font-semibold text-[#0A0A0A]">Brand Identity Usage Rules</h2>
           </div>
           <ul className="space-y-2">
             {brand.brandRules.map((rule, idx) => (

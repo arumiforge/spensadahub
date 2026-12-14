@@ -39,8 +39,8 @@ export function PacksPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="BUNDLES / TEMPLATE PACKS"
-        title="Template Packs Sekolah"
-        description="Paket lengkap satu kegiatan yang menyatukan Banner, Poster, IG Feed, Story, WhatsApp, dan Sertifikat dalam tema visual seragam."
+        title="School Template Packs"
+        description="Complete single-event design bundles uniting Street Banners, Posters, IG Feeds, Stories, WhatsApp Flyers, and Certificates in one consistent visual theme."
       />
 
       {isLoading ? (
@@ -54,7 +54,7 @@ export function PacksPage() {
         </div>
       ) : !packs?.length ? (
         <div className="ds-panel p-8 text-center text-[13.5px] text-[#525252]">
-          Belum ada Template Pack tersedia.
+          No Template Packs available yet.
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -93,14 +93,14 @@ export function PacksPage() {
 
               <div className="mt-4 flex items-center justify-between border-t border-[#EDEDED] pt-3.5">
                 <span className="font-mono text-[12px] font-medium text-[#525252]">
-                  {pack.itemCount} template format serasi
+                  {pack.itemCount} matching format {pack.itemCount === 1 ? "template" : "templates"}
                 </span>
                 <button
                   type="button"
                   onClick={() => navigate(`/packs/${pack.slug}`)}
                   className="ds-btn-primary"
                 >
-                  Buka Paket <ArrowRight className="h-3.5 w-3.5" />
+                  Open Pack <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -133,9 +133,9 @@ export function PackDetailPage({ idOrSlug }: { idOrSlug: string }) {
   if (!pack) {
     return (
       <div className="ds-panel p-8 text-center">
-        <p className="font-semibold text-[#0A0A0A]">Template Pack tidak ditemukan.</p>
+        <p className="font-semibold text-[#0A0A0A]">Template Pack not found.</p>
         <div className="mt-4">
-          <BackButton to="/packs" label="Kembali ke Packs" />
+          <BackButton to="/packs" label="Back to Packs" />
         </div>
       </div>
     );
@@ -146,12 +146,12 @@ export function PackDetailPage({ idOrSlug }: { idOrSlug: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E5] pb-3.5">
         <Breadcrumb
           items={[
-            { label: "Ringkasan", to: "/" },
+            { label: "Overview", to: "/" },
             { label: "Template Packs", to: "/packs" },
             { label: pack.code },
           ]}
         />
-        <BackButton to="/packs" label="Semua Packs" />
+        <BackButton to="/packs" label="All Packs" />
       </div>
 
       <div className="ds-panel p-5">
@@ -161,7 +161,7 @@ export function PackDetailPage({ idOrSlug }: { idOrSlug: string }) {
             {pack.categoryName}
           </span>
           <span className="rounded border border-[#E0E0E0] bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#525252]">
-            Tema: {pack.themeName}
+            Theme: {pack.themeName}
           </span>
         </div>
         <h1 className="mt-3 text-[20px] font-semibold tracking-tight text-[#0A0A0A]">
@@ -197,7 +197,7 @@ export function PackDetailPage({ idOrSlug }: { idOrSlug: string }) {
                 onClick={() => navigate(`/templates/${item.templateSlug}`)}
                 className="ds-btn-secondary flex-1 text-[12px]"
               >
-                Detail
+                Details
               </button>
               <a
                 href={item.canvaUrl}

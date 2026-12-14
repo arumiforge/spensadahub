@@ -148,13 +148,13 @@ async function hydrateTemplates(
       title: t.title,
       slug: t.slug,
       categoryId: t.categoryId,
-      categoryName: cat?.name ?? "Umum",
-      categorySlug: cat?.slug ?? "umum",
+      categoryName: cat?.name ?? "General",
+      categorySlug: cat?.slug ?? "general",
       subcategoryId: t.subcategoryId,
       subcategoryName: sub?.name ?? null,
       formatId: t.formatId,
-      formatName: fmt?.name ?? "Desain",
-      formatSlug: fmt?.slug ?? "desain",
+      formatName: fmt?.name ?? "Design",
+      formatSlug: fmt?.slug ?? "design",
       themeId: t.themeId,
       themeName: th?.name ?? "Dawe Blue",
       themeSlug: th?.slug ?? "dawe-blue",
@@ -317,7 +317,7 @@ export const catalogRoutes = new Hono<AppEnv>()
       const cat = allCategories.find((x) => x.id === ev.categoryId);
       return {
         ...ev,
-        categoryName: cat?.name ?? "Kegiatan",
+        categoryName: cat?.name ?? "Event",
         totalTasks: evTasks.length,
         doneTasks: done,
         progressPct: evTasks.length > 0 ? Math.round((done / evTasks.length) * 100) : 0,
@@ -447,7 +447,7 @@ export const catalogRoutes = new Hono<AppEnv>()
       if (sort === "popular")
         return b.useCount - a.useCount || b.updatedAt.localeCompare(a.updatedAt);
       if (sort === "recent") return b.createdAt.localeCompare(a.createdAt);
-      if (sort === "title") return a.title.localeCompare(b.title, "id");
+      if (sort === "title") return a.title.localeCompare(b.title, "en");
       // default: featured & recommended first, then useCount
       const scoreA = (a.isFeatured ? 4 : 0) + (a.isRecommended ? 2 : 0);
       const scoreB = (b.isFeatured ? 4 : 0) + (b.isRecommended ? 2 : 0);
@@ -478,7 +478,7 @@ export const catalogRoutes = new Hono<AppEnv>()
 
     const tpl = rows[0];
     if (!tpl) {
-      return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template desain tidak ditemukan.");
+      return fail(c, 404, "TEMPLATE_NOT_FOUND", "Design template not found.");
     }
 
     const [hydratedList, slides, versions, relatedRaw, packLinks] = await Promise.all([
@@ -526,14 +526,14 @@ export const catalogRoutes = new Hono<AppEnv>()
         assetId: tpl.coverAssetId,
         url: item.coverUrl,
         thumbUrl: item.thumbUrl,
-        caption: `${tpl.title} (Utama)`,
+        caption: `${tpl.title} (Primary)`,
       },
       ...slides.map((s) => ({
         id: s.id,
         assetId: s.assetId,
         url: `/api/assets/${s.assetId}`,
         thumbUrl: `/api/assets/${s.assetId}?variant=thumb`,
-        caption: s.caption || "Slide tambahan",
+        caption: s.caption || "Additional slide",
       })),
     ];
 
@@ -557,7 +557,7 @@ export const catalogRoutes = new Hono<AppEnv>()
       .where(eq(templates.id, id))
       .limit(1);
     const tpl = rows[0];
-    if (!tpl) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template tidak ditemukan.");
+    if (!tpl) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template not found.");
 
     await db
       .update(templates)
@@ -656,7 +656,7 @@ export const catalogRoutes = new Hono<AppEnv>()
         versionLabel: body.versionLabel || "v1.0",
         canvaUrl: body.canvaUrl,
         coverAssetId: body.coverAssetId ?? null,
-        changelog: body.versionChangelog || "Template dibuat.",
+        changelog: body.versionChangelog || "Template created.",
         createdBy: user.id,
         createdAt: now,
       });
@@ -667,7 +667,7 @@ export const catalogRoutes = new Hono<AppEnv>()
         action: "template.create",
         entityType: "template",
         entityId: id,
-        summary: `Menambahkan template ${code}: ${body.title}`,
+        summary: `Added template ${code}: ${body.title}`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -687,7 +687,7 @@ export const catalogRoutes = new Hono<AppEnv>()
       const existing = await db.query.templates.findFirst({
         where: (t, { eq: eqCol }) => eqCol(t.id, id),
       });
-      if (!existing) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template tidak ditemukan.");
+      if (!existing) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template not found.");
 
       const now = nowIsoUtc();
       const oldCoverAssetId = existing.coverAssetId;
@@ -706,7 +706,7 @@ export const catalogRoutes = new Hono<AppEnv>()
           versionLabel: body.versionLabel || `v${nextVersion}.0`,
           canvaUrl: body.canvaUrl,
           coverAssetId: body.coverAssetId ?? null,
-          changelog: body.versionChangelog || "Pembaruan desain tahunan.",
+          changelog: body.versionChangelog || "Annual design update.",
           createdBy: user.id,
           createdAt: now,
         });
@@ -779,7 +779,7 @@ export const catalogRoutes = new Hono<AppEnv>()
         action: "template.update",
         entityType: "template",
         entityId: id,
-        summary: `Memperbarui template ${existing.code}: ${body.title}`,
+        summary: `Updated template ${existing.code}: ${body.title}`,
         ipAddress: c.get("clientIp"),
       });
 
@@ -793,12 +793,12 @@ export const catalogRoutes = new Hono<AppEnv>()
     const existing = await db.query.templates.findFirst({
       where: (t, { eq: eqCol }) => eqCol(t.id, id),
     });
-    if (!existing) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template tidak ditemukan.");
+    if (!existing) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template not found.");
 
     const now = nowIsoUtc();
     const newId = generateId();
     const code = await nextOfficialCode(db, "TPL-DAWE");
-    const title = `${existing.title} (Salinan)`;
+    const title = `${existing.title} (Copy)`;
     const slug = slugify(`${code}-${title}`);
 
     await db.insert(templates).values({
@@ -826,7 +826,7 @@ export const catalogRoutes = new Hono<AppEnv>()
     const existing = await db.query.templates.findFirst({
       where: (t, { eq: eqCol }) => eqCol(t.id, id),
     });
-    if (!existing) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template tidak ditemukan.");
+    if (!existing) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template not found.");
 
     const nextStatus = existing.status === "archived" ? "official" : "archived";
     await db
@@ -843,7 +843,7 @@ export const catalogRoutes = new Hono<AppEnv>()
     const existing = await db.query.templates.findFirst({
       where: (t, { eq: eqCol }) => eqCol(t.id, id),
     });
-    if (!existing) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template tidak ditemukan.");
+    if (!existing) return fail(c, 404, "TEMPLATE_NOT_FOUND", "Template not found.");
 
     const [slides, versions] = await Promise.all([
       db.select().from(templatePreviews).where(eq(templatePreviews.templateId, id)),
@@ -866,7 +866,7 @@ export const catalogRoutes = new Hono<AppEnv>()
       action: "template.delete",
       entityType: "template",
       entityId: id,
-      summary: `Menghapus permanen template ${existing.code}: ${existing.title}`,
+      summary: `Permanently deleted template ${existing.code}: ${existing.title}`,
       ipAddress: c.get("clientIp"),
     });
 
@@ -896,7 +896,7 @@ export const catalogRoutes = new Hono<AppEnv>()
           c,
           400,
           "MASTER_DATA_EMPTY",
-          "Master data kategori/format/tema belum tersedia.",
+          "Master category/format/theme data is not available yet.",
         );
       }
 
@@ -985,10 +985,10 @@ export const catalogRoutes = new Hono<AppEnv>()
           id: generateId(),
           templateId: id,
           versionNumber: 1,
-          versionLabel: "v1.0 (Import CSV)",
+          versionLabel: "v1.0 (CSV Import)",
           canvaUrl: row.canvaUrl,
           coverAssetId: null,
-          changelog: "Diimpor massal melalui CSV Admin.",
+          changelog: "Bulk imported via Admin CSV.",
           createdBy: user.id,
           createdAt: now,
         });
@@ -1002,7 +1002,7 @@ export const catalogRoutes = new Hono<AppEnv>()
         action: "template.import_csv",
         entityType: "template",
         entityId: "bulk",
-        summary: `Mengimpor ${created.length} template Canva via CSV`,
+        summary: `Imported ${created.length} Canva templates via CSV`,
         ipAddress: c.get("clientIp"),
       });
 

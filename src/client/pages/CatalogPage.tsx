@@ -51,7 +51,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["templates-catalog"] });
       queryClient.invalidateQueries({ queryKey: ["home-overview"] });
-      toast("info", res.isFavorited ? "Disimpan ke Favorit Saya" : "Dihapus dari Favorit");
+      toast("info", res.isFavorited ? "Saved to My Favorites" : "Removed from Favorites");
     },
   });
 
@@ -81,7 +81,11 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
 
   const copyShareUrl = async () => {
     await navigator.clipboard.writeText(window.location.href);
-    toast("success", "Tautan filter katalog disalin", "Siap dibagikan ke grup WhatsApp guru.");
+    toast(
+      "success",
+      "Catalog filter link copied",
+      "Ready to share in your teachers WhatsApp group.",
+    );
   };
 
   const items = data?.data ?? [];
@@ -91,16 +95,16 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
     <div className="space-y-6">
       <PageHeader
         eyebrow={favoritesOnly ? "COLLECTION / FAVORITES" : "LIBRARY / TEMPLATES"}
-        title={favoritesOnly ? "Template Favorit Saya" : "Katalog Semua Template"}
+        title={favoritesOnly ? "My Favorite Templates" : "All Templates Catalog"}
         description={
           favoritesOnly
-            ? "Kumpulan template resmi yang Anda tandai untuk akses cepat."
-            : "Cari dan saring template resmi SMP Negeri 1 Dawe berdasarkan kegiatan, format, atau tema."
+            ? "Collection of official templates you have bookmarked for quick access."
+            : "Search and filter official SMP Negeri 1 Dawe templates by event, format, or theme."
         }
         actions={
           <>
             <button type="button" onClick={copyShareUrl} className="ds-btn-secondary">
-              <Share2 className="h-3.5 w-3.5" /> Bagikan Filter
+              <Share2 className="h-3.5 w-3.5" /> Share Filter
             </button>
 
             <div className="ds-segmented">
@@ -108,9 +112,9 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
                 type="button"
                 onClick={() => setViewMode("framed")}
                 className={viewMode === "framed" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
-                title="Framed Canvas Grid (Proporsi Utuh)"
+                title="Framed Canvas Grid (Full Aspect Ratio)"
               >
-                <LayoutGrid className="h-3.5 w-3.5" /> Rapi
+                <LayoutGrid className="h-3.5 w-3.5" /> Grid
               </button>
               <button
                 type="button"
@@ -124,9 +128,9 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
                 type="button"
                 onClick={() => setViewMode("list")}
                 className={viewMode === "list" ? "ds-seg-btn ds-seg-btn-active" : "ds-seg-btn"}
-                title="Tampilan Daftar"
+                title="List View"
               >
-                <LayoutList className="h-3.5 w-3.5" /> Daftar
+                <LayoutList className="h-3.5 w-3.5" /> List
               </button>
             </div>
           </>
@@ -148,18 +152,18 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
               type="text"
               value={draftQ}
               onChange={(e) => setDraftQ(e.target.value)}
-              placeholder="Cari judul, kata kunci (mis. MPLS, guru, banner), atau kode TPL-DAWE..."
+              placeholder="Search title, keywords (e.g., MPLS, teacher, banner), or TPL-DAWE code..."
               className="ds-input bg-[#FAFAFA] pl-9 focus:bg-white"
             />
           </div>
           <button type="submit" className="ds-btn-primary shrink-0 px-5">
-            Cari
+            Search
           </button>
         </form>
 
         <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
           <select
-            aria-label="Filter Kategori"
+            aria-label="Filter Category"
             value={category}
             onChange={(e) =>
               setSearchParams({
@@ -170,7 +174,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             }
             className="ds-select"
           >
-            <option value="">Semua Kategori</option>
+            <option value="">All Categories</option>
             {parentCategories.map((c) => (
               <option key={c.id} value={c.slug}>
                 {c.codeNum}. {c.name}
@@ -179,13 +183,13 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
           </select>
 
           <select
-            aria-label="Filter Subkategori"
+            aria-label="Filter Subcategory"
             value={subcategory}
             disabled={!childCategories.length}
             onChange={(e) => setSearchParams({ subcategory: e.target.value || null, page: null })}
             className="ds-select"
           >
-            <option value="">Semua Subkategori</option>
+            <option value="">All Subcategories</option>
             {childCategories.map((sc) => (
               <option key={sc.id} value={sc.slug}>
                 {sc.name}
@@ -199,7 +203,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             onChange={(e) => setSearchParams({ format: e.target.value || null, page: null })}
             className="ds-select"
           >
-            <option value="">Semua Format</option>
+            <option value="">All Formats</option>
             {(taxonomies?.formats ?? []).map((f) => (
               <option key={f.id} value={f.slug}>
                 {f.name}
@@ -208,12 +212,12 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
           </select>
 
           <select
-            aria-label="Filter Tema Warna"
+            aria-label="Filter Color Theme"
             value={theme}
             onChange={(e) => setSearchParams({ theme: e.target.value || null, page: null })}
             className="ds-select"
           >
-            <option value="">Semua Tema</option>
+            <option value="">All Themes</option>
             {(taxonomies?.themes ?? []).map((t) => (
               <option key={t.id} value={t.slug}>
                 {t.name}
@@ -222,36 +226,36 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
           </select>
 
           <select
-            aria-label="Filter Orientasi"
+            aria-label="Filter Orientation"
             value={orientation}
             onChange={(e) => setSearchParams({ orientation: e.target.value || null, page: null })}
             className="ds-select"
           >
-            <option value="">Semua Orientasi</option>
+            <option value="">All Orientations</option>
             <option value="landscape">Landscape</option>
             <option value="portrait">Portrait</option>
             <option value="square">Square</option>
           </select>
 
           <select
-            aria-label="Urutkan"
+            aria-label="Sort by"
             value={sort}
             onChange={(e) => setSearchParams({ sort: e.target.value, page: null })}
             className="ds-select font-medium"
           >
-            <option value="featured">Pilihan Utama</option>
-            <option value="popular">Paling Populer</option>
-            <option value="recent">Terbaru</option>
-            <option value="title">Abjad A–Z</option>
+            <option value="featured">Featured First</option>
+            <option value="popular">Most Popular</option>
+            <option value="recent">Newest</option>
+            <option value="title">Alphabetical A–Z</option>
           </select>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EDEDED] pt-2.5 text-[12px] text-[#737373]">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <Filter className="h-3.5 w-3.5" />
-            Menampilkan{" "}
+            Showing{" "}
             <strong className="font-mono text-[#0A0A0A]">{meta?.total ?? items.length}</strong>{" "}
-            template
+            templates
           </span>
           {hasFilters ? (
             <button
@@ -259,7 +263,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
               onClick={clearAllFilters}
               className="ds-btn-ghost min-h-[28px] px-2 text-[12px]"
             >
-              <X className="h-3.5 w-3.5" /> Reset Semua Filter
+              <X className="h-3.5 w-3.5" /> Reset All Filters
             </button>
           ) : null}
         </div>
@@ -278,16 +282,16 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
       ) : items.length === 0 ? (
         <div className="rounded-lg border border-dashed border-[#BDBDBD] bg-white p-10 text-center">
           <h3 className="text-[16px] font-semibold text-[#0A0A0A]">
-            {q ? "Template tidak ditemukan." : "Belum ada template untuk kategori ini."}
+            {q ? "No matching templates found." : "No templates available in this category yet."}
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-[13px] text-[#525252]">
-            Coba kata kunci lain atau hapus sebagian filter. Jika desain yang dibutuhkan belum
-            tersedia, ajukan permintaan ke Tim Publikasi Sekolah.
+            Try another keyword or clear some filters. If the design you need does not exist yet,
+            submit a request to the School Publication Team.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             {hasFilters ? (
               <button type="button" onClick={clearAllFilters} className="ds-btn-secondary">
-                Lihat Semua Template
+                View All Templates
               </button>
             ) : null}
             <button
@@ -297,7 +301,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
               }
               className="ds-btn-primary"
             >
-              <PlusCircle className="h-4 w-4" /> Ajukan Request Template Baru
+              <PlusCircle className="h-4 w-4" /> Request New Template
             </button>
           </div>
         </div>
@@ -346,10 +350,10 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             onClick={() => setSearchParams({ page: String(page - 1) })}
             className="ds-btn-secondary"
           >
-            Sebelumnya
+            Previous
           </button>
           <span className="px-3 font-mono text-[12px] font-medium text-[#525252]">
-            Halaman {page} / {meta.totalPages}
+            Page {page} / {meta.totalPages}
           </span>
           <button
             type="button"
@@ -357,7 +361,7 @@ export function CatalogPage({ favoritesOnly = false }: { favoritesOnly?: boolean
             onClick={() => setSearchParams({ page: String(page + 1) })}
             className="ds-btn-secondary"
           >
-            Berikutnya
+            Next
           </button>
         </div>
       ) : null}
